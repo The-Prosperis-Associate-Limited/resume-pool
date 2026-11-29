@@ -210,7 +210,11 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
           </StaggerItem>
         </Stagger>
 
-        <UnlockCard publicRef={preview.public_ref} />
+        <UnlockCard
+          publicRef={preview.public_ref}
+          headline={preview.headline ?? preview.target_roles[0]}
+          unlocked={!!preview.unlocked}
+        />
       </div>
     </div>
   );

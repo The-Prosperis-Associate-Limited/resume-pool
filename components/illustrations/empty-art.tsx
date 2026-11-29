@@ -91,3 +91,59 @@ export const ReviewQueueArt = function ({ className }: Props) {
     </Scene>
   );
 };
+
+export const TransferArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <rect x="22" y="30" width="56" height="40" rx="8" fill="white" stroke="var(--border)" />
+      <path d="M22 42h56" stroke="var(--brand-600)" strokeOpacity=".3" strokeWidth="5" />
+      <rect
+        x="30"
+        y="54"
+        width="18"
+        height="6"
+        rx="3"
+        fill="var(--brand-50)"
+        stroke="var(--brand-600)"
+        strokeOpacity=".35"
+      />
+      <g transform="translate(96 22)">
+        <rect width="42" height="58" rx="6" fill="white" stroke="var(--border)" />
+        <path d="M9 13h24M9 21h16M9 29h20" stroke="var(--border)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M9 41h24" stroke="var(--primary)" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M0 52l7 6 7-6 7 6 7-6 7 6 7-6" stroke="var(--border)" fill="white" />
+      </g>
+      <path
+        d="M80 50h12m0 0-5-5m5 5-5 5"
+        stroke="var(--primary)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="132" cy="20" r="3" fill="var(--art-glow)" />
+      <circle cx="18" cy="84" r="2.5" fill="var(--highlight)" />
+    </Scene>
+  );
+};
+
+export const UnlockedCvArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={34} y={28} faded />
+      <Card x={56} y={18} w={50} h={66} />
+      <g transform="translate(96 54)">
+        <rect width="28" height="22" rx="5" fill="var(--primary)" />
+        <path
+          d="M7 0v-6a7 7 0 0 1 13.5-2.6"
+          stroke="var(--primary)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx="14" cy="11" r="3" fill="white" />
+      </g>
+      <circle cx="128" cy="30" r="3" fill="var(--highlight)" />
+      <circle cx="28" cy="20" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};

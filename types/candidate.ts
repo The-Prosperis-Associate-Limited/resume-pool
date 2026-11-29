@@ -19,6 +19,15 @@ export interface OwnExperience {
   achievements: string | null;
 }
 
+export interface CvFileMeta {
+  source: CvSource;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  pages: number | null;
+  updated_at: string;
+}
+
 export interface OwnProfile {
   public_ref: string;
   status: CandidateProfileStatus;
@@ -56,19 +65,12 @@ export interface OwnProfile {
     availability: Availability | null;
     open_to_relocate: boolean;
   };
-  cv: {
-    source: CvSource;
-    file_name: string;
-    mime_type: string;
-    size_bytes: number;
-    pages: number | null;
-    updated_at: string;
-    download_url: string;
-  } | null;
+  cv: (CvFileMeta & { download_url: string }) | null;
   privacy: { hidden_companies: { id: string; name: string }[] };
 }
 
 export interface CandidatePreview {
+  unlocked?: boolean;
   public_ref: string;
   is_live: boolean;
   listed_at: string | null;

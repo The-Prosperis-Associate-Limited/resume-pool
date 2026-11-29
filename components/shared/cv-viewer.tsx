@@ -6,10 +6,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import api from "@/lib/api";
-import { API_ENDPOINTS } from "@/lib/endpoints";
 import { errorMessage } from "@/lib/handle-errors";
 import { showToast } from "@/lib/show-toast";
-import type { OwnProfile } from "@/types/candidate";
+import type { CvFileMeta } from "@/types/candidate";
 import type { APIResponse } from "@/types/response";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -19,28 +18,28 @@ const paperHtml = (body: string) =>
   `<!doctype html><html><head><meta charset="utf-8"><style>body{font:13px/1.6 system-ui,sans-serif;color:#1e293b;max-width:680px;margin:32px auto;padding:0 32px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #e2e8f0;padding:4px 8px}</style></head><body>${body}</body></html>`;
 
 interface Props {
-  profileId: string;
-  cv: NonNullable<OwnProfile["cv"]>;
+  fileUrl: string;
+  htmlUrl: string;
+  cv: CvFileMeta;
 }
 
-export const CvViewer = function ({ profileId, cv }: Props) {
+export const CvViewer = function ({ fileUrl, htmlUrl, cv }: Props) {
   const isPdf = cv.mime_type === "application/pdf";
   const isDocx = cv.mime_type === DOCX;
   const [downloading, setDownloading] = useState(false);
 
   const pdf = useQuery({
-    queryKey: ["admin-cv", profileId, cv.updated_at],
+    queryKey: ["cv-file", fileUrl, cv.updated_at],
     enabled: isPdf,
     staleTime: Infinity,
-    queryFn: async () => (await api.get<Blob>(API_ENDPOINTS.admin.reviewCv(profileId), { responseType: "blob" })).data,
+    queryFn: async () => (await api.get<Blob>(fileUrl, { responseType: "blob" })).data,
   });
 
   const html = useQuery({
-    queryKey: ["admin-cv-html", profileId, cv.updated_at],
+    queryKey: ["cv-html", htmlUrl, cv.updated_at],
     enabled: isDocx,
     staleTime: Infinity,
-    queryFn: async () =>
-      (await api.get<APIResponse<{ html: string }>>(API_ENDPOINTS.admin.reviewCvHtml(profileId))).data.data.html,
+    queryFn: async () => (await api.get<APIResponse<{ html: string }>>(htmlUrl)).data.data.html,
   });
 
   const pdfUrl = useMemo(
@@ -52,7 +51,7 @@ export const CvViewer = function ({ profileId, cv }: Props) {
   const download = async () => {
     setDownloading(true);
     try {
-      const { data } = await api.get<Blob>(`${API_ENDPOINTS.admin.reviewCv(profileId)}?download=1`, {
+      const { data } = await api.get<Blob>(`${fileUrl}?download=1`, {
         responseType: "blob",
       });
       const url = URL.createObjectURL(data);

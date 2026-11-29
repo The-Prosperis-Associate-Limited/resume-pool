@@ -13,7 +13,7 @@ export default function ClientHomePage() {
       greeting={(name) => `Welcome, ${name}`}
       lead="Your hiring workspace."
       emptyTitle="Find your next hire"
-      emptyDescription="Search reviewed, anonymised profiles by role, skills, experience and salary. Plans and unlocks open shortly."
+      emptyDescription="Search reviewed, anonymised profiles by role, skills, experience and salary. Choose a plan to unlock full CVs and contact details."
       emptyAction={
         <Button asChild className="rounded-xl">
           <Link href="/dashboard/search">

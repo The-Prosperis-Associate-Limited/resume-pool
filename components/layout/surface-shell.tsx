@@ -31,6 +31,7 @@ interface Props {
   sections: NavSection[];
   home: string;
   tone?: "light" | "dark";
+  sidebarExtra?: (onNavigate?: () => void) => React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -90,6 +91,7 @@ const Sidebar = function ({
   onNavigate,
   onSignOut,
   scope,
+  sidebarExtra,
 }: Omit<Props, "children"> & {
   tone: "light" | "dark";
   onNavigate?: () => void;
@@ -176,12 +178,13 @@ const Sidebar = function ({
       <Suspense fallback={nav(undefined)}>
         <CurrentSegment>{nav}</CurrentSegment>
       </Suspense>
+      {sidebarExtra?.(onNavigate)}
       <UserChip tone={tone} onSignOut={onSignOut} />
     </div>
   );
 };
 
-export const SurfaceShell = function ({ sections, home, tone = "light", children }: Props) {
+export const SurfaceShell = function ({ sections, home, tone = "light", sidebarExtra, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const { signOut, isSigningOut } = useSignOut();
@@ -194,7 +197,14 @@ export const SurfaceShell = function ({ sections, home, tone = "light", children
   return (
     <div className="bg-page min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh border-r lg:block">
-        <Sidebar sections={sections} home={home} tone={tone} onSignOut={askSignOut} scope="sidebar" />
+        <Sidebar
+          sections={sections}
+          home={home}
+          tone={tone}
+          onSignOut={askSignOut}
+          scope="sidebar"
+          sidebarExtra={sidebarExtra}
+        />
       </aside>
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
@@ -212,6 +222,7 @@ export const SurfaceShell = function ({ sections, home, tone = "light", children
           onNavigate={() => setMenuOpen(false)}
           onSignOut={askSignOut}
           scope="drawer"
+          sidebarExtra={sidebarExtra}
         />
       </AppSheet>
 

@@ -15,7 +15,7 @@ import { formatWait, REVIEW_KIND_LABELS, waitTone } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import type { ReviewDetail } from "@/types/admin";
 import type { APIResponse } from "@/types/response";
-import { CvViewer } from "./cv-viewer";
+import { CvViewer } from "@/components/shared/cv-viewer";
 import { ProfilePaper } from "./profile-paper";
 import { ReviewDecision } from "./review-decision";
 import { ReviewFacts } from "./review-facts";
@@ -98,7 +98,11 @@ export const ReviewWorkspace = function ({ profileId }: { profileId: string }) {
             {view === "cv" ? (
               detail.profile.cv ? (
                 <div className="rounded-xl bg-white p-3">
-                  <CvViewer profileId={profileId} cv={detail.profile.cv} />
+                  <CvViewer
+                    fileUrl={API_ENDPOINTS.admin.reviewCv(profileId)}
+                    htmlUrl={API_ENDPOINTS.admin.reviewCvHtml(profileId)}
+                    cv={detail.profile.cv}
+                  />
                 </div>
               ) : (
                 <p className="text-muted-foreground p-10 text-center text-sm">This candidate has no CV.</p>

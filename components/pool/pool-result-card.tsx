@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, Clock, Eye, MapPin, Unlock, Wallet } from "lucide-react";
+import { Briefcase, CheckCircle2, Clock, Eye, FileText, MapPin, Unlock, Wallet } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SPRING } from "@/lib/motion";
 import { AVAILABILITY_LABELS, formatNaira, formatYears } from "@/lib/onboarding";
 import { listedAgo } from "@/lib/pool";
+import { cn } from "@/lib/utils";
 import type { PoolCandidate } from "@/types/pool";
 
 const SKILL_LIMIT = 3;
@@ -20,7 +21,10 @@ export const PoolResultCard = function ({ candidate, href }: { candidate: PoolCa
     <motion.article
       whileHover={{ y: -2 }}
       transition={SPRING}
-      className="flex h-full flex-col gap-3.5 rounded-2xl border bg-white p-5 transition-shadow hover:shadow-[0_10px_30px_-12px_rgba(15,23,42,.18)]"
+      className={cn(
+        "flex h-full flex-col gap-3.5 rounded-2xl border bg-white p-5 transition-shadow hover:shadow-[0_10px_30px_-12px_rgba(15,23,42,.18)]",
+        candidate.unlocked && "border-teal-200 bg-gradient-to-b from-white to-[#fbfefd]",
+      )}
     >
       <div className="flex items-start gap-3">
         <AnonAvatar className="size-11 shrink-0" />
@@ -32,7 +36,11 @@ export const PoolResultCard = function ({ candidate, href }: { candidate: PoolCa
             {candidate.public_ref} · {listedAgo(candidate.listed_at)}
           </p>
         </div>
-        {candidate.match !== null ? (
+        {candidate.unlocked ? (
+          <span className="bg-brand-50 text-brand-700 inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold">
+            <CheckCircle2 className="size-3.5" /> Unlocked
+          </span>
+        ) : candidate.match !== null ? (
           <span className="bg-brand-50 text-brand-700 shrink-0 rounded-md px-2 py-0.5 text-xs font-bold tabular-nums">
             {candidate.match}% match
           </span>
@@ -84,11 +92,19 @@ export const PoolResultCard = function ({ candidate, href }: { candidate: PoolCa
             <Eye /> Preview
           </Link>
         </Button>
-        <Button asChild size="sm" className="rounded-lg">
-          <Link href={`${href}#unlock`}>
-            <Unlock /> Unlock CV
-          </Link>
-        </Button>
+        {candidate.unlocked ? (
+          <Button asChild size="sm" className="rounded-lg">
+            <Link href={`/dashboard/unlocked/${candidate.public_ref}`}>
+              <FileText /> Open CV
+            </Link>
+          </Button>
+        ) : (
+          <Button asChild size="sm" className="rounded-lg">
+            <Link href={`${href}#unlock`}>
+              <Unlock /> Unlock CV
+            </Link>
+          </Button>
+        )}
       </div>
     </motion.article>
   );

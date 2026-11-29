@@ -23,6 +23,20 @@ export const API_ENDPOINTS = {
 
   client: {
     companyDetails: "/client/account/company",
+    companyVerification: "/client/account/company-verification",
+    sendCompanyCode: "/client/account/company-verification/send",
+    verifyCompanyCode: "/client/account/company-verification/verify",
+    billing: "/client/billing",
+    billingSummary: "/client/billing/summary",
+    billingHistory: "/client/billing/history",
+    subscribe: "/client/billing/subscriptions",
+    cancelOrder: (reference: string) => `/client/billing/subscriptions/${reference}/cancel`,
+    receipt: (reference: string) => `/client/billing/subscriptions/${reference}/receipt`,
+    unlock: "/client/unlock",
+    unlocked: "/client/unlocked",
+    unlockedCv: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}`,
+    unlockedCvFile: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv`,
+    unlockedCvHtml: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv/html`,
   },
 
   pool: {
@@ -52,5 +66,14 @@ export const API_ENDPOINTS = {
     review: (profileId: string) => `/admin/reviews/${profileId}`,
     reviewCv: (profileId: string) => `/admin/reviews/${profileId}/cv`,
     reviewCvHtml: (profileId: string) => `/admin/reviews/${profileId}/cv/html`,
+    payments: "/admin/payments",
+    paymentSummary: "/admin/payments/summary",
+    payment: (id: string) => `/admin/payments/${id}`,
+    paymentReceipt: (id: string) => `/admin/payments/${id}/receipt`,
+    confirmPayment: (id: string) => `/admin/payments/${id}/confirm`,
+    rejectPayment: (id: string) => `/admin/payments/${id}/reject`,
+    subscriptions: "/admin/subscriptions",
+    subscription: (reference: string) => `/admin/subscriptions/${reference}`,
+    attachReceipt: (reference: string) => `/admin/subscriptions/${reference}/receipts`,
   },
 } as const;
