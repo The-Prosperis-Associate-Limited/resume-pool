@@ -1,0 +1,245 @@
+import type { AccountStatus, AdminRole, CandidateProfileStatus, CompanyRole } from "./auth";
+import type { PlanCode, SubscriptionStatus } from "./billing";
+
+export type ReportStatus = "OPEN" | "VALID" | "DISMISSED";
+export type ReportKind = "CV" | "THREAD";
+export type ReportAction = "PAUSE" | "REMOVE" | "LOCK_THREAD" | "NONE";
+
+export interface CompanyRef {
+  id: string;
+  name: string;
+  verified_domain?: string | null;
+  suspended_at?: string | null;
+}
+
+export interface AdminReport {
+  id: string;
+  kind: ReportKind;
+  reason: string;
+  reason_label: string;
+  details: string | null;
+  status: ReportStatus;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
+  reporter: {
+    id: string;
+    name: string | null;
+    email: string;
+    role: string;
+    company: { id: string; name: string } | null;
+  } | null;
+  candidate: {
+    id: string;
+    public_ref: string;
+    name: string | null;
+    email: string;
+    status: CandidateProfileStatus;
+    headline: string | null;
+  } | null;
+  company: CompanyRef | null;
+  thread: { id: string; blocked_at: string | null } | null;
+}
+
+export interface AdminReportDetail {
+  report: AdminReport;
+  related: AdminReport[];
+  messages: { id: string; side: "COMPANY" | "CANDIDATE"; body: string; sent_at: string; sender: string | null }[];
+}
+
+export type AbuseRule = "UNLOCK_BURST" | "DOWNLOAD_BURST" | "MESSAGE_BURST" | "ALLOWANCE_STREAK";
+export type AbuseFlagStatus = "OPEN" | "DISMISSED" | "ACTIONED";
+
+export interface AbuseFlag {
+  id: string;
+  rule: AbuseRule;
+  label: string;
+  description: string;
+  day: string;
+  observed: number;
+  threshold: number;
+  status: AbuseFlagStatus;
+  created_at: string;
+  updated_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  review_note: string | null;
+  company: CompanyRef;
+}
+
+export type CompanyFilter = "ACTIVE_PLAN" | "NO_PLAN" | "UNVERIFIED" | "SUSPENDED";
+
+export interface AdminCompany {
+  id: string;
+  name: string;
+  verified_at: string | null;
+  verified_email: string | null;
+  verified_domain: string | null;
+  suspended_at: string | null;
+  suspended_reason: string | null;
+  suspended_by: string | null;
+  created_at: string;
+  members: number;
+  unlocks: number;
+  current_plan: { reference: string; plan_name: string; ends_at: string | null } | null;
+}
+
+export interface AdminCompanyDetail {
+  company: AdminCompany;
+  plan: {
+    reference: string;
+    plan_name: string;
+    seats: number;
+    daily_unlocks: number;
+    starts_at: string | null;
+    ends_at: string | null;
+  } | null;
+  members: {
+    id: string;
+    name: string | null;
+    email: string;
+    phone_no: string | null;
+    role: CompanyRole;
+    account_status: AccountStatus;
+    last_login: string;
+    joined_at: string;
+  }[];
+  usage: {
+    unlocks_today: number;
+    unlocks_week: number;
+    downloads_week: number;
+    messages_week: number;
+    daily_allowance: number | null;
+  };
+  subscriptions: {
+    reference: string;
+    status: SubscriptionStatus;
+    plan_name: string;
+    amount: number;
+    starts_at: string | null;
+    ends_at: string | null;
+    created_at: string;
+  }[];
+  flags: AbuseFlag[];
+  reports: AdminReport[];
+}
+
+export interface AdminCandidateItem {
+  public_ref: string;
+  name: string | null;
+  email: string;
+  photo_url: string | null;
+  account_status: AccountStatus;
+  status: CandidateProfileStatus;
+  headline: string | null;
+  location: string | null;
+  unlocks: number;
+  submitted_at: string | null;
+  live_since: string | null;
+  last_active_at: string;
+  joined_at: string;
+}
+
+export interface AdminCandidateDetail {
+  candidate: {
+    id: string;
+    public_ref: string;
+    status: CandidateProfileStatus;
+    name: string | null;
+    email: string;
+    phone_no: string | null;
+    photo_url: string | null;
+    headline: string | null;
+    target_roles: string[];
+    location: string | null;
+    joined_at: string;
+    submitted_at: string | null;
+    live_since: string | null;
+    last_active_at: string;
+    has_cv: boolean;
+  };
+  events: { id: string; from: CandidateProfileStatus; to: CandidateProfileStatus; reason: string | null; at: string }[];
+  reviews: {
+    id: string;
+    kind: string;
+    decision: "APPROVED" | "REJECTED" | null;
+    decided_at: string | null;
+    reviewer: string | null;
+  }[];
+  unlocks: { total: number; recent: { company: CompanyRef; unlocked_at: string }[] };
+  reports: AdminReport[];
+}
+
+export interface AdminClientItem {
+  id: string;
+  name: string | null;
+  email: string;
+  phone_no: string | null;
+  account_status: AccountStatus;
+  email_verified: boolean;
+  sign_in: "PASSWORD" | "GOOGLE";
+  last_login: string;
+  joined_at: string;
+  company_role: CompanyRole;
+  company: { id: string; name: string; verified_at: string | null; suspended_at: string | null } | null;
+}
+
+export interface AdminPlan {
+  code: PlanCode;
+  name: string;
+  seats: number;
+  daily_unlocks: number;
+  price: number | null;
+  discount_percent: number;
+  trial_days: number;
+  trial_unlocks: number;
+  is_active: boolean;
+  active_subscriptions: number;
+  updated_at: string;
+}
+
+export interface AdminTeamMember {
+  id: string;
+  name: string | null;
+  email: string;
+  photo_url: string | null;
+  role: AdminRole;
+  account_status: AccountStatus;
+  must_change_password: boolean;
+  last_active_at: string;
+  invited_by: string | null;
+  joined_at: string;
+}
+
+export interface AdminInsights {
+  pool: {
+    live: number;
+    by_status: Partial<Record<CandidateProfileStatus, number>>;
+    by_role: { label: string; count: number }[];
+    by_location: { label: string; count: number }[];
+  };
+  unlocks: { last_30_days: number; series: { day: string; unlocks: number }[] };
+  revenue: { currency: string; series: RevenueMonth[]; this_month: RevenueMonth };
+  review: { decided_last_30_days: number; median_hours: number | null; p90_hours: number | null };
+  clients: {
+    companies: number;
+    verified: number;
+    suspended: number;
+    active_plans: { plan_name: string; count: number }[];
+  };
+}
+
+export interface RevenueMonth {
+  month: string;
+  confirmed: number;
+  refunded: number;
+  net: number;
+}
+
+export interface AdminCounts {
+  reviews_waiting: number;
+  reports_open: number;
+  payments_pending: number;
+  abuse_open: number;
+}

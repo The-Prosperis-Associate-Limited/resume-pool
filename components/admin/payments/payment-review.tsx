@@ -10,7 +10,9 @@ import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
+import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { canWrite } from "@/lib/admin-ops";
 import { formatNairaFull, PAYMENT_STATUS } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminPaymentDetail } from "@/types/billing";
@@ -38,6 +40,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
   });
   const detail = data?.data;
 
+  const { user } = useSession();
   const confirm = useSubmitData({
     url: API_ENDPOINTS.admin.confirmPayment(paymentId),
     onSuccessMessage: "Payment confirmed. The plan is active.",
@@ -81,6 +84,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
 
   const { payment, subscription } = detail;
   const pending = payment.status === "PENDING";
+  const allowed = canWrite(user, "billing");
 
   return (
     <div className="grid gap-4">
@@ -117,14 +121,20 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
                   </li>
                   <li>Sender looks like {detail.company.name}</li>
                 </ul>
-                <div className="mt-4 grid gap-2">
-                  <Button className="h-11 rounded-xl" onClick={() => setConfirming(true)}>
-                    <BadgeCheck /> Confirm payment
-                  </Button>
-                  <Button variant="outline" className="h-11 rounded-xl" onClick={() => setRejecting(true)}>
-                    <Undo2 /> Return to client
-                  </Button>
-                </div>
+                {!allowed ? (
+                  <p className="text-muted-foreground mt-4 text-sm">
+                    Your admin role can view payments but not confirm them.
+                  </p>
+                ) : (
+                  <div className="mt-4 grid gap-2">
+                    <Button className="h-11 rounded-xl" onClick={() => setConfirming(true)}>
+                      <BadgeCheck /> Confirm payment
+                    </Button>
+                    <Button variant="outline" className="h-11 rounded-xl" onClick={() => setRejecting(true)}>
+                      <Undo2 /> Return to client
+                    </Button>
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-sm">

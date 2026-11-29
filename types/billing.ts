@@ -5,7 +5,9 @@ import type { Availability, CvFileMeta, JobType, LanguageLevel, WorkMode } from 
 export type PlanCode = "BASIC" | "BRONZE" | "SILVER" | "GOLD";
 
 export type SubscriptionStatus =
-  "AWAITING_PAYMENT" | "PAYMENT_REVIEW" | "ACTIVE" | "EXPIRED" | "CANCELLED" | "SUSPENDED";
+  "AWAITING_PAYMENT" | "PAYMENT_REVIEW" | "ACTIVE" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "REFUNDED";
+
+export type AdjustmentKind = "EXTEND" | "REFUND" | "SUSPEND" | "REINSTATE";
 
 export type PaymentStatus = "PENDING" | "CONFIRMED" | "REJECTED";
 
@@ -194,7 +196,18 @@ export interface AdminSubscriptionDetail {
     ends_at: string | null;
     created_at: string;
     confirmed_at: string | null;
+    refunded_at: string | null;
+    suspended_reason: string | null;
   };
+  adjustments: {
+    id: string;
+    kind: AdjustmentKind;
+    days: number | null;
+    amount: number | null;
+    reason: string;
+    by: string | null;
+    at: string;
+  }[];
   company: {
     id: string;
     name: string;

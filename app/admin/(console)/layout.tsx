@@ -1,27 +1,66 @@
 "use client";
 
-import { Banknote, FileCheck2, LayoutDashboard, Receipt } from "lucide-react";
+import {
+  Banknote,
+  BarChart3,
+  Building2,
+  FileCheck2,
+  Flag,
+  Gauge,
+  LayoutDashboard,
+  Receipt,
+  Settings,
+  ShieldCheck,
+  Tags,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { PasswordGate } from "@/components/admin/ops/password-gate";
 import { SurfaceShell, type NavSection } from "@/components/layout/surface-shell";
-import { usePaymentSummary } from "@/hooks/use-payment-summary";
-import { useReviewSummary } from "@/hooks/use-review-summary";
+import { useAdminCounts } from "@/hooks/use-admin-counts";
+import { useSession } from "@/hooks/use-session";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const summary = useReviewSummary();
-  const payments = usePaymentSummary();
+  const { user } = useSession();
+  const mustChange = !!user?.admin?.must_change_password;
+  const counts = useAdminCounts(!!user && !mustChange);
+
+  if (mustChange) return <PasswordGate />;
 
   const sections: NavSection[] = [
     {
       label: "Operations",
       items: [
         { label: "Overview", href: "/admin", icon: LayoutDashboard },
-        { label: "CV review", href: "/admin/reviews", icon: FileCheck2, count: summary?.waiting },
+        { label: "Insights", href: "/admin/insights", icon: BarChart3 },
+        { label: "CV review", href: "/admin/reviews", icon: FileCheck2, count: counts?.reviews_waiting },
+        { label: "Reports", href: "/admin/reports", icon: Flag, count: counts?.reports_open },
+        { label: "Abuse watch", href: "/admin/abuse", icon: Gauge, count: counts?.abuse_open },
+      ],
+    },
+    {
+      label: "People",
+      items: [
+        { label: "Candidates", href: "/admin/candidates", icon: UserRound },
+        { label: "Clients", href: "/admin/clients", icon: Users },
+        { label: "Companies", href: "/admin/companies", icon: Building2 },
       ],
     },
     {
       label: "Billing",
       items: [
-        { label: "Payments", href: "/admin/payments", icon: Banknote, count: payments?.pending },
+        { label: "Payments", href: "/admin/payments", icon: Banknote, count: counts?.payments_pending },
         { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
+        { label: "Plans & pricing", href: "/admin/plans", icon: Tags },
+      ],
+    },
+    {
+      label: "Account",
+      items: [
+        ...(user?.admin?.role === "SUPER_ADMIN"
+          ? [{ label: "Admin team", href: "/admin/team", icon: ShieldCheck }]
+          : []),
+        { label: "Settings", href: "/admin/settings", icon: Settings },
       ],
     },
   ];

@@ -8,15 +8,19 @@ import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
+import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { canWrite } from "@/lib/admin-ops";
 import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { showToast } from "@/lib/show-toast";
 import type { AdminSubscriptionDetail as Detail } from "@/types/billing";
 import type { APIResponse } from "@/types/response";
+import { SubscriptionAdjust } from "./subscription-adjust";
 import { PaymentHistory, SubscriptionFacts } from "./subscription-panel";
 
 export const SubscriptionDetail = function ({ reference }: { reference: string }) {
+  const { user } = useSession();
   const [note, setNote] = useState("");
   const { data, error } = useGetData<APIResponse<Detail>>({
     url: API_ENDPOINTS.admin.subscription(reference),
@@ -59,7 +63,7 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
   }
 
   const status = detail.subscription.status;
-  const canAttach = status === "AWAITING_PAYMENT" || status === "PAYMENT_REVIEW";
+  const canAttach = canWrite(user, "billing") && (status === "AWAITING_PAYMENT" || status === "PAYMENT_REVIEW");
   const pending = detail.payments.find((payment) => payment.status === "PENDING");
 
   return (
@@ -68,6 +72,9 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="grid gap-4">
           <SubscriptionFacts detail={detail} />
+          {detail.subscription.suspended_reason && status === "SUSPENDED" && (
+            <Notice tone="danger">Suspended with the company: {detail.subscription.suspended_reason}</Notice>
+          )}
           {pending && (
             <Button asChild className="h-11 w-fit rounded-xl">
               <Link href={`/admin/payments/${pending.id}`}>
@@ -116,6 +123,7 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
               />
             </section>
           )}
+          <SubscriptionAdjust detail={detail} />
           <PaymentHistory detail={detail} />
         </div>
       </div>

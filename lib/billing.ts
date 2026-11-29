@@ -37,6 +37,7 @@ export const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, { label: string; bo
   EXPIRED: { label: "Ended", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
   CANCELLED: { label: "Cancelled", box: "bg-slate-100 text-slate-600", dot: "bg-slate-400" },
   SUSPENDED: { label: "Suspended", box: "bg-rose-50 text-rose-800", dot: "bg-rose-500" },
+  REFUNDED: { label: "Refunded", box: "bg-violet-50 text-violet-800", dot: "bg-violet-500" },
 };
 
 export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; box: string; dot: string }> = {

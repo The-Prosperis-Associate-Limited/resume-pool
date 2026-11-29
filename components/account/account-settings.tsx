@@ -23,7 +23,7 @@ import {
 import type { AuthTokens, SessionUser } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 
-const ChangePassword = function () {
+export const ChangePassword = function () {
   const { control, handleSubmit, reset, formState } = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { current_password: "", new_password: "", confirm_password: "" },

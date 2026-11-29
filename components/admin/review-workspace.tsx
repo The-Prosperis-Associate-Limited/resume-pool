@@ -9,6 +9,8 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useReviewSummary } from "@/hooks/use-review-summary";
+import { useSession } from "@/hooks/use-session";
+import { canWrite } from "@/lib/admin-ops";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { SPRING } from "@/lib/motion";
 import { formatWait, REVIEW_KIND_LABELS, waitTone } from "@/lib/review";
@@ -23,6 +25,7 @@ import { ReviewFacts } from "./review-facts";
 type View = "cv" | "profile";
 
 export const ReviewWorkspace = function ({ profileId }: { profileId: string }) {
+  const { user } = useSession();
   const { data } = useGetData<APIResponse<ReviewDetail>>({ url: API_ENDPOINTS.admin.review(profileId), staleTime: 0 });
   const summary = useReviewSummary();
   const detail = data?.data;
@@ -116,7 +119,13 @@ export const ReviewWorkspace = function ({ profileId }: { profileId: string }) {
 
       <aside className="overflow-hidden rounded-2xl border bg-white xl:sticky xl:top-8">
         <ReviewFacts detail={detail} />
-        <ReviewDecision profileId={profileId} detail={detail} />
+        {canWrite(user, "reviews") ? (
+          <ReviewDecision profileId={profileId} detail={detail} />
+        ) : (
+          <p className="text-muted-foreground border-t p-5 text-sm">
+            Your admin role can read reviews but not decide them.
+          </p>
+        )}
       </aside>
     </div>
   );

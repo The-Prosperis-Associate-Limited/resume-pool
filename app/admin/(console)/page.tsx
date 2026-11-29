@@ -6,6 +6,7 @@ import { ReviewQueueArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAdminCounts } from "@/hooks/use-admin-counts";
 import { useReviewSummary } from "@/hooks/use-review-summary";
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,14 @@ import { cn } from "@/lib/utils";
 export default function AdminHomePage() {
   const { user } = useSession();
   const summary = useReviewSummary();
+  const counts = useAdminCounts();
+  const attention = counts
+    ? [
+        { label: "Open reports", value: counts.reports_open, href: "/admin/reports" },
+        { label: "Payments to confirm", value: counts.payments_pending, href: "/admin/payments" },
+        { label: "Abuse flags", value: counts.abuse_open, href: "/admin/abuse" },
+      ]
+    : [];
 
   const tiles = summary
     ? [
@@ -67,6 +76,31 @@ export default function AdminHomePage() {
             <Skeleton key={index} className="h-22 rounded-2xl" />
           ))}
         </div>
+      )}
+      {counts && (
+        <Stagger step={0.06} className="grid gap-3 sm:grid-cols-3">
+          {attention.map((item) => (
+            <StaggerItem key={item.href}>
+              <Link
+                href={item.href}
+                className="hover:border-brand-600/40 flex items-center justify-between gap-3 rounded-2xl border bg-white p-4 transition-colors"
+              >
+                <span>
+                  <span className="text-muted-foreground block text-[13px]">{item.label}</span>
+                  <span
+                    className={cn(
+                      "mt-1 block text-2xl font-extrabold tabular-nums",
+                      item.value ? "text-amber-600" : "",
+                    )}
+                  >
+                    {item.value}
+                  </span>
+                </span>
+                <ArrowRight className="text-faint size-4" />
+              </Link>
+            </StaggerItem>
+          ))}
+        </Stagger>
       )}
     </div>
   );

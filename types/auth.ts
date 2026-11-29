@@ -6,6 +6,10 @@ export type AuthProvider = "PASSWORD" | "GOOGLE";
 
 export type CompanyRole = "OWNER" | "MEMBER";
 
+export type AdminRole = "SUPER_ADMIN" | "REVIEWER" | "FINANCE" | "SUPPORT" | "READ_ONLY";
+
+export type AdminArea = "reviews" | "reports" | "billing" | "plans" | "companies" | "candidates" | "abuse";
+
 export type CandidateProfileStatus = "UNSUBMITTED" | "PENDING" | "LIVE" | "REJECTED" | "PAUSED" | "HIRED" | "REMOVED";
 
 export interface Company {
@@ -30,6 +34,7 @@ export interface SessionUser {
   candidate_profile: { id: string; status: CandidateProfileStatus; onboarding_step: string; public_ref: string } | null;
   client_account: { id: string; role: CompanyRole; company: Company | null } | null;
   needs_company_details: boolean;
+  admin: { role: AdminRole; must_change_password: boolean; write_areas: AdminArea[] } | null;
 }
 
 export interface AuthTokens {

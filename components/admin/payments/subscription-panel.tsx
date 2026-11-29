@@ -23,12 +23,22 @@ export const SubscriptionFacts = function ({ detail }: { detail: AdminSubscripti
   const { subscription, company } = detail;
 
   const rows: [string, React.ReactNode][] = [
-    ["Reference", <span key="v" className="font-mono">{subscription.reference}</span>],
+    [
+      "Reference",
+      <span key="v" className="font-mono">
+        {subscription.reference}
+      </span>,
+    ],
     [
       "Plan",
       `${subscription.plan_name} · ${subscription.daily_unlocks}/day · ${subscription.seats} seat${subscription.seats === 1 ? "" : "s"}`,
     ],
-    ["Amount due", <b key="v" className="tabular-nums">{formatNairaFull(subscription.amount)}</b>],
+    [
+      "Amount due",
+      <b key="v" className="tabular-nums">
+        {formatNairaFull(subscription.amount)}
+      </b>,
+    ],
     ["Status", <Pill key="v" style={SUBSCRIPTION_STATUS[subscription.status]} />],
     ["Ordered", formatDateTime(subscription.created_at)],
     [
