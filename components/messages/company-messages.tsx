@@ -48,7 +48,7 @@ const closedNotice = (raw: AnyThread) => {
     case "BLOCKED":
       return `${firstName(thread)} isn't accepting messages from your company.`;
     case "CANDIDATE_UNAVAILABLE":
-      return "This candidate has left Resume Pool, so the conversation is read-only.";
+      return "This candidate has left CVplace, so the conversation is read-only.";
     default:
       return null;
   }

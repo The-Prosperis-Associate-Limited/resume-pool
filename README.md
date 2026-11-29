@@ -1,6 +1,6 @@
-# Resume Pool web
+# CVplace web
 
-Next.js 16 + Tailwind 4 + shadcn/ui. The candidate, client and admin surfaces of Resume Pool by Prosperis, over one API in `../resume-pool-server`.
+Next.js 16 + Tailwind 4 + shadcn/ui. The candidate, client and admin surfaces of CVplace by Prosperis, over one API in `../resume-pool-server`.
 
 ```bash
 cp .env.example .env.local

@@ -1,31 +1,26 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-// Two stacked CVs over a pool line: the product in one mark.
+// The CVplace pin holding a CV card, drawn from design/brand/cvplace-mark.svg.
 export const BrandMark = function ({ className }: { className?: string }) {
+  const id = useId();
+
   return (
-    <svg viewBox="0 0 36 36" fill="none" aria-hidden className={cn("size-9", className)}>
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden className={cn("size-9", className)}>
       <defs>
-        <linearGradient id="rp-mark" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--brand-600)" />
-          <stop offset="1" stopColor="var(--brand-900)" />
+        <linearGradient id={id} x1="10" y1="4" x2="54" y2="61" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#14b8a6" />
+          <stop offset=".55" stopColor="#0f766e" />
+          <stop offset="1" stopColor="#134e4a" />
         </linearGradient>
       </defs>
-      <rect width="36" height="36" rx="10" fill="url(#rp-mark)" />
-      <rect x="13" y="7" width="14" height="17" rx="2.5" fill="white" fillOpacity=".35" />
-      <rect x="9" y="10" width="14" height="17" rx="2.5" fill="white" />
-      <circle cx="13.5" cy="15" r="2" fill="var(--brand-600)" />
       <path
-        d="M17 14h3.5M17 16.5h2.5M12 20.5h8M12 23h5.5"
-        stroke="var(--brand-600)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
+        d="M32 61C29.6 58.6 9 40.6 9 26.5 9 13.5 19.3 4 32 4s23 9.5 23 22.5C55 40.6 34.4 58.6 32 61Z"
+        fill={`url(#${id})`}
       />
-      <path
-        d="M6 29.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0 4 1.6 6 0"
-        stroke="var(--art-glow)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
+      <rect x="20.5" y="13" width="23" height="27" rx="3.5" fill="#fff" />
+      <circle cx="27" cy="20.5" r="3.2" fill="#0f766e" />
+      <path d="M33 19h6M33 23h4M25 29.5h14M25 34h9.5" stroke="#0f766e" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 };

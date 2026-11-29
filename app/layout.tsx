@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Resume Pool by Prosperis",
-  description: "Hire from a pool of reviewed CVs, without posting a job.",
+  title: "CVplace by Prosperis",
+  description: "Hire from reviewed CVs without posting a job. Browse free, unlock the ones you want.",
+  applicationName: "CVplace",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

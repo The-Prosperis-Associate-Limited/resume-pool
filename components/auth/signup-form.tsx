@@ -236,13 +236,13 @@ export const SignupForm = function () {
     >
       <AuthHeading
         title="Create your account"
-        lead="Pick how you'll use Resume Pool. You can't switch later, so choose the one that fits."
+        lead="Pick how you'll use CVplace. You can't switch later, so choose the one that fits."
       />
 
       <div className="grid gap-4">
         {noAccount && (
           <Notice tone="warning">
-            No Resume Pool account uses that Google address yet. Pick how you&rsquo;ll use Resume Pool, then sign up
+            No CVplace account uses that Google address yet. Pick how you&rsquo;ll use CVplace, then sign up
             with Google.
           </Notice>
         )}

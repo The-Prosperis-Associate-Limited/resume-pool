@@ -142,7 +142,7 @@ export const InviteAcceptForm = function ({ token }: { token: string }) {
             lead={
               <>
                 {invite.invited_by ? `${invite.invited_by} invited you` : "You've been invited"} to search, shortlist
-                and message candidates on Resume Pool. The link works until {formatDate(invite.expires_at)}.
+                and message candidates on CVplace. The link works until {formatDate(invite.expires_at)}.
               </>
             }
           />

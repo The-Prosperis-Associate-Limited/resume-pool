@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="CVplace"><title>CVplace</title><defs><linearGradient id="cvp-t" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stop-color="#0f766e"/><stop offset="1" stop-color="#134e4a"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#cvp-t)"/>
+  <g transform="translate(9.6 8) scale(.7)">
+  <path d="M32 61C29.6 58.6 9 40.6 9 26.5 9 13.5 19.3 4 32 4s23 9.5 23 22.5C55 40.6 34.4 58.6 32 61Z" fill="#fff"/>
+  <rect x="20.5" y="13" width="23" height="27" rx="3.5" fill="#0f766e"/>
+  <circle cx="27" cy="20.5" r="3.2" fill="#fff"/>
+  <path d="M33 19h6M33 23h4M25 29.5h14M25 34h9.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g></svg>

@@ -21,7 +21,7 @@ export const RolePicker = function ({ value, onChange }: Props) {
   return (
     <div
       role="radiogroup"
-      aria-label="How you'll use Resume Pool"
+      aria-label="How you'll use CVplace"
       className="mb-1 grid gap-2.5 min-[420px]:grid-cols-2"
     >
       {OPTIONS.map(({ value: option, art: Art, title, sub }) => {

@@ -123,7 +123,7 @@ export const StatusHero = function ({ dashboard }: { dashboard: CandidateDashboa
     REMOVED: {
       art: <PausedArt className="h-24 w-32 shrink-0" />,
       title: "Your profile was removed",
-      body: "A reviewer removed your profile from Resume Pool. Contact support if you think this is a mistake.",
+      body: "A reviewer removed your profile from CVplace. Contact support if you think this is a mistake.",
       actions: null,
     },
   }[status as "LIVE" | "PAUSED" | "HIRED" | "REMOVED"];

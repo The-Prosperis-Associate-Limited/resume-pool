@@ -27,7 +27,7 @@ const PLACEHOLDER: Record<ChecklistKey, string> = {
   contact_current: "The phone number on your CV doesn't match your profile. Update one so they match.",
   matches_cv:
     "Your profile says 8 years of experience, but your CV shows roles from 2020 onwards. Correct one so they match.",
-  not_duplicate: "You already have a profile in Resume Pool. Contact support to merge them.",
+  not_duplicate: "You already have a profile on CVplace. Contact support to merge them.",
 };
 
 let nextId = 1;
