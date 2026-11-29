@@ -8,6 +8,7 @@ import { CvViewer } from "@/components/shared/cv-viewer";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CandidateActions } from "@/components/workspace/candidate-actions";
 import { useGetData } from "@/hooks/use-get-data";
 import { formatDate } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
@@ -260,6 +261,13 @@ export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
         </Stagger>
 
         <aside className="grid gap-4 lg:sticky lg:top-6">
+          <CandidateActions
+            publicRef={cv.public_ref}
+            firstName={cv.personal.first_name ?? "the candidate"}
+            status={cv.status}
+            workspace={cv.workspace}
+            roleHint={cv.target_roles[0] ?? null}
+          />
           <div className="overflow-hidden rounded-2xl border bg-white">
             <div className="from-brand-700 to-brand-900 bg-gradient-to-br p-5 text-white">
               <p className="flex items-center gap-2 font-bold">

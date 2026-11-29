@@ -4,6 +4,8 @@ export type AccountStatus = "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 
 export type AuthProvider = "PASSWORD" | "GOOGLE";
 
+export type CompanyRole = "OWNER" | "MEMBER";
+
 export type CandidateProfileStatus = "UNSUBMITTED" | "PENDING" | "LIVE" | "REJECTED" | "PAUSED" | "HIRED" | "REMOVED";
 
 export interface Company {
@@ -26,7 +28,7 @@ export interface SessionUser {
   account_status: AccountStatus;
   createdAt: string;
   candidate_profile: { id: string; status: CandidateProfileStatus; onboarding_step: string; public_ref: string } | null;
-  client_account: { id: string; company: Company | null } | null;
+  client_account: { id: string; role: CompanyRole; company: Company | null } | null;
   needs_company_details: boolean;
 }
 

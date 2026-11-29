@@ -7,6 +7,7 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { CandidatePreviewCard, PreviewLabel } from "@/components/onboarding/candidate-preview-card";
 import { StepIssueList } from "@/components/onboarding/step-issue-list";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { HireRequests } from "./hire-requests";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -153,6 +154,9 @@ export const CandidateHome = function () {
 
   return (
     <Stagger step={0.08} className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-4 empty:hidden lg:col-span-2">
+        <HireRequests />
+      </div>
       <StaggerItem>
         <Hero data={data} />
       </StaggerItem>

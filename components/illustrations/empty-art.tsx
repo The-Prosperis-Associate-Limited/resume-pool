@@ -147,3 +147,127 @@ export const UnlockedCvArt = function ({ className }: Props) {
     </Scene>
   );
 };
+
+export const ShortlistArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <path
+        d="M38 30h40l8 8h36a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6Z"
+        fill="var(--brand-50)"
+        stroke="var(--brand-600)"
+        strokeOpacity=".35"
+      />
+      <Card x={50} y={20} w={40} h={50} faded />
+      <Card x={70} y={26} w={40} h={50} />
+      <path d="M32 54h96v34a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V54Z" fill="white" stroke="var(--border)" />
+      <path
+        d="m80 64 3 6.2 6.8 1-4.9 4.8 1.1 6.8L80 79.6l-6 3.2 1.1-6.8-4.9-4.8 6.8-1L80 64Z"
+        fill="var(--highlight)"
+      />
+      <circle cx="134" cy="26" r="3" fill="var(--art-glow)" />
+      <circle cx="24" cy="40" r="2.5" fill="var(--primary)" fillOpacity=".5" />
+    </Scene>
+  );
+};
+
+export const MessagesArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <path
+        d="M28 26h62a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H48l-12 10V68h-8a8 8 0 0 1-8-8V34a8 8 0 0 1 8-8Z"
+        fill="white"
+        stroke="var(--border)"
+      />
+      <path
+        d="M32 40h50M32 50h36"
+        stroke="var(--brand-600)"
+        strokeOpacity=".3"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M132 46H76a8 8 0 0 0-8 8v22a8 8 0 0 0 8 8h36l12 9v-9h8a8 8 0 0 0 8-8V54a8 8 0 0 0-8-8Z"
+        fill="var(--primary)"
+      />
+      <circle cx="90" cy="65" r="3.5" fill="white" />
+      <circle cx="104" cy="65" r="3.5" fill="white" fillOpacity=".8" />
+      <circle cx="118" cy="65" r="3.5" fill="white" fillOpacity=".6" />
+      <circle cx="140" cy="28" r="3" fill="var(--highlight)" />
+      <circle cx="18" cy="84" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};
+
+export const TeamArt = function ({ className }: Props) {
+  const person = (x: number, y: number, scale: number, fill: string) => (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <circle cx="0" cy="0" r="11" fill={fill} />
+      <path d="M-19 34a19 19 0 0 1 38 0Z" fill={fill} />
+    </g>
+  );
+  return (
+    <Scene className={className}>
+      <rect x="22" y="30" width="116" height="62" rx="10" fill="white" stroke="var(--border)" />
+      {person(52, 52, 0.85, "var(--brand-50)")}
+      {person(108, 52, 0.85, "var(--brand-50)")}
+      {person(80, 46, 1.05, "var(--primary)")}
+      <g transform="translate(118 22)">
+        <circle r="11" fill="var(--highlight)" />
+        <path d="M0-5v10M-5 0h10" stroke="white" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <circle cx="26" cy="20" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};
+
+export const SavedSearchArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={30} y={30} faded />
+      <Card x={52} y={22} w={48} h={62} />
+      <circle cx="104" cy="54" r="16" fill="white" fillOpacity=".75" stroke="var(--primary)" strokeWidth="5" />
+      <path d="m115 66 11 11" stroke="var(--primary)" strokeWidth="7" strokeLinecap="round" />
+      <g transform="translate(118 18)">
+        <path d="M-9 8a9 9 0 0 1 18 0v4l3 4h-24l3-4Z" fill="var(--highlight)" />
+        <circle cy="19" r="3" fill="var(--highlight)" />
+      </g>
+      <circle cx="24" cy="24" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};
+
+export const HireArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={34} y={26} faded />
+      <Card x={58} y={18} w={50} h={66} />
+      <g transform="translate(108 70)">
+        <circle r="17" fill="var(--primary)" />
+        <path d="m-8 0 5.5 5.5L9-6" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <path d="M30 18l3 6M44 12v7M20 30l6 2" stroke="var(--highlight)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="136" cy="30" r="3" fill="var(--art-glow)" />
+      <circle cx="130" cy="16" r="2" fill="var(--highlight)" />
+    </Scene>
+  );
+};
+
+export const InviteArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <rect x="30" y="38" width="100" height="56" rx="8" fill="white" stroke="var(--border)" />
+      <Card x={56} y={14} w={48} h={52} />
+      <path
+        d="M30 46l50 30 50-30v40a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8V46Z"
+        fill="var(--brand-50)"
+        stroke="var(--brand-600)"
+        strokeOpacity=".35"
+      />
+      <g transform="translate(124 30)">
+        <circle r="12" fill="var(--primary)" />
+        <path d="m-5 0 3.5 3.5L6-4" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <circle cx="22" cy="28" r="2.5" fill="var(--highlight)" />
+    </Scene>
+  );
+};

@@ -2,7 +2,9 @@
 
 import { CalendarClock, ShieldCheck } from "lucide-react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { Notice } from "@/components/shared/notice";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSession } from "@/hooks/use-session";
 import { useGetData } from "@/hooks/use-get-data";
 import { formatDate, formatNairaFull, SUBSCRIPTION_STATUS } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
@@ -110,6 +112,8 @@ const History = function () {
 export const BillingPage = function () {
   const { data } = useGetData<APIResponse<BillingOverview>>({ url: API_ENDPOINTS.client.billing, staleTime: 0 });
   const overview = data?.data;
+  const { user } = useSession();
+  const isOwner = user?.client_account?.role !== "MEMBER";
 
   if (!overview) {
     return (
@@ -122,13 +126,15 @@ export const BillingPage = function () {
   }
 
   const { company, current, queued, open, payment_account } = overview;
-  const blockedReason = !company.verified
-    ? "Verify your company to choose a plan"
-    : open?.status === "PAYMENT_REVIEW"
-      ? "We're checking your payment"
-      : queued
-        ? "Your renewal is already paid"
-        : null;
+  const blockedReason = !isOwner
+    ? "Only your company's owner can change the plan"
+    : !company.verified
+      ? "Verify your company to choose a plan"
+      : open?.status === "PAYMENT_REVIEW"
+        ? "We're checking your payment"
+        : queued
+          ? "Your renewal is already paid"
+          : null;
 
   return (
     <Stagger step={0.07} className="grid grid-cols-[minmax(0,1fr)] gap-7">
@@ -145,7 +151,16 @@ export const BillingPage = function () {
         </p>
       </StaggerItem>
 
-      {!company.verified && (
+      {!isOwner && (
+        <StaggerItem>
+          <Notice tone="brand">
+            You can see your company&apos;s plan and unlocks. Only the owner can verify the company, choose a plan or
+            pay.
+          </Notice>
+        </StaggerItem>
+      )}
+
+      {isOwner && !company.verified && (
         <StaggerItem>
           <CompanyVerificationCard companyName={company.name} />
         </StaggerItem>
@@ -157,7 +172,7 @@ export const BillingPage = function () {
         </StaggerItem>
       )}
 
-      {open && payment_account && (
+      {isOwner && open && payment_account && (
         <StaggerItem>
           <PaymentOrder key={open.reference} order={open} account={payment_account} />
         </StaggerItem>

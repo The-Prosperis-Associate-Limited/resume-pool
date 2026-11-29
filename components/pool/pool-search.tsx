@@ -10,73 +10,23 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppSheet } from "@/components/shared/app-sheet";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SaveSearchButton } from "@/components/workspace/saved-searches";
 import api from "@/lib/api";
 import { errorMessage } from "@/lib/handle-errors";
 import { SPRING } from "@/lib/motion";
-import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/onboarding";
 import {
-  AVAILABILITY_BUCKETS,
   EMPTY_QUERY,
-  EXPERIENCE_BANDS,
   PAGE_SIZE,
   type PoolQuery,
   poolApiUrl,
+  queryChips,
   readPoolQuery,
-  salaryLabel,
   SORT_LABELS,
   writePoolQuery,
 } from "@/lib/pool";
 import type { PoolSearchResponse, PoolSort } from "@/types/pool";
 import { PoolFilters } from "./pool-filters";
 import { PoolResultCard } from "./pool-result-card";
-
-const activeChips = (query: PoolQuery): { key: string; label: string; clear: Partial<PoolQuery> }[] => [
-  ...(query.q ? [{ key: "q", label: `“${query.q}”`, clear: { q: "" } }] : []),
-  ...(query.location
-    ? [
-        {
-          key: "loc",
-          label: query.relocate ? `${query.location} + relocating` : query.location,
-          clear: { location: "", relocate: false },
-        },
-      ]
-    : []),
-  ...(query.exp
-    ? [
-        {
-          key: "exp",
-          label: EXPERIENCE_BANDS.find((band) => band.key === query.exp)?.chip ?? query.exp,
-          clear: { exp: "" },
-        },
-      ]
-    : []),
-  ...(query.salary ? [{ key: "salary", label: salaryLabel(query.salary), clear: { salary: null } }] : []),
-  ...query.jobTypes.map((value) => ({
-    key: `jt-${value}`,
-    label: JOB_TYPE_LABELS[value],
-    clear: { jobTypes: query.jobTypes.filter((entry) => entry !== value) },
-  })),
-  ...query.workModes.map((value) => ({
-    key: `wm-${value}`,
-    label: WORK_MODE_LABELS[value],
-    clear: { workModes: query.workModes.filter((entry) => entry !== value) },
-  })),
-  ...query.availability.map((key) => ({
-    key: `av-${key}`,
-    label: AVAILABILITY_BUCKETS.find((bucket) => bucket.key === key)?.label ?? key,
-    clear: { availability: query.availability.filter((entry) => entry !== key) },
-  })),
-  ...query.certifications.map((name) => ({
-    key: `c-${name}`,
-    label: name,
-    clear: { certifications: query.certifications.filter((entry) => entry !== name) },
-  })),
-  ...query.skills.map((name) => ({
-    key: `s-${name}`,
-    label: name,
-    clear: { skills: query.skills.filter((entry) => entry !== name) },
-  })),
-];
 
 export const PoolSearch = function () {
   const router = useRouter();
@@ -103,7 +53,7 @@ export const PoolSearch = function () {
 
   const first = results.data?.pages[0];
   const candidates = results.data?.pages.flatMap((page) => page.data) ?? [];
-  const chips = activeChips(query);
+  const chips = queryChips(query);
   const ranked = !!query.q.trim();
   const sort: PoolSort = first?.sort ?? (ranked ? "match" : "newest");
   const here = params.toString();
@@ -164,7 +114,8 @@ export const PoolSearch = function () {
                 <span className="text-muted-foreground">Searching…</span>
               )}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {pathname.startsWith("/dashboard") && <SaveSearchButton query={query} />}
               <Button variant="outline" size="sm" className="rounded-lg xl:hidden" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontal /> Filters{chips.length ? ` (${chips.length})` : ""}
               </Button>

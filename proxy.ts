@@ -10,7 +10,7 @@ const HOME_FOR_ROLE: Record<UserRole, string> = {
 };
 
 // Reachable whether or not someone is signed in: a link from an email can be opened in any browser.
-const AUTH_BYPASS_PATHS = ["/auth/email-verified", "/auth/reset-password"];
+const AUTH_BYPASS_PATHS = ["/auth/email-verified", "/auth/reset-password", "/auth/invite"];
 
 const CLIENT_ONLY = ["/dashboard", "/company-details"];
 
@@ -57,5 +57,12 @@ export default function proxy(request: NextRequest) {
 
 // "/" and the pool are public, so they are not matched.
 export const config = {
-  matcher: ["/auth/:path*", "/admin/:path*", "/candidate/:path*", "/dashboard/:path*", "/company-details", "/pool/:path*"],
+  matcher: [
+    "/auth/:path*",
+    "/admin/:path*",
+    "/candidate/:path*",
+    "/dashboard/:path*",
+    "/company-details",
+    "/pool/:path*",
+  ],
 };

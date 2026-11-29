@@ -7,6 +7,7 @@ import { useState } from "react";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ShortlistPicker } from "@/components/workspace/shortlist-picker";
 import { useBillingSummary } from "@/hooks/use-billing-summary";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { useViewerRole } from "@/hooks/use-viewer-role";
@@ -166,7 +167,10 @@ export const UnlockCard = function ({ publicRef, headline, unlocked }: Props) {
         {role === undefined ? (
           <Skeleton className="mt-4 h-11 rounded-xl" />
         ) : role === "CLIENT" ? (
-          <ClientAction publicRef={publicRef} headline={headline} unlocked={unlocked} />
+          <>
+            <ClientAction publicRef={publicRef} headline={headline} unlocked={unlocked} />
+            <ShortlistPicker publicRef={publicRef} className="mt-2.5 w-full" />
+          </>
         ) : role === null ? (
           <>
             <Button asChild className="mt-4 h-11 w-full rounded-xl">

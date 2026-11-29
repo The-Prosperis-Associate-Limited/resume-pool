@@ -1,3 +1,4 @@
+import type { CandidateWorkspace } from "@/types/workspace";
 import type { CandidateProfileStatus } from "./auth";
 import type { Availability, CvFileMeta, JobType, LanguageLevel, WorkMode } from "./candidate";
 
@@ -156,6 +157,7 @@ export interface UnlockedCv {
     open_to_relocate: boolean;
   };
   cv: CvFileMeta | null;
+  workspace: CandidateWorkspace;
 }
 
 export interface AdminPaymentItem {

@@ -10,12 +10,12 @@ export const passwordField = z
   .regex(/[A-Za-z]/, "Password must include at least one letter")
   .regex(/\d/, "Password must include at least one number");
 
-const phone = z
+export const phone = z
   .string()
   .trim()
   .regex(/^\+?\d[\d\s-]{6,18}\d$/, "Enter a valid phone number");
 
-const acceptedTerms = z.boolean().refine((value) => value, "You must accept the Terms and Privacy Policy");
+export const acceptedTerms = z.boolean().refine((value) => value, "You must accept the Terms and Privacy Policy");
 
 export const candidateSignupSchema = z.object({
   role: z.literal("CANDIDATE"),

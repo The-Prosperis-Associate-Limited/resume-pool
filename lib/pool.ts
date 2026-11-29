@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import { formatNaira } from "@/lib/onboarding";
+import { formatNaira, JOB_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/onboarding";
 import type { Availability, JobType, WorkMode } from "@/types/candidate";
 import type { PoolSort } from "@/types/pool";
 
@@ -86,15 +86,18 @@ export const writePoolQuery = (query: PoolQuery) => {
   return params.toString();
 };
 
-export const poolApiUrl = (query: PoolQuery, page: number) => {
-  const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
-  const set = (key: string, value: string | number | undefined) =>
-    value !== undefined && value !== "" && params.set(key, String(value));
+export type PoolApiQuery = Record<string, string>;
+
+export const poolApiParams = (query: PoolQuery): PoolApiQuery => {
+  const params: PoolApiQuery = {};
+  const set = (key: string, value: string | number | undefined) => {
+    if (value !== undefined && value !== "") params[key] = String(value);
+  };
   const band = EXPERIENCE_BANDS.find((entry) => entry.key === query.exp);
 
   set("q", query.q.trim());
   set("location", query.location.trim());
-  if (query.location.trim() && query.relocate) params.set("include_relocating", "true");
+  if (query.location.trim() && query.relocate) params.include_relocating = "true";
   set("min_years", band?.min);
   set("max_years", band?.max);
   if (query.salary) {
@@ -113,8 +116,87 @@ export const poolApiUrl = (query: PoolQuery, page: number) => {
   set("skills", query.skills.join(","));
   set("sort", query.sort);
 
-  return `${API_ENDPOINTS.pool.candidates}?${params}`;
+  return params;
 };
+
+export const poolApiUrl = (query: PoolQuery, page: number) =>
+  `${API_ENDPOINTS.pool.candidates}?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), ...poolApiParams(query) })}`;
+
+export const fromSavedQuery = (saved: PoolApiQuery): PoolQuery => {
+  const min = saved.min_years === undefined ? undefined : Number(saved.min_years);
+  const max = saved.max_years === undefined ? undefined : Number(saved.max_years);
+  const band = EXPERIENCE_BANDS.find((entry) => entry.min === min && entry.max === max);
+  const availability = csv(saved.availability ?? null);
+  const sort = saved.sort;
+
+  return {
+    ...EMPTY_QUERY,
+    q: saved.q ?? "",
+    location: saved.location ?? "",
+    relocate: saved.include_relocating === "true",
+    exp: band?.key ?? "",
+    salary:
+      saved.salary_min !== undefined || saved.salary_max !== undefined
+        ? [Number(saved.salary_min ?? 0), Number(saved.salary_max ?? SALARY_CEILING)]
+        : null,
+    jobTypes: csv(saved.job_types ?? null) as JobType[],
+    workModes: csv(saved.work_modes ?? null) as WorkMode[],
+    availability: AVAILABILITY_BUCKETS.filter((bucket) =>
+      bucket.values.some((value) => availability.includes(value)),
+    ).map((bucket) => bucket.key),
+    certifications: csv(saved.certifications ?? null),
+    skills: csv(saved.skills ?? null),
+    sort: sort === "match" || sort === "newest" || sort === "experience" ? sort : "",
+  };
+};
+
+export const queryChips = (query: PoolQuery): { key: string; label: string; clear: Partial<PoolQuery> }[] => [
+  ...(query.q ? [{ key: "q", label: `“${query.q}”`, clear: { q: "" } }] : []),
+  ...(query.location
+    ? [
+        {
+          key: "loc",
+          label: query.relocate ? `${query.location} + relocating` : query.location,
+          clear: { location: "", relocate: false },
+        },
+      ]
+    : []),
+  ...(query.exp
+    ? [
+        {
+          key: "exp",
+          label: EXPERIENCE_BANDS.find((band) => band.key === query.exp)?.chip ?? query.exp,
+          clear: { exp: "" },
+        },
+      ]
+    : []),
+  ...(query.salary ? [{ key: "salary", label: salaryLabel(query.salary), clear: { salary: null } }] : []),
+  ...query.jobTypes.map((value) => ({
+    key: `jt-${value}`,
+    label: JOB_TYPE_LABELS[value],
+    clear: { jobTypes: query.jobTypes.filter((entry) => entry !== value) },
+  })),
+  ...query.workModes.map((value) => ({
+    key: `wm-${value}`,
+    label: WORK_MODE_LABELS[value],
+    clear: { workModes: query.workModes.filter((entry) => entry !== value) },
+  })),
+  ...query.availability.map((key) => ({
+    key: `av-${key}`,
+    label: AVAILABILITY_BUCKETS.find((bucket) => bucket.key === key)?.label ?? key,
+    clear: { availability: query.availability.filter((entry) => entry !== key) },
+  })),
+  ...query.certifications.map((name) => ({
+    key: `c-${name}`,
+    label: name,
+    clear: { certifications: query.certifications.filter((entry) => entry !== name) },
+  })),
+  ...query.skills.map((name) => ({
+    key: `s-${name}`,
+    label: name,
+    clear: { skills: query.skills.filter((entry) => entry !== name) },
+  })),
+];
 
 export const salaryLabel = ([low, high]: [number, number]) =>
   `${formatNaira(low)} – ${high >= SALARY_CEILING ? `${formatNaira(SALARY_CEILING)}+` : formatNaira(high)}`;

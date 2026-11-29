@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut, Menu, type LucideIcon } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -230,11 +230,10 @@ export const SurfaceShell = function ({ sections, home, tone = "light", sidebarE
         <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
           <CurrentSegment>
             {(segment) => (
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={segment ?? "home"} variants={fadeUp} initial="hidden" animate="show" exit="exit">
-                  {children}
-                </motion.div>
-              </AnimatePresence>
+              // No exit: the router has already swapped children, so an exiting wrapper would hold the new page hidden.
+              <motion.div key={segment ?? "home"} variants={fadeUp} initial="hidden" animate="show">
+                {children}
+              </motion.div>
             )}
           </CurrentSegment>
         </Suspense>
