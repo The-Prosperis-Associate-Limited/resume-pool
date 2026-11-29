@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowRight, Clock, FileCheck2, Hourglass, PenLine, Pencil } from "lucide-react";
+import { ArrowRight, Clock, FileCheck2, Hourglass, PenLine } from "lucide-react";
 import Link from "next/link";
 import { ProfileBuilderArt, ReviewQueueArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { CandidatePreviewCard, PreviewLabel } from "@/components/onboarding/candidate-preview-card";
 import { StepIssueList } from "@/components/onboarding/step-issue-list";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { CandidateDashboard } from "./dashboard/candidate-dashboard";
 import { HireRequests } from "./hire-requests";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCandidateProfile } from "@/hooks/use-candidate-profile";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { greeting } from "@/lib/dashboard";
 import { ONBOARDING_STEPS, REVIEW_TURNAROUND } from "@/lib/onboarding";
 import type { CandidateProfileResponse } from "@/types/candidate";
 
@@ -107,35 +110,21 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
     );
   }
 
+  return null;
+};
+
+const DASHBOARD_STATUSES = new Set(["LIVE", "PAUSED", "HIRED", "REMOVED"]);
+
+const Greeting = function ({ name }: { name: string | null }) {
+  const hydrated = useHydrated();
   return (
-    <div className="rounded-2xl border bg-white p-6 sm:p-7">
-      <StatusBadge status={profile.status} />
-      <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight">
-        {profile.status === "LIVE" ? `You're in the pool, ${name}` : `Hello, ${name}`}
-      </h1>
-      <p className="text-muted-foreground mt-1">
-        Companies can find your anonymised profile as {profile.public_ref}. Views, unlocks and who unlocked you arrive
-        on this page soon.
+    <div>
+      <p className="text-muted-foreground text-sm" suppressHydrationWarning>
+        {hydrated ? new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : " "}
       </p>
-      {profile.status !== "REMOVED" && (
-        <div className="mt-5">
-          <p className="text-sm font-bold">Edit your profile</p>
-          <p className="text-muted-foreground text-[13px]">
-            Changing your CV, headline, experience or education sends your profile back for a quick review.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {ONBOARDING_STEPS.map((entry) => (
-              <Link
-                key={entry.step}
-                href={`${entry.path}?from=profile`}
-                className="text-ink-2 hover:border-brand-600/50 hover:text-brand-700 inline-flex h-9 items-center gap-1.5 rounded-full border bg-white px-3.5 text-[13px] font-semibold transition-colors"
-              >
-                <Pencil className="size-3.5" /> {entry.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      <h1 className="text-2xl font-extrabold tracking-tight" suppressHydrationWarning>
+        {hydrated ? greeting() : "Hello"}, {name ?? "there"}
+      </h1>
     </div>
   );
 };
@@ -148,6 +137,15 @@ export const CandidateHome = function () {
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Skeleton className="h-56 rounded-2xl" />
         <Skeleton className="h-96 rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (DASHBOARD_STATUSES.has(data.profile.status)) {
+    return (
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-5">
+        <Greeting name={data.profile.personal.first_name} />
+        <CandidateDashboard profile={data} />
       </div>
     );
   }

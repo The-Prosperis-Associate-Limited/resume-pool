@@ -69,3 +69,24 @@ export type EmailOnlyValues = z.infer<typeof emailOnlySchema>;
 export type ChangeEmailValues = z.infer<typeof changeEmailSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type CompanyDetailsValues = z.infer<typeof companyDetailsSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, "Enter your current password"),
+    new_password: passwordField,
+    confirm_password: z.string(),
+  })
+  .refine((values) => values.new_password === values.confirm_password, {
+    message: "Passwords do not match",
+    path: ["confirm_password"],
+  });
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+
+export const deleteAccountSchema = (needsPassword: boolean) =>
+  z.object({
+    password: needsPassword ? z.string().min(1, "Enter your password") : z.string(),
+    confirm: z.string().refine((value) => value === "DELETE", "Type DELETE to confirm"),
+  });
+
+export type DeleteAccountValues = { password: string; confirm: string };

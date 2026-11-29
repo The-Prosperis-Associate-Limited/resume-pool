@@ -271,3 +271,72 @@ export const InviteArt = function ({ className }: Props) {
     </Scene>
   );
 };
+
+export const PausedArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={34} y={26} faded />
+      <Card x={58} y={18} w={50} h={66} faded />
+      <g transform="translate(108 66)">
+        <circle r="18" fill="white" stroke="var(--border)" />
+        <rect x="-7" y="-8" width="5" height="16" rx="2" fill="var(--primary)" />
+        <rect x="2" y="-8" width="5" height="16" rx="2" fill="var(--primary)" />
+      </g>
+      <circle cx="136" cy="26" r="3" fill="var(--art-glow)" />
+      <circle cx="24" cy="36" r="2.5" fill="var(--highlight)" />
+    </Scene>
+  );
+};
+
+export const LiveProfileArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <circle cx="80" cy="54" r="40" fill="var(--brand-50)" />
+      <circle cx="80" cy="54" r="28" fill="none" stroke="var(--brand-600)" strokeOpacity=".2" strokeDasharray="3 5" />
+      <Card x={58} y={24} w={44} h={58} />
+      <g transform="translate(108 30)">
+        <circle r="10" fill="var(--primary)" />
+        <circle r="4" fill="white" />
+      </g>
+      <path d="M26 30l4 4M134 78l5 2M24 76h6" stroke="var(--highlight)" strokeWidth="3" strokeLinecap="round" />
+    </Scene>
+  );
+};
+
+export const StillLookingArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <rect x="40" y="22" width="80" height="70" rx="10" fill="white" stroke="var(--border)" />
+      <path d="M40 38h80" stroke="var(--border)" />
+      <circle cx="52" cy="30" r="2.5" fill="var(--brand-600)" fillOpacity=".35" />
+      <circle cx="60" cy="30" r="2.5" fill="var(--brand-600)" fillOpacity=".35" />
+      <g transform="translate(80 64)">
+        <circle r="16" fill="var(--brand-50)" stroke="var(--primary)" strokeWidth="3" />
+        <path d="M0-8v9l6 4" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g transform="translate(122 24)">
+        <circle r="11" fill="var(--highlight)" />
+        <path d="M-3-3a3 3 0 1 1 3 3v2M0 6v.5" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+      <circle cx="26" cy="70" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};
+
+export const NotificationsArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <rect x="30" y="30" width="100" height="22" rx="7" fill="white" stroke="var(--border)" />
+      <rect x="38" y="58" width="84" height="20" rx="7" fill="white" stroke="var(--border)" opacity=".6" />
+      <circle cx="42" cy="41" r="5" fill="var(--brand-50)" stroke="var(--brand-600)" strokeOpacity=".35" />
+      <path d="M53 38h48M53 44h30" stroke="var(--brand-600)" strokeOpacity=".3" strokeWidth="3" strokeLinecap="round" />
+      <path d="M50 68h44" stroke="var(--border)" strokeWidth="3" strokeLinecap="round" />
+      <g transform="translate(120 26)">
+        <path d="M-10 8a10 10 0 0 1 20 0v5l3 4h-26l3-4Z" fill="var(--primary)" />
+        <circle cy="20" r="3" fill="var(--primary)" />
+        <circle cx="9" cy="-4" r="4" fill="var(--highlight)" />
+      </g>
+      <circle cx="22" cy="86" r="2.5" fill="var(--art-glow)" />
+    </Scene>
+  );
+};

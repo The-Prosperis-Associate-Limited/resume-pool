@@ -95,6 +95,22 @@ export const API_ENDPOINTS = {
     blockThread: (id: string) => `/candidate/messages/${id}/block`,
     unblockThread: (id: string) => `/candidate/messages/${id}/unblock`,
     reportThread: (id: string) => `/candidate/messages/${id}/report`,
+    dashboard: "/candidate/dashboard",
+    unlocks: (page: number) => `/candidate/dashboard/unlocks?page=${page}&limit=20`,
+    pause: "/candidate/profile/pause",
+    unpause: "/candidate/profile/unpause",
+    hired: "/candidate/profile/hired",
+    lookingAgain: "/candidate/profile/looking-again",
+    stillLooking: "/candidate/profile/still-looking",
+    account: "/candidate/account",
+  },
+
+  notifications: {
+    list: (page: number) => `/notifications?page=${page}&limit=20`,
+    prefix: "/notifications",
+    unreadCount: "/notifications/unread-count",
+    readAll: "/notifications/read-all",
+    read: (id: string) => `/notifications/${id}/read`,
   },
 
   admin: {

@@ -16,6 +16,7 @@ interface PrimaryAction {
   form?: string;
   isLoading?: boolean;
   disabled?: boolean;
+  variant?: "default" | "destructive";
 }
 
 interface Props {
@@ -71,6 +72,7 @@ export const AppDialog = function ({
               onClick={primaryAction.onClick}
               isLoading={primaryAction.isLoading}
               disabled={primaryAction.disabled}
+              variant={primaryAction.variant}
               className="h-10 rounded-xl px-5"
             >
               {primaryAction.label}
