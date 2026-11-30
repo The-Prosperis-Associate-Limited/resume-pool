@@ -24,6 +24,8 @@ export const API_ENDPOINTS = {
   },
 
   client: {
+    account: "/client/account",
+    exportData: "/client/account/export",
     companyDetails: "/client/account/company",
     companyVerification: "/client/account/company-verification",
     sendCompanyCode: "/client/account/company-verification/send",
@@ -53,6 +55,7 @@ export const API_ENDPOINTS = {
     teamInvites: "/client/team/invites",
     teamInvite: (id: string) => `/client/team/invites/${id}`,
     teamMember: (userId: string) => `/client/team/members/${userId}`,
+    makeOwner: (userId: string) => `/client/team/members/${userId}/owner`,
     hires: "/client/hires",
     hire: (ref: string) => `/client/hires/${encodeURIComponent(ref)}`,
     reports: "/client/reports",
@@ -103,6 +106,7 @@ export const API_ENDPOINTS = {
     lookingAgain: "/candidate/profile/looking-again",
     stillLooking: "/candidate/profile/still-looking",
     account: "/candidate/account",
+    exportData: "/candidate/account/export",
   },
 
   notifications: {
@@ -145,6 +149,8 @@ export const API_ENDPOINTS = {
     candidate: (ref: string) => `/admin/candidates/${ref}`,
     moderateCandidate: (ref: string) => `/admin/candidates/${ref}/moderate`,
     clients: "/admin/clients",
+    client: (id: string) => `/admin/clients/${id}`,
+    erasures: "/admin/erasures",
     plans: "/admin/plans",
     plan: (code: string) => `/admin/plans/${code}`,
     team: "/admin/team",

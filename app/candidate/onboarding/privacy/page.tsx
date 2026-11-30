@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EyeOff, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { FormChips } from "@/components/form/form-chips";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
@@ -72,7 +73,11 @@ export default function PrivacyStepPage() {
             <p className="font-bold">What you&apos;ll agree to when you submit</p>
             <p className="text-ink-2 mt-1">{options?.consent.text}</p>
             <p className="text-muted-foreground mt-2 text-xs">
-              You&apos;re told which company unlocks your CV, and you can pause or delete your profile at any time.
+              You&apos;re told which company unlocks your CV, and you can pause or delete your profile at any time. Our{" "}
+              <Link href="/privacy" target="_blank" className="text-primary font-semibold hover:underline">
+                Privacy Policy
+              </Link>{" "}
+              explains what we keep and your rights.
             </p>
           </div>
         </div>

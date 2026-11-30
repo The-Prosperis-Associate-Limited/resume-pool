@@ -14,6 +14,7 @@ import {
   Tags,
   UserRound,
   Users,
+  UserX,
 } from "lucide-react";
 import { PasswordGate } from "@/components/admin/ops/password-gate";
 import { SurfaceShell, type NavSection } from "@/components/layout/surface-shell";
@@ -44,6 +45,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Candidates", href: "/admin/candidates", icon: UserRound },
         { label: "Clients", href: "/admin/clients", icon: Users },
         { label: "Companies", href: "/admin/companies", icon: Building2 },
+        { label: "Deleted accounts", href: "/admin/erasures", icon: UserX },
       ],
     },
     {

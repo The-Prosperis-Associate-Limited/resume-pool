@@ -1,7 +1,8 @@
 "use client";
 
-import { Ban, PauseCircle } from "lucide-react";
+import { Ban, PauseCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -31,7 +32,9 @@ const STATUS_WORD: Record<string, string> = {
 
 export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
   const { user } = useSession();
+  const router = useRouter();
   const [dialog, setDialog] = useState<"PAUSE" | "REMOVE" | null>(null);
+  const [erasing, setErasing] = useState(false);
   const { data, error } = useGetData<APIResponse<AdminCandidateDetail>>({
     url: API_ENDPOINTS.admin.candidate(publicRef),
     staleTime: 0,
@@ -47,6 +50,15 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
         ? "Profile removed. The candidate has been told why."
         : "Profile paused. The candidate has been told why.",
     onSuccess: () => setDialog(null),
+  });
+
+  const erase = useSubmitData<{ reason: string }>({
+    url: API_ENDPOINTS.admin.candidate(publicRef),
+    method: "delete",
+    getBody: (body) => ({ data: body }),
+    skipRefetch: true,
+    onSuccessMessage: "Account deleted. The candidate has been emailed.",
+    onSuccess: () => router.replace("/admin/candidates"),
   });
 
   const back = <BackLink href="/admin/candidates" label="Candidates" />;
@@ -90,15 +102,20 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
             </p>
           </div>
         </div>
-        {allowed && removable && (
+        {allowed && (
           <div className="flex flex-wrap gap-2">
             {candidate.status === "LIVE" && (
               <Button variant="outline" className="rounded-xl" onClick={() => setDialog("PAUSE")}>
                 <PauseCircle /> Pause
               </Button>
             )}
-            <Button variant="destructive" className="rounded-xl" onClick={() => setDialog("REMOVE")}>
-              <Ban /> Remove from pool
+            {removable && (
+              <Button variant="outline" className="rounded-xl" onClick={() => setDialog("REMOVE")}>
+                <Ban /> Remove from pool
+              </Button>
+            )}
+            <Button variant="destructive" className="rounded-xl" onClick={() => setErasing(true)}>
+              <Trash2 /> Delete account
             </Button>
           </div>
         )}
@@ -211,6 +228,19 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
         destructive={dialog === "REMOVE"}
         isSubmitting={moderate.isPending}
         onConfirm={(reason) => dialog && moderate.mutate({ action: dialog, reason })}
+      />
+
+      <ReasonDialog
+        isOpen={erasing}
+        onOpenChange={setErasing}
+        title={`Delete ${candidate.name ?? "this candidate"}'s account?`}
+        description="For an erasure request that reached support. The profile, CV, photo, messages and sign-in are deleted for good, and the candidate is emailed. Only the reference and your reason are kept, in the deletions log."
+        label="Reason for the log"
+        placeholder="e.g. Asked by email on 30 Nov to delete everything; identity confirmed from the account address."
+        confirmLabel="Delete account"
+        destructive
+        isSubmitting={erase.isPending}
+        onConfirm={(reason) => erase.mutate({ reason })}
       />
     </div>
   );

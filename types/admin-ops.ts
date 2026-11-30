@@ -243,3 +243,14 @@ export interface AdminCounts {
   payments_pending: number;
   abuse_open: number;
 }
+
+export interface AccountErasureItem {
+  id: string;
+  role: "CANDIDATE" | "CLIENT";
+  source: "SELF" | "ADMIN";
+  public_ref: string | null;
+  company_name: string | null;
+  reason: string | null;
+  actor: { name: string | null; email: string } | null;
+  erased_at: string;
+}

@@ -2,9 +2,9 @@ import { HeaderActions } from "@/components/layout/header-actions";
 import { Logo } from "@/components/shared/logo";
 
 const LINKS = [
-  { href: "#how", label: "How it works" },
-  { href: "#why", label: "Why CVplace" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#why", label: "Why CVplace" },
+  { href: "/#pricing", label: "Pricing" },
   { href: "/pool", label: "Browse talent" },
 ];
 

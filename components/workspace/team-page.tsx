@@ -64,12 +64,18 @@ const SeatMeter = function ({ seats }: { seats: Team["seats"] }) {
 
 const MemberRow = function ({ member, canManage }: { member: TeamMember; canManage: boolean }) {
   const [removing, setRemoving] = useState(false);
+  const [promoting, setPromoting] = useState(false);
   const name = member.name ?? member.email;
   const remove = useSubmitData<void>({
     url: API_ENDPOINTS.client.teamMember(member.user_id),
     method: "delete",
     onSuccessMessage: `${name} removed`,
     onSuccess: () => setRemoving(false),
+  });
+  const promote = useSubmitData<void>({
+    url: API_ENDPOINTS.client.makeOwner(member.user_id),
+    onSuccessMessage: `${name} is now the owner`,
+    onSuccess: () => setPromoting(false),
   });
 
   return (
@@ -98,6 +104,20 @@ const MemberRow = function ({ member, canManage }: { member: TeamMember; canMana
       </div>
       {canManage && member.role !== "OWNER" && (
         <>
+          <Button variant="ghost" size="sm" className="shrink-0 rounded-lg" onClick={() => setPromoting(true)}>
+            <Crown /> <span className="hidden sm:inline">Make owner</span>
+          </Button>
+          <ConfirmDialog
+            isOpen={promoting}
+            onOpenChange={setPromoting}
+            title={`Make ${name} the owner?`}
+            description="They'll manage the team and billing, and you become a member. Only they can hand ownership back."
+            confirmLabel="Make owner"
+            icon={Crown}
+            iconClassName="text-primary"
+            onConfirm={() => promote.mutate()}
+            isLoading={promote.isPending}
+          />
           <Button variant="ghost" size="sm" className="shrink-0 rounded-lg" onClick={() => setRemoving(true)}>
             <UserMinus /> <span className="hidden sm:inline">Remove</span>
           </Button>

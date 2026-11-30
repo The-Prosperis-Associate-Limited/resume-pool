@@ -19,6 +19,13 @@ const COLUMNS = [
       { href: "/auth/signin", label: "Sign in" },
     ],
   },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+    ],
+  },
 ];
 
 const currentYear = async () => {
@@ -32,7 +39,7 @@ export const SiteFooter = async function () {
 
   return (
     <footer className="text-muted-foreground border-t py-12 text-sm">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Logo href="/" />
           <p className="mt-4 max-w-[300px]">A Prosperis Recruitment and Talent Solutions product. Lagos, Nigeria.</p>
