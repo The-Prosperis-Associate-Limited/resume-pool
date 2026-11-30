@@ -35,14 +35,15 @@ export const RolePicker = function ({ value, onChange }: Props) {
             transition={SPRING}
             className={cn(
               "has-focus-visible:ring-brand-600/15 relative flex cursor-pointer gap-3 rounded-xl border-[1.5px] p-3.5 transition-colors has-focus-visible:ring-4",
-              selected ? "border-primary" : "border-border hover:border-brand-600/40",
+              selected ? "border-transparent" : "border-border hover:border-brand-600/40",
             )}
           >
             {selected && (
               <motion.span
                 layoutId="role-picker-active"
                 transition={SPRING}
-                className="bg-brand-50 absolute inset-0 -z-0 rounded-[10px]"
+                style={{ borderRadius: 12 }}
+                className="border-primary bg-brand-50 absolute -inset-[1.5px] border-[1.5px]"
               />
             )}
             <input
