@@ -8,12 +8,14 @@ import { Pricing } from "@/components/landing/pricing";
 import { RolesStrip } from "@/components/landing/roles-strip";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { getPublicPlans, getPublicStats } from "@/lib/public-data";
+import { pageMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "CVplace by Prosperis: hire from reviewed CVs",
-  description:
-    "Browse anonymised, reviewed CVs from Nigerian professionals for free. Subscribe to unlock full CVs and contact details, without posting a job.",
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  absoluteTitle: true,
+});
 
 export default async function Home() {
   const [plans, stats] = await Promise.all([getPublicPlans(), getPublicStats()]);

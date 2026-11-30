@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from "@/lib/legal";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Service · CVplace",
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
+  title: "Terms of Service",
   description: "The rules for listing a CV on CVplace and for companies that browse, subscribe and unlock CVs.",
-};
+});
 
 const SECTIONS: LegalSection[] = [
   {

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { LEGAL_UPDATED, SUPPORT_EMAIL } from "@/lib/legal";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy · CVplace",
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
+  title: "Privacy Policy",
   description: "What CVplace collects, why, who sees it, how long we keep it and your rights under Nigeria's NDPA.",
-};
+});
 
 const mail = (
   <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary font-semibold hover:underline">
