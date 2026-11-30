@@ -42,8 +42,8 @@ export const SiteFooter = async function () {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Logo href="/" />
-          <p className="mt-4 max-w-[300px]">A Prosperis Recruitment and Talent Solutions product. Lagos, Nigeria.</p>
-          <p className="mt-4 text-xs">&copy; {year} Prosperis Recruitment and Talent Solutions</p>
+          <p className="mt-4 max-w-[300px]">A Prosperis Associates product. Lagos, Nigeria.</p>
+          <p className="mt-4 text-xs">&copy; {year} Prosperis Associates</p>
         </div>
         {COLUMNS.map((column) => (
           <div key={column.title}>

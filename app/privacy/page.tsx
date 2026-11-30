@@ -23,9 +23,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          CVplace is run by Prosperis Recruitment and Talent Solutions [registered company name and RC number to be
-          confirmed], Lagos, Nigeria. We are the data controller for the personal data described here, under the Nigeria
-          Data Protection Act 2023 (NDPA).
+          CVplace is run by Prosperis Associates [RC number to be confirmed], Lagos, Nigeria. We are the data controller
+          for the personal data described here, under the Nigeria Data Protection Act 2023 (NDPA).
         </p>
         <p>Questions, requests and complaints about your data go to {mail}.</p>
       </>

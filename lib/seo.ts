@@ -48,7 +48,7 @@ export const SITE_JSON_LD = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Prosperis Recruitment and Talent Solutions",
+    name: "Prosperis Associates",
     url: SITE_URL,
     logo: `${SITE_URL}/icon-512.png`,
     brand: { "@type": "Brand", name: SITE_NAME },

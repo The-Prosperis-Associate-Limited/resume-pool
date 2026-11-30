@@ -16,8 +16,8 @@ const SECTIONS: LegalSection[] = [
     title: "About these terms",
     body: (
       <p>
-        CVplace is a service of Prosperis Recruitment and Talent Solutions [registered company name to be confirmed]
-        (&quot;Prosperis&quot;, &quot;we&quot;). By creating an account you agree to these terms and to our{" "}
+        CVplace is a service of Prosperis Associates (&quot;Prosperis&quot;, &quot;we&quot;). By creating an account you
+        agree to these terms and to our{" "}
         <Link href="/privacy" className="text-primary font-semibold hover:underline">
           Privacy Policy
         </Link>
