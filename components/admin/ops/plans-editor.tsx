@@ -167,8 +167,7 @@ export const PlansEditor = function () {
       />
 
       <Notice tone="warning">
-        Silver and Gold prices haven&apos;t been given by the client yet, and what the &quot;decrease&quot; applies to
-        is still open, so it isn&apos;t applied.
+        What the &quot;decrease&quot; applies to is still open with the client, so it isn&apos;t applied.
       </Notice>
 
       {!data ? (
