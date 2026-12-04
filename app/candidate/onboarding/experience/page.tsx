@@ -5,6 +5,7 @@ import { AnimatePresence } from "motion/react";
 import { useEffect } from "react";
 import { get, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
+import { FormMonthPicker } from "@/components/form/form-month-picker";
 import { FormTextarea } from "@/components/form/form-textarea";
 import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
 import { AddRowButton, RepeatRow, StepActions, StepHeader } from "@/components/onboarding/step-parts";
@@ -26,8 +27,6 @@ const EMPTY_ROLE: ExperienceValues["experiences"][number] = {
   is_current: false,
   achievements: "",
 };
-
-const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 export default function ExperienceStepPage() {
   const { data } = useCandidateProfile();
@@ -141,21 +140,17 @@ export default function ExperienceStepPage() {
                   placeholder="Lagos"
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormInput<ExperienceValues>
+                  <FormMonthPicker<ExperienceValues>
                     control={control}
                     errors={errors}
                     name={`experiences.${index}.started_at`}
-                    type="month"
-                    max={thisMonth()}
                     label="Started"
                   />
                   {!watched?.[index]?.is_current && (
-                    <FormInput<ExperienceValues>
+                    <FormMonthPicker<ExperienceValues>
                       control={control}
                       errors={errors}
                       name={`experiences.${index}.ended_at`}
-                      type="month"
-                      max={thisMonth()}
                       label="Ended"
                     />
                   )}
