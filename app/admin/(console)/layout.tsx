@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { PasswordGate } from "@/components/admin/ops/password-gate";
+import { ReviewSessionCard } from "@/components/admin/review-session-card";
 import { ReviewTurnaroundCard } from "@/components/admin/review-turnaround-card";
 import { Button } from "@/components/ui/button";
 import { useAdminCommands } from "@/hooks/use-admin-commands";
@@ -87,11 +88,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       sections={sections}
       home="/admin"
       tone="dark"
+      wideSegments={["reviews"]}
       brandSub="Admin console"
       searchPlaceholder="Find a candidate (RP-…), company or subscription"
       useCommands={useAdminCommands}
       notifications={{ href: "/admin/notifications", count: notifications }}
-      sidebarExtra={(onNavigate) => <ReviewTurnaroundCard counts={counts} onNavigate={onNavigate} />}
+      sidebarExtra={(onNavigate, segment) =>
+        segment === "reviews" ? <ReviewSessionCard /> : <ReviewTurnaroundCard counts={counts} onNavigate={onNavigate} />
+      }
       topbarAction={
         <Button asChild variant="dark">
           <Link href="/admin/reviews">

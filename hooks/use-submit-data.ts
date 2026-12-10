@@ -10,7 +10,7 @@ interface UseSubmitDataOptions<TData, TResponse> {
   url: string | ((data: TData) => string);
   getBody?: (data: TData) => unknown;
   method?: "post" | "put" | "patch" | "delete";
-  onSuccessMessage?: string;
+  onSuccessMessage?: string | ((data: TData) => string);
   onLoadingMessage?: string;
   onError?: (error: AxiosError<{ message?: string }>) => void;
   onSuccess?: (data: TResponse) => void;
@@ -52,8 +52,9 @@ export function useSubmitData<TData = unknown, TResponse = unknown>(options: Use
       return response.data;
     },
 
-    onSuccess: (data) => {
-      if (!silent) showToast("success", onSuccessMessage);
+    onSuccess: (data, variables) => {
+      if (!silent)
+        showToast("success", typeof onSuccessMessage === "function" ? onSuccessMessage(variables) : onSuccessMessage);
 
       // A write can change data under any key (an approval empties a queue on another route): on-screen queries refetch now, the rest on their next mount.
       if (!skipRefetch) queryClient.invalidateQueries();

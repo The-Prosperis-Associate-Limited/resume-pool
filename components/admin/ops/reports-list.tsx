@@ -11,7 +11,9 @@ import { formatRelative, REPORT_STATUS } from "@/lib/admin-ops";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminReport, ReportKind, ReportStatus } from "@/types/admin-ops";
 import type { PaginatedResponse } from "@/types/response";
-import { FilterChips, PageHeader, Pager, Pill, SearchBox, useDebouncedSearch } from "./list-controls";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Pagination } from "@/components/shared/pagination";
+import { FilterChips, PageHeader, SearchBox, useDebouncedSearch, ListCard } from "./list-controls";
 
 const STATUSES: { value: ReportStatus; label: string }[] = [
   { value: "OPEN", label: "Open" },
@@ -91,41 +93,39 @@ export const ReportsList = function () {
         />
       ) : (
         <>
-          <Stagger
-            key={`${status}-${kind}-${search}-${page}`}
-            step={0.03}
-            className="grid grid-cols-[minmax(0,1fr)] gap-2.5"
-          >
-            {data.data.map((report) => {
-              const Icon = report.kind === "THREAD" ? MessageSquareWarning : FileWarning;
-              return (
-                <StaggerItem key={report.id}>
-                  <Link
-                    href={`/admin/reports/${report.id}`}
-                    className="hover:border-brand-600/40 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 transition-colors"
-                  >
-                    <span className="bg-page grid size-9 place-items-center rounded-xl border">
-                      <Icon className="text-ink-2 size-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm">
-                        <ReportSubject report={report} />
-                      </p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {report.reason_label}
-                        {report.details ? ` · ${report.details}` : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <Pill style={REPORT_STATUS[report.status]} />
-                      <span className="text-faint text-[11px]">{formatRelative(report.created_at)}</span>
-                    </div>
-                  </Link>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+          <ListCard>
+            <Stagger key={`${status}-${kind}-${search}-${page}`} step={0.03} className="divide-y">
+              {data.data.map((report) => {
+                const Icon = report.kind === "THREAD" ? MessageSquareWarning : FileWarning;
+                return (
+                  <StaggerItem key={report.id}>
+                    <Link
+                      href={`/admin/reports/${report.id}`}
+                      className="hover:bg-page grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors sm:px-5"
+                    >
+                      <span className="bg-page grid size-9 place-items-center rounded-xl border">
+                        <Icon className="text-ink-2 size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm">
+                          <ReportSubject report={report} />
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          {report.reason_label}
+                          {report.details ? ` · ${report.details}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
+                        <span className="text-faint text-[11px]">{formatRelative(report.created_at)}</span>
+                      </div>
+                    </Link>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+          </ListCard>
+          <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} />
         </>
       )}
     </div>

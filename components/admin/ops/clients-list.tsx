@@ -14,8 +14,10 @@ import { ACCOUNT_STATUS, canWrite, formatRelative } from "@/lib/admin-ops";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminClientItem } from "@/types/admin-ops";
 import type { PaginatedResponse } from "@/types/response";
-import { Avatar } from "./candidates-list";
-import { PageHeader, Pager, Pill, SearchBox, useDebouncedSearch } from "./list-controls";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Pagination } from "@/components/shared/pagination";
+import { PageHeader, SearchBox, useDebouncedSearch, ListCard } from "./list-controls";
 import { ReasonDialog } from "./reason-dialog";
 
 const EraseClientDialog = function ({ client, onClose }: { client: AdminClientItem; onClose: () => void }) {
@@ -79,51 +81,56 @@ export const ClientsList = function () {
         <EmptyState title="No clients match" description="Try another search." />
       ) : (
         <>
-          <Stagger key={`${search}-${page}`} step={0.03} className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-            {data.data.map((client) => (
-              <StaggerItem key={client.id}>
-                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-2xl border bg-white px-4 py-3">
-                  <Avatar name={client.name} photo={null} />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold">
-                      {client.name ?? client.email}{" "}
-                      <span className="text-faint text-xs font-normal">
-                        {client.company_role === "OWNER" ? "Owner" : "Member"}
-                        {client.sign_in === "GOOGLE" ? " · Google" : ""}
-                        {client.email_verified ? "" : " · unverified email"}
-                      </span>
-                    </p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {client.email} ·{" "}
-                      {client.company ? (
-                        <Link href={`/admin/companies/${client.company.id}`} className="font-semibold hover:underline">
-                          {client.company.name}
-                        </Link>
-                      ) : (
-                        "No company yet"
-                      )}{" "}
-                      · last in {formatRelative(client.last_login)}
-                    </p>
+          <ListCard>
+            <Stagger key={`${search}-${page}`} step={0.03} className="divide-y">
+              {data.data.map((client) => (
+                <StaggerItem key={client.id}>
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3 sm:px-5">
+                    <InitialsAvatar name={client.name ?? client.email} size="md" round />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">
+                        {client.name ?? client.email}{" "}
+                        <span className="text-faint text-xs font-normal">
+                          {client.company_role === "OWNER" ? "Owner" : "Member"}
+                          {client.sign_in === "GOOGLE" ? " · Google" : ""}
+                          {client.email_verified ? "" : " · unverified email"}
+                        </span>
+                      </p>
+                      <p className="text-muted-foreground truncate text-xs">
+                        {client.email} ·{" "}
+                        {client.company ? (
+                          <Link
+                            href={`/admin/companies/${client.company.id}`}
+                            className="font-semibold hover:underline"
+                          >
+                            {client.company.name}
+                          </Link>
+                        ) : (
+                          "No company yet"
+                        )}{" "}
+                        · last in {formatRelative(client.last_login)}
+                      </p>
+                    </div>
+                    <StatusBadge kind="custom" style={ACCOUNT_STATUS[client.account_status]} />
+                    {allowed ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-destructive rounded-lg"
+                        aria-label={`Delete ${client.name ?? client.email}'s account`}
+                        onClick={() => setErasing(client)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    ) : (
+                      <span />
+                    )}
                   </div>
-                  <Pill style={ACCOUNT_STATUS[client.account_status]} />
-                  {allowed ? (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-muted-foreground hover:text-destructive rounded-lg"
-                      aria-label={`Delete ${client.name ?? client.email}'s account`}
-                      onClick={() => setErasing(client)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  ) : (
-                    <span />
-                  )}
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </ListCard>
+          <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} />
         </>
       )}
       {erasing && <EraseClientDialog client={erasing} onClose={() => setErasing(null)} />}

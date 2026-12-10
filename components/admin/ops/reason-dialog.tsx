@@ -74,7 +74,7 @@ export const ReasonDialog = function ({
             className="bg-page focus:border-primary rounded-xl border px-3 py-2 text-sm outline-none"
           />
           {touched && tooShort ? (
-            <span className="text-xs text-red-600">At least {minLength} characters</span>
+            <span className="text-destructive text-xs">At least {minLength} characters</span>
           ) : (
             <span className="text-faint text-xs">{reason.trim().length}/500</span>
           )}

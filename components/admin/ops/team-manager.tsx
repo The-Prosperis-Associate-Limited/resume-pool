@@ -22,8 +22,10 @@ import { cn } from "@/lib/utils";
 import type { AdminTeamMember } from "@/types/admin-ops";
 import type { AdminRole } from "@/types/auth";
 import type { APIResponse, PaginatedResponse } from "@/types/response";
-import { Avatar } from "./candidates-list";
-import { PageHeader, Pager, Pill } from "./list-controls";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Pagination } from "@/components/shared/pagination";
+import { PageHeader, ListCard } from "./list-controls";
 
 const RolePicker = function ({ value, onChange }: { value: AdminRole; onChange: (role: AdminRole) => void }) {
   return (
@@ -224,68 +226,74 @@ export const TeamManager = function () {
         <Skeleton className="h-64 rounded-2xl" />
       ) : (
         <>
-          <Stagger key={page} step={0.03} className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-            {data.data.map((member) => {
-              const self = member.id === user?.id;
-              return (
-                <StaggerItem key={member.id}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-white px-4 py-3">
-                    <Avatar name={member.name} photo={member.photo_url} />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">
-                        {member.name ?? member.email}{" "}
-                        {self && <span className="text-faint text-xs font-normal">(you)</span>}
-                      </p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {ADMIN_ROLE_LABEL[member.role]} · {member.email} ·{" "}
-                        {member.must_change_password
-                          ? "hasn't signed in yet"
-                          : `active ${formatRelative(member.last_active_at)}`}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Pill style={ACCOUNT_STATUS[member.account_status]} className="hidden sm:inline-flex" />
-                      {!self && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              size="icon-sm"
-                              variant="ghost"
-                              className="rounded-lg"
-                              aria-label={`Manage ${member.name ?? member.email}`}
-                            >
-                              <MoreHorizontal />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => setPending({ kind: "role", member })}>
-                              Change role
-                            </DropdownMenuItem>
-                            {member.account_status === "SUSPENDED" ? (
-                              <DropdownMenuItem onSelect={() => setPending({ kind: "reactivate", member })}>
-                                Reactivate
+          <ListCard>
+            <Stagger key={page} step={0.03} className="divide-y">
+              {data.data.map((member) => {
+                const self = member.id === user?.id;
+                return (
+                  <StaggerItem key={member.id}>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-5">
+                      <InitialsAvatar name={member.name ?? member.email} src={member.photo_url} size="md" round />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold">
+                          {member.name ?? member.email}{" "}
+                          {self && <span className="text-faint text-xs font-normal">(you)</span>}
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          {ADMIN_ROLE_LABEL[member.role]} · {member.email} ·{" "}
+                          {member.must_change_password
+                            ? "hasn't signed in yet"
+                            : `active ${formatRelative(member.last_active_at)}`}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <StatusBadge
+                          kind="custom"
+                          style={ACCOUNT_STATUS[member.account_status]}
+                          className="hidden sm:inline-flex"
+                        />
+                        {!self && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                className="rounded-lg"
+                                aria-label={`Manage ${member.name ?? member.email}`}
+                              >
+                                <MoreHorizontal />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => setPending({ kind: "role", member })}>
+                                Change role
                               </DropdownMenuItem>
-                            ) : (
-                              <DropdownMenuItem onSelect={() => setPending({ kind: "suspend", member })}>
-                                Suspend
+                              {member.account_status === "SUSPENDED" ? (
+                                <DropdownMenuItem onSelect={() => setPending({ kind: "reactivate", member })}>
+                                  Reactivate
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onSelect={() => setPending({ kind: "suspend", member })}>
+                                  Suspend
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() => setPending({ kind: "remove", member })}
+                              >
+                                Remove
                               </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onSelect={() => setPending({ kind: "remove", member })}
-                            >
-                              Remove
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+          </ListCard>
+          <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} />
         </>
       )}
 

@@ -1,17 +1,20 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AppDropzone } from "@/components/shared/app-dropzone";
+import { BackLink, COLUMN, DETAIL_GRID, DetailHero } from "@/components/admin/ops/list-controls";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { canWrite } from "@/lib/admin-ops";
-import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/billing";
+import { formatDate, formatNairaFull, RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { showToast } from "@/lib/show-toast";
 import type { AdminSubscriptionDetail as Detail } from "@/types/billing";
@@ -36,13 +39,7 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
     onSuccess: () => setNote(""),
   });
 
-  const back = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit rounded-lg">
-      <Link href="/admin/subscriptions">
-        <ArrowLeft /> Subscriptions
-      </Link>
-    </Button>
-  );
+  const back = <BackLink href="/admin/subscriptions" label="Subscriptions" />;
 
   if (error) {
     return (
@@ -66,28 +63,46 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
   const canAttach = canWrite(user, "billing") && (status === "AWAITING_PAYMENT" || status === "PAYMENT_REVIEW");
   const pending = detail.payments.find((payment) => payment.status === "PENDING");
 
+  const { subscription } = detail;
+
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back}
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <div className="grid gap-4">
+      <DetailHero
+        avatar={<InitialsAvatar name={detail.company.name} size="lg" />}
+        title={<span className="font-mono">{subscription.reference}</span>}
+        badge={<StatusBadge kind="subscription" status={subscription.status} />}
+        sub={`${detail.company.name} · ${subscription.plan_name} plan`}
+        facts={[
+          ["Amount", formatNairaFull(subscription.amount)],
+          [
+            "Allowance",
+            `${subscription.daily_unlocks} a day · ${subscription.seats} seat${subscription.seats === 1 ? "" : "s"}`,
+          ],
+          ["Starts", subscription.starts_at ? formatDate(subscription.starts_at) : "On confirmation"],
+          ["Ends", subscription.ends_at ? formatDate(subscription.ends_at) : "–"],
+        ]}
+      />
+      <div className={DETAIL_GRID}>
+        <div className={COLUMN}>
           <SubscriptionFacts detail={detail} />
           {detail.subscription.suspended_reason && status === "SUSPENDED" && (
             <Notice tone="danger">Suspended with the company: {detail.subscription.suspended_reason}</Notice>
           )}
           {pending && (
-            <Button asChild className="h-11 w-fit rounded-xl">
+            <Button asChild size="lg" className="w-fit">
               <Link href={`/admin/payments/${pending.id}`}>
                 Review the pending receipt <ArrowRight />
               </Link>
             </Button>
           )}
+          <PaymentHistory detail={detail} />
         </div>
-        <div className="grid gap-4">
+        <div className={COLUMN}>
           {canAttach && (
-            <section className="grid gap-3 rounded-2xl border bg-white p-5">
+            <section className="bg-card grid gap-3 rounded-[18px] border p-4 shadow-xs sm:p-5">
               <div>
-                <h2 className="font-extrabold">Attach a receipt</h2>
+                <h2 className="text-[15px] font-bold">Attach a receipt</h2>
                 <p className="text-muted-foreground mt-1 text-sm">
                   For a receipt the client sent by email or WhatsApp. It goes into the payments queue like an upload, so
                   every payment has a record.
@@ -119,12 +134,11 @@ export const SubscriptionDetail = function ({ reference }: { reference: string }
                 maxLength={500}
                 aria-label="Note"
                 placeholder="Where it came from, e.g. WhatsApp from the finance lead"
-                className="bg-page focus:border-primary h-10 rounded-xl border px-3 text-sm outline-none"
+                className="bg-page focus:border-primary h-10.5 rounded-[11px] border px-3 text-sm outline-none"
               />
             </section>
           )}
           <SubscriptionAdjust detail={detail} />
-          <PaymentHistory detail={detail} />
         </div>
       </div>
     </div>

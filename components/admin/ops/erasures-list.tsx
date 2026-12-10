@@ -6,16 +6,18 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
-import type { PillStyle } from "@/lib/admin-ops";
+import type { BadgeStyle } from "@/components/shared/status-badge";
 import { formatDateTime } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AccountErasureItem } from "@/types/admin-ops";
 import type { PaginatedResponse } from "@/types/response";
-import { PageHeader, Pager, Pill } from "./list-controls";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Pagination } from "@/components/shared/pagination";
+import { PageHeader, ListCard } from "./list-controls";
 
-const SOURCE: Record<AccountErasureItem["source"], PillStyle> = {
-  SELF: { label: "By the person", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
-  ADMIN: { label: "By an admin", box: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
+const SOURCE: Record<AccountErasureItem["source"], BadgeStyle> = {
+  SELF: { label: "By the person", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
+  ADMIN: { label: "By an admin", box: "bg-warn-50 text-warn", dot: "bg-current" },
 };
 
 const ErasureRow = function ({ erasure }: { erasure: AccountErasureItem }) {
@@ -23,7 +25,7 @@ const ErasureRow = function ({ erasure }: { erasure: AccountErasureItem }) {
   const Icon = candidate ? UserRound : Building2;
 
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-white px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5">
       <span className="bg-page text-muted-foreground grid size-10 place-items-center rounded-full border">
         <Icon className="size-4" />
       </span>
@@ -48,7 +50,11 @@ const ErasureRow = function ({ erasure }: { erasure: AccountErasureItem }) {
         </p>
         {erasure.reason && <p className="text-ink-2 mt-1.5 text-sm whitespace-pre-line">{erasure.reason}</p>}
       </div>
-      <Pill style={SOURCE[erasure.source]} className="col-start-2 w-fit sm:col-start-3 sm:self-start" />
+      <StatusBadge
+        kind="custom"
+        style={SOURCE[erasure.source]}
+        className="col-start-2 w-fit sm:col-start-3 sm:self-start"
+      />
     </div>
   );
 };
@@ -73,14 +79,16 @@ export const ErasuresList = function () {
         <EmptyState icon={Trash2} title="No accounts deleted" description="Erasures appear here as they happen." />
       ) : (
         <>
-          <Stagger key={page} step={0.03} className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-            {data.data.map((erasure) => (
-              <StaggerItem key={erasure.id}>
-                <ErasureRow erasure={erasure} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+          <ListCard>
+            <Stagger key={page} step={0.03} className="divide-y">
+              {data.data.map((erasure) => (
+                <StaggerItem key={erasure.id}>
+                  <ErasureRow erasure={erasure} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </ListCard>
+          <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} />
         </>
       )}
     </div>

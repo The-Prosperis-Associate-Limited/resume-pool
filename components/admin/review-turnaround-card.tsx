@@ -30,7 +30,7 @@ export const ReviewTurnaroundCard = function ({
         className="block rounded-[14px] border border-white/7 bg-white/4 p-3.5 transition-colors hover:bg-white/7"
       >
         <p className="flex items-center justify-between text-xs">
-          <b className="text-slate-200">Review turnaround</b>
+          <b className="text-white/85">Review turnaround</b>
           <span className={cn("font-bold", over ? "text-highlight" : "text-brand-300")}>
             {median === null ? "No data" : over ? "Over target" : "On target"}
           </span>
@@ -39,7 +39,7 @@ export const ReviewTurnaroundCard = function ({
           <span className="text-2xl font-extrabold tracking-[-0.03em] text-white">
             {median === null ? "–" : hours(median)}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-white/45">
             median · {decided} in {days} days · target {target}h
           </span>
         </p>

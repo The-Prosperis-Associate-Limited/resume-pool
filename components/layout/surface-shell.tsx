@@ -36,11 +36,12 @@ interface Props {
   home: string;
   tone?: "light" | "dark";
   brandSub?: string;
-  sidebarExtra?: (onNavigate?: () => void) => React.ReactNode;
+  sidebarExtra?: (onNavigate: (() => void) | undefined, segment: string | null) => React.ReactNode;
   topbarAction?: React.ReactNode;
   notifications: { href: string; count?: number };
   searchPlaceholder: string;
   useCommands?: CommandSource;
+  wideSegments?: string[];
   children: React.ReactNode;
 }
 
@@ -227,7 +228,11 @@ const Sidebar = function ({
         <CurrentSegment>{nav}</CurrentSegment>
       </Suspense>
       <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-3 pt-5">
-        {sidebarExtra?.(onNavigate)}
+        {sidebarExtra && (
+          <Suspense fallback={sidebarExtra(onNavigate, null)}>
+            <CurrentSegment>{(segment) => sidebarExtra(onNavigate, segment)}</CurrentSegment>
+          </Suspense>
+        )}
         <UserChip tone={tone} onSignOut={onSignOut} />
       </div>
     </div>
@@ -244,6 +249,7 @@ export const SurfaceShell = function ({
   notifications,
   searchPlaceholder,
   useCommands,
+  wideSegments = [],
   children,
 }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -350,12 +356,18 @@ export const SurfaceShell = function ({
           </div>
         </header>
 
-        <main className="relative mx-auto max-w-340 px-4 pt-5 pb-10 sm:px-6 lg:px-7 lg:pt-7">
+        <main className="relative px-4 pt-5 pb-10 sm:px-6 lg:px-7 lg:pt-7">
           <Suspense fallback={<Skeleton className="h-60 rounded-2xl" />}>
             <CurrentSegment>
               {(segment) => (
                 // No exit: the router has already swapped children, so an exiting wrapper would hold the new page hidden.
-                <motion.div key={segment ?? "home"} variants={fadeUp} initial="hidden" animate="show">
+                <motion.div
+                  key={segment ?? "home"}
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
+                  className={cn("mx-auto", !wideSegments.includes(segment ?? "") && "max-w-326")}
+                >
                   {children}
                 </motion.div>
               )}

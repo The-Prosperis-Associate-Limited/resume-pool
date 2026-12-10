@@ -1,241 +1,434 @@
 "use client";
 
-import { Check, Plus, Trash2, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import {
+  BriefcaseBusiness,
+  Check,
+  CheckCircle2,
+  Info,
+  Mail,
+  Phone,
+  Plus,
+  ScanFace,
+  Trash2,
+  UserRound,
+  Users,
+  X,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Collapse } from "@/components/motion/motion-primitives";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useSubmitData } from "@/hooks/use-submit-data";
-import api from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import { SPRING } from "@/lib/motion";
+import { shake, SPRING } from "@/lib/motion";
 import { ONBOARDING_STEPS } from "@/lib/onboarding";
-import { CHECKLIST_STEP, MIN_REASON_LENGTH } from "@/lib/review";
+import { CHECKLIST_STEP, DEFAULT_REASON, MIN_REASON_LENGTH, MISMATCH_TEMPLATES, mismatchReason } from "@/lib/review";
+import { showToast } from "@/lib/show-toast";
 import { cn } from "@/lib/utils";
-import type { ChecklistKey, ReviewDetail, ReviewQueueItem } from "@/types/admin";
+import type { ChecklistKey, ReviewDetail } from "@/types/admin";
 import type { ReviewReason } from "@/types/candidate";
-import type { PaginatedResponse } from "@/types/response";
-import { Block } from "./review-facts";
+import { Block, ReviewHistory } from "./review-facts";
+import { Kbd, useReviewQueue } from "./review-queue";
 
-interface DraftReason extends ReviewReason {
-  id: number;
-  source?: ChecklistKey;
+const ICONS: Record<ChecklistKey, LucideIcon> = {
+  real_person: UserRound,
+  photo_clear: ScanFace,
+  contact_current: Phone,
+  matches_cv: BriefcaseBusiness,
+  not_duplicate: Users,
+};
+
+interface Check {
+  value: boolean | null;
+  why: string;
 }
 
-const PLACEHOLDER: Record<ChecklistKey, string> = {
-  real_person: "Your CV is a scan we can't read. Upload a PDF or Word file with selectable text.",
-  contact_current: "The phone number on your CV doesn't match your profile. Update one so they match.",
-  matches_cv:
-    "Your profile says 8 years of experience, but your CV shows roles from 2020 onwards. Correct one so they match.",
-  not_duplicate: "You already have a profile on CVplace. Contact support to merge them.",
-};
+interface Extra {
+  id: number;
+  step: ReviewReason["step"];
+  message: string;
+}
+
+interface Props {
+  profileId: string;
+  detail: ReviewDetail;
+  readOnly: boolean;
+  facts: React.ReactNode;
+}
 
 let nextId = 1;
 
-export const ReviewDecision = function ({ profileId, detail }: { profileId: string; detail: ReviewDetail }) {
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement && !!target.closest("input, textarea, select, [contenteditable], [role=dialog]");
+
+export const ReviewDecision = function ({ profileId, detail, readOnly, facts }: Props) {
   const router = useRouter();
-  const [checklist, setChecklist] = useState<Record<ChecklistKey, boolean | null>>({
-    real_person: null,
-    contact_current: null,
-    matches_cv: null,
-    not_duplicate: detail.duplicates.length ? null : true,
-  });
-  const [reasons, setReasons] = useState<DraftReason[]>([]);
+  const { afterDecision } = useReviewQueue();
+  const first = detail.profile.personal.first_name ?? "the candidate";
+  const hasPhoto = !!detail.profile.personal.photo_url;
+  const [checks, setChecks] = useState<Record<ChecklistKey, Check>>(() => ({
+    real_person: { value: null, why: DEFAULT_REASON.real_person },
+    photo_clear: { value: hasPhoto ? null : true, why: DEFAULT_REASON.photo_clear },
+    contact_current: { value: null, why: DEFAULT_REASON.contact_current },
+    matches_cv: { value: null, why: DEFAULT_REASON.matches_cv },
+    not_duplicate: { value: detail.duplicates.length ? null : true, why: DEFAULT_REASON.not_duplicate },
+  }));
+  const [extras, setExtras] = useState<Extra[]>([]);
   const [note, setNote] = useState("");
-  const pending = detail.profile.status === "PENDING";
+  const [confirming, setConfirming] = useState(false);
+  const [shaking, setShaking] = useState<string | null>(null);
+  const next = useRef("/admin/reviews");
+  const pending = detail.profile.status === "PENDING" && !!detail.review;
+  const editable = pending && !readOnly;
 
-  const mark = (key: ChecklistKey, value: boolean) => {
-    setChecklist((current) => ({ ...current, [key]: value }));
-    setReasons((current) => {
-      if (value) return current.filter((reason) => reason.source !== key || reason.message.trim());
-      if (current.some((reason) => reason.source === key)) return current;
-      return [...current, { id: nextId++, step: CHECKLIST_STEP[key], message: "", source: key }];
-    });
-  };
-
-  const goToNext = async () => {
-    const { data } = await api.get<PaginatedResponse<ReviewQueueItem>>(`${API_ENDPOINTS.admin.reviews}?page=1&limit=1`);
-    router.push(data.data[0] ? `/admin/reviews/${data.data[0].profile_id}` : "/admin/reviews");
-  };
+  const items = detail.checklist_items;
+  const failed = items.filter(({ key }) => checks[key]?.value === false);
+  const open = items.filter(({ key }) => checks[key]?.value === null).length;
+  const reasons: (ReviewReason & { id: string })[] = [
+    ...failed.map(({ key }) => ({ id: key, step: CHECKLIST_STEP[key], message: checks[key].why.trim() })),
+    ...extras.map((extra) => ({ id: `extra-${extra.id}`, step: extra.step, message: extra.message.trim() })),
+  ];
+  const canApprove =
+    editable && open === 0 && failed.length === 0 && extras.length === 0 && detail.current_checks.failures.length === 0;
+  const canReject = editable && reasons.length > 0;
 
   const decide = useSubmitData<"APPROVED" | "REJECTED">({
     url: API_ENDPOINTS.admin.review(profileId),
     method: "patch",
     getBody: (decision) => ({
       decision,
-      checklist: Object.fromEntries(Object.entries(checklist).map(([key, value]) => [key, value === true])),
-      ...(decision === "REJECTED" && {
-        reasons: reasons.map(({ step, message }) => ({ step, message: message.trim() })),
-      }),
+      checklist: Object.fromEntries(items.map(({ key }) => [key, checks[key]?.value === true])),
+      ...(decision === "REJECTED" && { reasons: reasons.map(({ step, message }) => ({ step, message })) }),
       internal_note: note.trim() || undefined,
     }),
-    onSuccessMessage: "Decision saved",
-    onSuccess: () => void goToNext(),
+    onSuccessMessage: (decision) =>
+      decision === "APPROVED"
+        ? `${detail.profile.public_ref} is live in the pool. ${first} has been told.`
+        : `Sent back to ${first} with ${reasons.length} reason${reasons.length === 1 ? "" : "s"}.`,
+    onSuccess: () => {
+      setConfirming(false);
+      router.push(next.current);
+    },
   });
 
-  const allPassed =
-    Object.values(checklist).every((value) => value === true) && detail.current_checks.failures.length === 0;
-  const reasonsReady =
-    reasons.length > 0 && reasons.every((reason) => reason.message.trim().length >= MIN_REASON_LENGTH);
+  const set = (key: ChecklistKey, patch: Partial<Check>) =>
+    setChecks((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
+
+  const approve = () => {
+    if (!canApprove || decide.isPending) return;
+    next.current = afterDecision(profileId);
+    decide.mutate("APPROVED");
+  };
+
+  const reject = () => {
+    if (!canReject || decide.isPending) return;
+    const short = reasons.find((reason) => reason.message.length < MIN_REASON_LENGTH);
+    if (short) {
+      setShaking(short.id);
+      showToast("error", `Every reason needs at least ${MIN_REASON_LENGTH} characters the candidate can act on`);
+      return;
+    }
+    next.current = afterDecision(profileId);
+    setConfirming(true);
+  };
+
+  const keys = useRef({ approve, reject });
+
+  useEffect(() => {
+    keys.current = { approve, reject };
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || typing(event.target)) return;
+      const key = event.key.toLowerCase();
+      if (key === "a") keys.current.approve();
+      if (key === "r") keys.current.reject();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const hint = !pending
+    ? "This profile isn't waiting for review."
+    : readOnly
+      ? "Your admin role can read reviews but not decide them."
+      : reasons.length
+        ? `${reasons.length} reason${reasons.length === 1 ? "" : "s"} will go to ${first}`
+        : detail.current_checks.failures.length
+          ? "A submit check fails: send it back with a reason"
+          : open
+            ? `Tick ${open} more check${open === 1 ? "" : "s"} to approve`
+            : "Approving puts the profile in the pool straight away";
 
   return (
     <>
-      <Block title="Checklist">
-        <div className="grid gap-1.5">
-          {detail.checklist_items.map(({ key, label }) => (
-            <div
-              key={key}
-              className={cn(
-                "flex items-center gap-2.5 rounded-xl border px-3 py-2 text-[13px]",
-                checklist[key] === false && "border-red-200 bg-red-50/50",
-              )}
-            >
-              <span className="flex-1">{label}</span>
-              {([true, false] as const).map((value) => (
-                <motion.button
-                  key={String(value)}
-                  type="button"
-                  whileTap={{ scale: 0.9 }}
-                  transition={SPRING}
-                  disabled={!pending}
-                  aria-pressed={checklist[key] === value}
-                  aria-label={`${label}: ${value ? "passes" : "fails"}`}
-                  onClick={() => mark(key, value)}
+      <div className="min-h-0 flex-1 xl:overflow-y-auto">
+        {facts}
+
+        <Block
+          title="Your checklist"
+          aside={
+            <span className="text-muted-foreground text-[11px] font-semibold tracking-normal normal-case">
+              {items.length - open} of {items.length}
+            </span>
+          }
+        >
+          <div className="grid gap-2">
+            {items.map(({ key, label }) => {
+              const check = checks[key];
+              const Icon = ICONS[key];
+              const auto = key === "photo_clear" && !hasPhoto;
+              return (
+                <ChecklistRow
+                  key={key}
+                  shake={shaking === key}
+                  onShaken={() => setShaking(null)}
                   className={cn(
-                    "text-faint grid size-7 place-items-center rounded-lg border transition-colors",
-                    checklist[key] === value && value && "border-emerald-200 bg-emerald-50 text-emerald-700",
-                    checklist[key] === value && !value && "border-red-200 bg-red-50 text-red-600",
+                    check.value === false && "border-destructive/30 bg-danger-50/40",
+                    check.value === true && "border-success/40",
                   )}
                 >
-                  {value ? <Check className="size-4" /> : <X className="size-4" />}
-                </motion.button>
-              ))}
-            </div>
-          ))}
-        </div>
-      </Block>
+                  <div className="flex items-center gap-2.5 py-2.5 pr-2.5 pl-3 text-[13px] font-semibold">
+                    <Icon className="text-faint size-4 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      {label}
+                      {auto && (
+                        <span className="text-muted-foreground block text-xs font-normal">No photo uploaded</span>
+                      )}
+                    </span>
+                    {([true, false] as const).map((value) => (
+                      <motion.button
+                        key={String(value)}
+                        type="button"
+                        whileTap={{ scale: 0.88 }}
+                        transition={SPRING}
+                        disabled={!editable || auto}
+                        aria-pressed={check.value === value}
+                        aria-label={`${label}: ${value ? "passes" : "fails"}`}
+                        onClick={() => set(key, { value: check.value === value ? null : value })}
+                        className={cn(
+                          "text-faint hover:text-ink-2 grid size-7.5 place-items-center rounded-[9px] border bg-white transition-colors disabled:opacity-50",
+                          check.value === value && value && "border-success bg-success text-white hover:text-white",
+                          check.value === value &&
+                            !value &&
+                            "border-destructive bg-destructive text-white hover:text-white",
+                        )}
+                      >
+                        {value ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+                      </motion.button>
+                    ))}
+                  </div>
+                  <Collapse show={check.value === false}>
+                    <div className="px-3 pb-3">
+                      <label
+                        htmlFor={`reason-${key}`}
+                        className="text-destructive mb-1.5 flex items-center gap-1.5 text-[11.5px] font-bold"
+                      >
+                        <Info className="size-3.5" /> Reason {first} will see
+                      </label>
+                      <textarea
+                        id={`reason-${key}`}
+                        value={check.why}
+                        rows={3}
+                        maxLength={500}
+                        disabled={!editable}
+                        onChange={(event) => set(key, { why: event.target.value })}
+                        className="focus:border-destructive min-h-21 w-full resize-y rounded-[10px] border bg-white p-2.5 text-[13px] outline-none"
+                      />
+                      {key === "matches_cv" && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {MISMATCH_TEMPLATES.map((field) => (
+                            <button
+                              key={field}
+                              type="button"
+                              disabled={!editable}
+                              onClick={() => set(key, { why: mismatchReason(field) })}
+                              className="hover:border-faint h-6 rounded-full border bg-white px-2.5 text-[11.5px] font-semibold transition-colors"
+                            >
+                              {field}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </Collapse>
+                </ChecklistRow>
+              );
+            })}
+          </div>
 
-      <Block title="Reasons the candidate will see">
-        <AnimatePresence initial={false}>
-          {reasons.map((reason, index) => (
-            <motion.div
-              key={reason.id}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-              className="overflow-hidden"
-            >
-              <div className="mb-2.5 rounded-xl border border-red-200 bg-red-50 p-3">
-                <div className="flex items-center gap-2">
-                  <select
-                    value={reason.step}
-                    aria-label={`Step for reason ${index + 1}`}
+          <AnimatePresence initial={false}>
+            {extras.map((extra, index) => (
+              <motion.div
+                key={extra.id}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={SPRING}
+                className="mt-2"
+              >
+                <ChecklistRow
+                  shake={shaking === `extra-${extra.id}`}
+                  onShaken={() => setShaking(null)}
+                  className="border-destructive/30 bg-danger-50/40 p-3"
+                >
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={extra.step}
+                      aria-label={`Step for extra reason ${index + 1}`}
+                      onChange={(event) =>
+                        setExtras((current) =>
+                          current.map((entry) =>
+                            entry.id === extra.id ? { ...entry, step: event.target.value as Extra["step"] } : entry,
+                          ),
+                        )
+                      }
+                      className="h-8 min-w-0 flex-1 rounded-lg border bg-white px-2 text-[13px] font-semibold"
+                    >
+                      {ONBOARDING_STEPS.map((entry) => (
+                        <option key={entry.step} value={entry.step}>
+                          {entry.label}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Remove extra reason ${index + 1}`}
+                      onClick={() => setExtras((current) => current.filter((entry) => entry.id !== extra.id))}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
+                  <textarea
+                    value={extra.message}
+                    rows={3}
+                    maxLength={500}
+                    aria-label={`Extra reason ${index + 1}`}
+                    placeholder="Tell them exactly what to change."
                     onChange={(event) =>
-                      setReasons((current) =>
+                      setExtras((current) =>
                         current.map((entry) =>
-                          entry.id === reason.id
-                            ? { ...entry, step: event.target.value as ReviewReason["step"] }
-                            : entry,
+                          entry.id === extra.id ? { ...entry, message: event.target.value } : entry,
                         ),
                       )
                     }
-                    className="h-8 flex-1 rounded-lg border bg-white px-2 text-[13px] font-semibold"
-                  >
-                    {ONBOARDING_STEPS.map((entry) => (
-                      <option key={entry.step} value={entry.step}>
-                        {entry.label}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`Remove reason ${index + 1}`}
-                    onClick={() => setReasons((current) => current.filter((entry) => entry.id !== reason.id))}
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-                <textarea
-                  value={reason.message}
-                  rows={3}
-                  maxLength={500}
-                  aria-label={`Reason ${index + 1}`}
-                  placeholder={
-                    reason.source ? PLACEHOLDER[reason.source] : "Tell the candidate exactly what to change."
-                  }
-                  onChange={(event) =>
-                    setReasons((current) =>
-                      current.map((entry) =>
-                        entry.id === reason.id ? { ...entry, message: event.target.value } : entry,
-                      ),
-                    )
-                  }
-                  className="mt-2 w-full resize-y rounded-lg border bg-white p-2 text-[13px] outline-none focus:border-red-300"
-                />
-                {reason.message.trim().length < MIN_REASON_LENGTH && (
-                  <p className="text-[11.5px] text-red-700">
-                    Write something they can act on ({MIN_REASON_LENGTH}+ characters).
-                  </p>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="rounded-lg"
-          disabled={!pending}
-          onClick={() => setReasons((current) => [...current, { id: nextId++, step: "CV", message: "" }])}
+                    className="focus:border-destructive mt-2 w-full resize-y rounded-[10px] border bg-white p-2.5 text-[13px] outline-none"
+                  />
+                </ChecklistRow>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+
+          {editable && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground mt-2"
+              onClick={() => setExtras((current) => [...current, { id: nextId++, step: "CV", message: "" }])}
+            >
+              <Plus /> Add another reason
+            </Button>
+          )}
+        </Block>
+
+        <Block
+          title="Internal note"
+          aside={<span className="text-[11px] font-semibold tracking-normal normal-case">Admins only</span>}
         >
-          <Plus /> Add a reason
-        </Button>
-      </Block>
+          <textarea
+            value={note}
+            rows={2}
+            maxLength={1000}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="e.g. Called to confirm the dates"
+            aria-label="Internal note"
+            disabled={!editable}
+            className="bg-page focus:border-primary w-full resize-y rounded-[10px] border p-2.5 text-[13px] outline-none"
+          />
+        </Block>
 
-      <Block title="Internal note" className="border-b-0">
-        <textarea
-          value={note}
-          rows={2}
-          maxLength={1000}
-          onChange={(event) => setNote(event.target.value)}
-          placeholder="Only admins see this."
-          aria-label="Internal note"
-          disabled={!pending}
-          className="bg-page w-full resize-y rounded-lg border p-2 text-[13px] outline-none"
-        />
-      </Block>
-
-      <div className="sticky bottom-0 grid grid-cols-2 gap-2 border-t bg-white px-5 py-4">
-        {pending ? (
-          <>
-            <Button
-              variant="outline"
-              className="h-11 rounded-xl border-red-200 text-red-700 hover:bg-red-50"
-              disabled={!reasonsReady || decide.isPending}
-              isLoading={decide.isPending && decide.variables === "REJECTED"}
-              onClick={() => decide.mutate("REJECTED")}
-            >
-              Reject
-            </Button>
-            <Button
-              className="h-11 rounded-xl"
-              disabled={!allPassed || reasons.length > 0 || decide.isPending}
-              isLoading={decide.isPending && decide.variables === "APPROVED"}
-              onClick={() => decide.mutate("APPROVED")}
-            >
-              Approve
-            </Button>
-          </>
-        ) : (
-          <p className="text-muted-foreground col-span-2 text-center text-sm">
-            This profile isn&apos;t waiting for review.
-          </p>
-        )}
+        <ReviewHistory detail={detail} />
       </div>
+
+      <div className="bg-page/95 sticky bottom-0 z-10 grid grid-cols-[1fr_1.4fr] gap-2.5 border-t px-4 py-3.5 shadow-[0_-10px_30px_-18px_rgb(15_23_42/0.4)] backdrop-blur-md sm:px-5 xl:static xl:shadow-none">
+        <Button variant="destructive" className="h-11" disabled={!canReject || decide.isPending} onClick={reject}>
+          <XCircle /> Reject{reasons.length > 1 ? ` (${reasons.length})` : ""}
+          <Kbd className="border-destructive/30 text-destructive ml-1 max-sm:hidden">R</Kbd>
+        </Button>
+        <Button
+          className="h-11"
+          disabled={!canApprove || decide.isPending}
+          isLoading={decide.isPending && decide.variables === "APPROVED"}
+          onClick={approve}
+        >
+          <CheckCircle2 /> Approve
+          <Kbd className="ml-1 border-white/20 bg-white/15 text-inherit shadow-none max-sm:hidden">A</Kbd>
+        </Button>
+        <p className="text-muted-foreground col-span-2 min-h-4 text-center text-[11.5px]">{hint}</p>
+      </div>
+
+      <ConfirmDialog
+        isOpen={confirming}
+        onOpenChange={setConfirming}
+        title={`Send this back to ${first}?`}
+        description="The profile leaves the queue and stays out of the pool until they fix it and resubmit."
+        icon={XCircle}
+        confirmVariant="destructive"
+        confirmLabel="Send back"
+        cancelLabel="Keep reviewing"
+        isLoading={decide.isPending}
+        onConfirm={() => decide.mutate("REJECTED")}
+      >
+        <div className="overflow-hidden rounded-2xl border">
+          <div className="from-brand-50 border-line-2 border-b bg-linear-to-br to-white px-4 py-3">
+            <p className="text-muted-foreground text-xs font-semibold">What they will see, word for word</p>
+            <b className="text-[13.5px]">Your profile needs a few changes before it goes live</b>
+          </div>
+          <ol className="text-ink-2 grid list-decimal gap-2 py-3.5 pr-4 pl-8 text-[13px]">
+            {reasons.map((reason) => (
+              <li key={reason.id}>
+                <b>{ONBOARDING_STEPS.find((entry) => entry.step === reason.step)?.label}:</b> {reason.message}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-xs">
+          <Mail className="size-3.5" /> Sent in the app and by email. Your internal note is not included.
+        </p>
+      </ConfirmDialog>
     </>
+  );
+};
+
+const ChecklistRow = function ({
+  shake: shaking,
+  onShaken,
+  className,
+  children,
+}: {
+  shake: boolean;
+  onShaken: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const controls = useAnimationControls();
+
+  useEffect(() => {
+    if (!shaking) return;
+    void controls.start(shake).then(onShaken);
+  }, [shaking, controls, onShaken]);
+
+  return (
+    <motion.div animate={controls} className={cn("rounded-[14px] border transition-colors", className)}>
+      {children}
+    </motion.div>
   );
 };

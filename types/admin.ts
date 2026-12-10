@@ -27,7 +27,7 @@ export interface StandardsResult {
   passed: { key: string; label: string; detail: string }[];
 }
 
-export type ChecklistKey = "real_person" | "contact_current" | "matches_cv" | "not_duplicate";
+export type ChecklistKey = "real_person" | "photo_clear" | "contact_current" | "matches_cv" | "not_duplicate";
 
 export interface ReviewDetail {
   profile: OwnProfile;
@@ -48,7 +48,7 @@ export interface ReviewDetail {
     kind: ReviewKind;
     decision: "APPROVED" | "REJECTED";
     reasons: ReviewReason[] | null;
-    checklist: Record<ChecklistKey, boolean> | null;
+    checklist: Partial<Record<ChecklistKey, boolean>> | null;
     internal_note: string | null;
     reviewer: string | null;
     submitted_at: string;

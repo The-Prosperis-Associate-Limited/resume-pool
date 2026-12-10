@@ -2,7 +2,7 @@ import type { AbuseFlagStatus, CompanyFilter, ReportStatus } from "@/types/admin
 import type { AdminArea, AdminRole, SessionUser } from "@/types/auth";
 import type { AdjustmentKind } from "@/types/billing";
 
-export type PillStyle = { label: string; box: string; dot: string };
+import type { BadgeStyle } from "@/components/shared/status-badge";
 
 export const ADMIN_ROLES: { value: AdminRole; label: string; description: string }[] = [
   { value: "SUPER_ADMIN", label: "Super admin", description: "Everything, including the team and plans" },
@@ -19,22 +19,22 @@ export const ADMIN_ROLE_LABEL = Object.fromEntries(ADMIN_ROLES.map((role) => [ro
 
 export const canWrite = (user: SessionUser | undefined, area: AdminArea) => !!user?.admin?.write_areas.includes(area);
 
-export const REPORT_STATUS: Record<ReportStatus, PillStyle> = {
-  OPEN: { label: "Open", box: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  VALID: { label: "Upheld", box: "bg-rose-50 text-rose-800", dot: "bg-rose-500" },
-  DISMISSED: { label: "Dismissed", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
+export const REPORT_STATUS: Record<ReportStatus, BadgeStyle> = {
+  OPEN: { label: "Open", box: "bg-warn-50 text-warn", dot: "bg-current" },
+  VALID: { label: "Upheld", box: "bg-danger-50 text-destructive", dot: "bg-current" },
+  DISMISSED: { label: "Dismissed", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
 };
 
-export const FLAG_STATUS: Record<AbuseFlagStatus, PillStyle> = {
-  OPEN: { label: "Open", box: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  ACTIONED: { label: "Dealt with", box: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
-  DISMISSED: { label: "Dismissed", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
+export const FLAG_STATUS: Record<AbuseFlagStatus, BadgeStyle> = {
+  OPEN: { label: "Open", box: "bg-warn-50 text-warn", dot: "bg-current" },
+  ACTIONED: { label: "Dealt with", box: "bg-success-50 text-success", dot: "bg-current" },
+  DISMISSED: { label: "Dismissed", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
 };
 
-export const ACCOUNT_STATUS: Record<"ACTIVE" | "SUSPENDED" | "DEACTIVATED", PillStyle> = {
-  ACTIVE: { label: "Active", box: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
-  SUSPENDED: { label: "Suspended", box: "bg-rose-50 text-rose-800", dot: "bg-rose-500" },
-  DEACTIVATED: { label: "Deactivated", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
+export const ACCOUNT_STATUS: Record<"ACTIVE" | "SUSPENDED" | "DEACTIVATED", BadgeStyle> = {
+  ACTIVE: { label: "Active", box: "bg-success-50 text-success", dot: "bg-current" },
+  SUSPENDED: { label: "Suspended", box: "bg-danger-50 text-destructive", dot: "bg-current" },
+  DEACTIVATED: { label: "Deactivated", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
 };
 
 export const COMPANY_FILTERS: { value: CompanyFilter | "ALL"; label: string }[] = [

@@ -16,7 +16,7 @@ import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
 import type { AdminReportDetail, ReportAction } from "@/types/admin-ops";
 import type { APIResponse } from "@/types/response";
-import { BackLink, FactRows, Pill, Section } from "./list-controls";
+import { BackLink, FactRows, Section } from "./list-controls";
 import { ReportSubject } from "./reports-list";
 
 const CV_ACTIONS: { value: ReportAction; label: string; hint: string }[] = [
@@ -112,7 +112,7 @@ const Decision = function ({ detail }: { detail: AdminReportDetail }) {
             placeholder="e.g. Your CV lists an ACCA membership we couldn't confirm. Correct it before unpausing."
             className="bg-page focus:border-primary rounded-xl border px-3 py-2 text-sm outline-none"
           />
-          {reasonShort && reason && <span className="text-xs text-red-600">At least 10 characters</span>}
+          {reasonShort && reason && <span className="text-destructive text-xs">At least 10 characters</span>}
         </label>
       )}
 
@@ -190,10 +190,10 @@ export const ReportDetail = function ({ id }: { id: string }) {
         <h1 className="min-w-0 text-xl font-extrabold tracking-tight">
           <ReportSubject report={report} />
         </h1>
-        <Pill style={REPORT_STATUS[report.status]} />
+        <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <Section title={report.reason_label} description={`Filed ${formatDateTime(report.created_at)}`}>
             {report.details && (
@@ -286,7 +286,7 @@ export const ReportDetail = function ({ id }: { id: string }) {
                     </Link>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="text-faint text-xs">{formatRelative(entry.created_at)}</span>
-                      <Pill style={REPORT_STATUS[entry.status]} />
+                      <StatusBadge kind="custom" style={REPORT_STATUS[entry.status]} />
                     </span>
                   </li>
                 ))}

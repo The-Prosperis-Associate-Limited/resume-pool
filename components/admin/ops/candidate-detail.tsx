@@ -1,9 +1,10 @@
 "use client";
 
-import { Ban, PauseCircle, Trash2 } from "lucide-react";
+import { Ban, FileCheck2, PauseCircle, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,7 @@ import { formatDate, formatDateTime } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminCandidateDetail } from "@/types/admin-ops";
 import type { APIResponse } from "@/types/response";
-import { Avatar } from "./candidates-list";
-import { BackLink, FactRows, Pill, Section } from "./list-controls";
+import { BackLink, COLUMN, DETAIL_GRID, DetailHero, FactRows, Section } from "./list-controls";
 import { ReasonDialog } from "./reason-dialog";
 
 const STATUS_WORD: Record<string, string> = {
@@ -86,43 +86,23 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
   const removable = candidate.status !== "REMOVED" && candidate.status !== "UNSUBMITTED";
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={candidate.name} photo={candidate.photo_url} size={52} />
-          <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-tight">
-              <span className="truncate">{candidate.name ?? candidate.email}</span>
-              <StatusBadge status={candidate.status} />
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              <span className="font-mono">{candidate.public_ref}</span>
-              {candidate.headline ? ` · ${candidate.headline}` : ""}
-            </p>
-          </div>
-        </div>
-        {allowed && (
-          <div className="flex flex-wrap gap-2">
-            {candidate.status === "LIVE" && (
-              <Button variant="outline" className="rounded-xl" onClick={() => setDialog("PAUSE")}>
-                <PauseCircle /> Pause
-              </Button>
-            )}
-            {removable && (
-              <Button variant="outline" className="rounded-xl" onClick={() => setDialog("REMOVE")}>
-                <Ban /> Remove from pool
-              </Button>
-            )}
-            <Button variant="destructive" className="rounded-xl" onClick={() => setErasing(true)}>
-              <Trash2 /> Delete account
-            </Button>
-          </div>
-        )}
-      </div>
+      <DetailHero
+        avatar={<InitialsAvatar name={candidate.name ?? candidate.email} src={candidate.photo_url} size="lg" round />}
+        title={candidate.name ?? candidate.email}
+        badge={<StatusBadge status={candidate.status} />}
+        sub={[candidate.public_ref, candidate.headline, candidate.location].filter(Boolean).join(" · ")}
+        facts={[
+          ["Unlocked by", `${detail.unlocks.total} compan${detail.unlocks.total === 1 ? "y" : "ies"}`],
+          ["Joined", formatDate(candidate.joined_at)],
+          ["Live since", candidate.live_since ? formatDate(candidate.live_since) : "–"],
+          ["Last active", candidate.last_active_at ? formatDate(candidate.last_active_at) : "–"],
+        ]}
+      />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className={DETAIL_GRID}>
+        <div className={COLUMN}>
           <Section title="Details">
             <FactRows
               rows={[
@@ -130,19 +110,54 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
                 ["Phone", candidate.phone_no ?? "–"],
                 ["Location", candidate.location ?? "–"],
                 ["Target roles", candidate.target_roles.join(", ") || "–"],
-                ["Joined", formatDate(candidate.joined_at)],
                 ["Submitted", formatDateTime(candidate.submitted_at)],
                 ["Live since", formatDateTime(candidate.live_since)],
-                ["Last active", formatDateTime(candidate.last_active_at)],
                 ["CV", candidate.has_cv ? "Uploaded or built" : "None yet"],
               ]}
             />
-            {candidate.status === "PENDING" && (
-              <Button asChild variant="outline" className="w-fit rounded-xl">
-                <Link href={`/admin/reviews/${candidate.id}`}>Open in CV review</Link>
-              </Button>
+          </Section>
+
+          <Section title="History" description="Every status change, newest first">
+            {detail.events.length === 0 ? (
+              <p className="text-muted-foreground text-sm">No status changes yet.</p>
+            ) : (
+              <ol className="before:bg-line-2 relative grid grid-cols-[minmax(0,1fr)] gap-3 pl-5 before:absolute before:inset-y-1.5 before:left-1 before:w-0.5 before:rounded-full">
+                {detail.events.map((event) => (
+                  <li key={event.id} className="relative text-[13px]">
+                    <span className="ring-primary absolute top-1 -left-5 size-2.5 rounded-full bg-white ring-2 ring-inset" />
+                    <p className="font-bold">
+                      {STATUS_WORD[event.from]} → {STATUS_WORD[event.to]}{" "}
+                      <span className="text-muted-foreground text-xs font-normal">· {formatDateTime(event.at)}</span>
+                    </p>
+                    {event.reason && (
+                      <p className="text-muted-foreground text-xs whitespace-pre-line">{event.reason}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
             )}
           </Section>
+        </div>
+
+        <div className={COLUMN}>
+          {(candidate.status === "PENDING" || (allowed && candidate.status === "LIVE")) && (
+            <Section title="Actions">
+              <div className="grid gap-2">
+                {candidate.status === "PENDING" && (
+                  <Button asChild>
+                    <Link href={`/admin/reviews/${candidate.id}`}>
+                      <FileCheck2 /> Open in CV review
+                    </Link>
+                  </Button>
+                )}
+                {allowed && candidate.status === "LIVE" && (
+                  <Button variant="secondary" onClick={() => setDialog("PAUSE")}>
+                    <PauseCircle /> Pause profile
+                  </Button>
+                )}
+              </div>
+            </Section>
+          )}
 
           <Section
             title="Unlocked by"
@@ -151,12 +166,13 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
             {detail.unlocks.recent.length === 0 ? (
               <p className="text-muted-foreground text-sm">No company has unlocked this CV.</p>
             ) : (
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 text-sm">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5 text-[13px]">
                 {detail.unlocks.recent.map((unlock) => (
-                  <li key={`${unlock.company.id}-${unlock.unlocked_at}`} className="flex justify-between gap-3">
+                  <li key={`${unlock.company.id}-${unlock.unlocked_at}`} className="flex items-center gap-2.5">
+                    <InitialsAvatar name={unlock.company.name} size="xs" />
                     <Link
                       href={`/admin/companies/${unlock.company.id}`}
-                      className="truncate font-semibold hover:underline"
+                      className="min-w-0 flex-1 truncate font-semibold hover:underline"
                     >
                       {unlock.company.name}
                     </Link>
@@ -166,48 +182,40 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
               </ul>
             )}
           </Section>
-        </div>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Section title="History">
-            {detail.events.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No status changes yet.</p>
-            ) : (
-              <ol className="grid grid-cols-[minmax(0,1fr)] gap-3 border-l pl-4">
-                {detail.events.map((event) => (
-                  <li key={event.id} className="relative text-sm">
-                    <span className="bg-primary absolute top-1.5 -left-[21px] size-2 rounded-full" />
-                    <p className="font-semibold">
-                      {STATUS_WORD[event.from]} → {STATUS_WORD[event.to]}
-                    </p>
-                    {event.reason && (
-                      <p className="text-muted-foreground text-xs whitespace-pre-line">{event.reason}</p>
-                    )}
-                    <p className="text-faint text-[11px]">{formatDateTime(event.at)}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Section>
 
           {detail.reports.length > 0 && (
             <Section title="Reports">
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
+              <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 {detail.reports.map((report) => (
                   <li key={report.id}>
                     <Link
                       href={`/admin/reports/${report.id}`}
-                      className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm"
+                      className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[13px]"
                     >
                       <span className="min-w-0 truncate">
                         {report.reason_label}
                         {report.company ? ` · ${report.company.name}` : ""}
                       </span>
-                      <Pill style={REPORT_STATUS[report.status]} />
+                      <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
                     </Link>
                   </li>
                 ))}
               </ul>
+            </Section>
+          )}
+
+          {allowed && (
+            <Section title="Danger zone" className="border-destructive/25">
+              <div className="grid gap-2">
+                {removable && (
+                  <Button variant="destructive" onClick={() => setDialog("REMOVE")}>
+                    <Ban /> Remove from pool
+                  </Button>
+                )}
+                <Button variant="danger" onClick={() => setErasing(true)}>
+                  <Trash2 /> Delete account
+                </Button>
+              </div>
             </Section>
           )}
         </div>

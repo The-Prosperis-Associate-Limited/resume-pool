@@ -262,3 +262,53 @@ export interface AccountErasureItem {
   actor: { name: string | null; email: string } | null;
   erased_at: string;
 }
+
+export type OverviewPeriod = "7d" | "30d" | "90d";
+
+export type AdminActivityKind =
+  | "APPROVED"
+  | "REJECTED"
+  | "PAYMENT_CONFIRMED"
+  | "PAYMENT_RETURNED"
+  | "REPORT_UPHELD"
+  | "REPORT_DISMISSED"
+  | "FLAG_ACTIONED"
+  | "FLAG_CLEARED"
+  | "EXTEND"
+  | "REFUND"
+  | "SUSPEND"
+  | "REINSTATE";
+
+export interface AdminOverview {
+  period: OverviewPeriod;
+  days: string[];
+  kpis: {
+    live: { value: number; added: number; series: number[] };
+    paying: { value: number; previous: number; series: number[] };
+    revenue: { currency: string; value: number; previous: number; series: number[] };
+    unlocks: { value: number; previous: number; series: number[] };
+    rejection_rate: { value: number | null; previous: number | null; decided: number; series: number[] };
+  };
+  pool_growth: { submitted: number[]; approved: number[] };
+  plan_mix: {
+    plans: { plan_name: string; daily_unlocks: number; companies: number }[];
+    cap_hitters: number;
+    cap_days: number;
+  };
+  top_searches: { term: string; searches: number; live: number }[];
+  activity: {
+    kind: AdminActivityKind;
+    actor: string | null;
+    is_you: boolean;
+    subject: string;
+    href: string;
+    at: string;
+  }[];
+}
+
+export interface ReviewSession {
+  decided: number;
+  approved: number;
+  rejected: number;
+  median_seconds: number | null;
+}

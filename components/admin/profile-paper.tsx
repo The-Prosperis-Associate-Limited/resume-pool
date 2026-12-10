@@ -25,7 +25,7 @@ export const ProfilePaper = function ({ profile }: { profile: OwnProfile }) {
   const { personal, headline, experience, education, skills, preferences, privacy } = profile;
 
   return (
-    <article className="mx-auto max-w-160 rounded-md bg-white px-6 py-8 text-[13px] leading-relaxed text-slate-800 shadow-[0_2px_6px_rgba(15,23,42,.08),0_20px_40px_-20px_rgba(15,23,42,.25)] sm:px-12 sm:py-11">
+    <article className="text-ink-2 mx-auto max-w-160 rounded-md bg-white px-6 py-8 text-[13px] leading-relaxed shadow-sm sm:px-12 sm:py-11">
       <h2 className="text-[22px] font-extrabold tracking-tight">
         {[personal.first_name, personal.last_name].filter(Boolean).join(" ")}
       </h2>
@@ -59,7 +59,7 @@ export const ProfilePaper = function ({ profile }: { profile: OwnProfile }) {
                 <span>
                   {entry.title}, {entry.employer}
                 </span>
-                <span className="font-semibold text-slate-500">
+                <span className="text-muted-foreground font-semibold">
                   {month(entry.started_at)} – {entry.is_current ? "present" : month(entry.ended_at)}
                 </span>
               </p>

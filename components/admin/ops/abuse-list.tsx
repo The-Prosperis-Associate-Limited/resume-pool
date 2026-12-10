@@ -16,7 +16,9 @@ import { formatDate } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AbuseFlag, AbuseFlagStatus } from "@/types/admin-ops";
 import type { PaginatedResponse } from "@/types/response";
-import { FilterChips, PageHeader, Pager, Pill, SearchBox, useDebouncedSearch } from "./list-controls";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Pagination } from "@/components/shared/pagination";
+import { FilterChips, PageHeader, SearchBox, useDebouncedSearch, ListCard } from "./list-controls";
 
 const STATUSES: { value: AbuseFlagStatus; label: string }[] = [
   { value: "OPEN", label: "Open" },
@@ -26,9 +28,9 @@ const STATUSES: { value: AbuseFlagStatus; label: string }[] = [
 
 export const FlagRow = function ({ flag, onReview }: { flag: AbuseFlag; onReview?: (flag: AbuseFlag) => void }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-white px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <span className="grid size-9 place-items-center rounded-xl border border-amber-200 bg-amber-50">
-        <Gauge className="size-4 text-amber-700" />
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5">
+      <span className="border-highlight/30 bg-warn-50 grid size-9 place-items-center rounded-xl border">
+        <Gauge className="text-warn size-4" />
       </span>
       <div className="min-w-0">
         <p className="truncate text-sm">
@@ -44,7 +46,7 @@ export const FlagRow = function ({ flag, onReview }: { flag: AbuseFlag; onReview
       </div>
       <div className="col-span-2 flex items-center justify-end gap-2 sm:col-span-1">
         <span className="text-faint text-[11px]">{formatRelative(flag.updated_at)}</span>
-        <Pill style={FLAG_STATUS[flag.status]} />
+        <StatusBadge kind="custom" style={FLAG_STATUS[flag.status]} />
         {onReview && flag.status === "OPEN" && (
           <Button size="sm" variant="outline" className="rounded-lg" onClick={() => onReview(flag)}>
             Review
@@ -111,14 +113,16 @@ export const AbuseList = function () {
         />
       ) : (
         <>
-          <Stagger key={`${status}-${search}-${page}`} step={0.03} className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-            {data.data.map((flag) => (
-              <StaggerItem key={flag.id}>
-                <FlagRow flag={flag} onReview={allowed ? setReviewing : undefined} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-          <Pager page={data.page} totalPages={data.totalPages} onPage={setPage} />
+          <ListCard>
+            <Stagger key={`${status}-${search}-${page}`} step={0.03} className="divide-y">
+              {data.data.map((flag) => (
+                <StaggerItem key={flag.id}>
+                  <FlagRow flag={flag} onReview={allowed ? setReviewing : undefined} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </ListCard>
+          <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} />
         </>
       )}
 

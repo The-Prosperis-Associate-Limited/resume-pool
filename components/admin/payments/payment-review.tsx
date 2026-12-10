@@ -74,7 +74,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
     return (
       <div className="grid gap-4">
         {back}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <Skeleton className="h-[520px] rounded-2xl" />
           <Skeleton className="h-80 rounded-2xl" />
         </div>
@@ -89,8 +89,8 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
   return (
     <div className="grid gap-4">
       {back}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="min-w-0 rounded-2xl border bg-white p-4 sm:p-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="bg-card min-w-0 rounded-[18px] border p-4 shadow-xs sm:p-5">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-lg font-extrabold tracking-tight">
               Receipt for {formatNairaFull(subscription.amount)}
@@ -110,11 +110,11 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
         </section>
 
         <aside className="grid gap-4 lg:sticky lg:top-6">
-          <section className="rounded-2xl border bg-white p-5">
+          <section className="bg-card rounded-[18px] border p-4 shadow-xs sm:p-5">
             {pending ? (
               <>
-                <h2 className="font-extrabold">Does it match the transfer?</h2>
-                <ul className="text-ink-2 mt-2 list-disc pl-4.5 text-sm marker:text-slate-300">
+                <h2 className="text-[15px] font-bold">Does it match the transfer?</h2>
+                <ul className="text-ink-2 marker:text-faint mt-2 list-disc pl-4.5 text-sm">
                   <li>{formatNairaFull(subscription.amount)} received in the Prosperis account</li>
                   <li>
                     Narration carries <span className="font-mono text-xs">{subscription.reference}</span>

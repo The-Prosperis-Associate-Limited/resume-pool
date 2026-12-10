@@ -3,6 +3,7 @@
 import { BadgeCheck, Ban, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,35 +11,16 @@ import { useGetData } from "@/hooks/use-get-data";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { ACCOUNT_STATUS, canWrite, formatRelative, REPORT_STATUS } from "@/lib/admin-ops";
-import { formatDate, formatDateTime, formatNairaFull, SUBSCRIPTION_STATUS } from "@/lib/billing";
+import { formatDate, formatDateTime, formatNairaFull } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
 import type { AdminCompanyDetail } from "@/types/admin-ops";
 import type { APIResponse } from "@/types/response";
 import { FlagRow } from "./abuse-list";
-import { BackLink, FactRows, Pill, Section } from "./list-controls";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { BackLink, COLUMN, DETAIL_GRID, DetailHero, FactRows, Section } from "./list-controls";
 import { ReasonDialog } from "./reason-dialog";
 import { ReportSubject } from "./reports-list";
-
-const UsageTile = function ({
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  label: string;
-  value: number;
-  sub?: string;
-  tone?: string;
-}) {
-  return (
-    <div className="rounded-2xl border bg-white p-4">
-      <p className="text-muted-foreground text-[13px]">{label}</p>
-      <p className={cn("mt-1 text-2xl font-extrabold tabular-nums", tone)}>{value}</p>
-      {sub && <p className="text-faint text-xs">{sub}</p>}
-    </div>
-  );
-};
 
 export const CompanyDetail = function ({ id }: { id: string }) {
   const { user } = useSession();
@@ -87,30 +69,32 @@ export const CompanyDetail = function ({ id }: { id: string }) {
   const fullDay = usage.daily_allowance !== null && usage.unlocks_today >= usage.daily_allowance;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
-            <span className="truncate">{company.name}</span>
-            {company.verified_at && <BadgeCheck className="text-primary size-5 shrink-0" aria-label="Verified" />}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            {company.verified_domain ? `Verified as ${company.verified_email}` : "Not verified"} · joined{" "}
-            {formatDate(company.created_at)}
-          </p>
-        </div>
-        {allowed &&
-          (company.suspended_at ? (
-            <Button className="rounded-xl" onClick={() => setDialog("reinstate")}>
-              <RotateCcw /> Reinstate
-            </Button>
-          ) : (
-            <Button variant="destructive" className="rounded-xl" onClick={() => setDialog("suspend")}>
-              <Ban /> Suspend company
-            </Button>
-          ))}
-      </div>
+      <DetailHero
+        avatar={<InitialsAvatar name={company.name} size="lg" />}
+        title={company.name}
+        badge={
+          company.suspended_at ? (
+            <StatusBadge kind="custom" style={ACCOUNT_STATUS.SUSPENDED} />
+          ) : company.verified_at ? (
+            <BadgeCheck className="text-primary size-5 shrink-0" aria-label="Verified" />
+          ) : undefined
+        }
+        sub={`${company.verified_domain ? `Verified as ${company.verified_email}` : "Not verified"} · joined ${formatDate(company.created_at)}`}
+        facts={[
+          [
+            "Unlocks today",
+            <span key="u" className={cn(fullDay && "text-warn")}>
+              {usage.unlocks_today}
+              {usage.daily_allowance !== null ? ` of ${usage.daily_allowance}` : " · no plan"}
+            </span>,
+          ],
+          ["Unlocks, 7 days", usage.unlocks_week],
+          ["CV downloads, 7 days", usage.downloads_week],
+          ["Messages, 7 days", usage.messages_week],
+        ]}
+      />
 
       {company.suspended_at && (
         <Notice tone="danger">
@@ -120,20 +104,67 @@ export const CompanyDetail = function ({ id }: { id: string }) {
         </Notice>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <UsageTile
-          label="Unlocks today"
-          value={usage.unlocks_today}
-          sub={usage.daily_allowance !== null ? `of ${usage.daily_allowance} a day` : "No plan"}
-          tone={fullDay ? "text-amber-600" : ""}
-        />
-        <UsageTile label="Unlocks, 7 days" value={usage.unlocks_week} />
-        <UsageTile label="CV downloads, 7 days" value={usage.downloads_week} />
-        <UsageTile label="Messages sent, 7 days" value={usage.messages_week} />
-      </div>
+      <div className={DETAIL_GRID}>
+        <div className={COLUMN}>
+          <Section
+            title="Team"
+            description={`${detail.members.length} member${detail.members.length === 1 ? "" : "s"}`}
+          >
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
+              {detail.members.map((member) => (
+                <li key={member.id} className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">
+                      {member.name ?? member.email}{" "}
+                      <span className="text-faint text-xs font-normal">
+                        {member.role === "OWNER" ? "Owner" : "Member"}
+                      </span>
+                    </p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {member.email}
+                      {member.phone_no ? ` · ${member.phone_no}` : ""} · last in {formatRelative(member.last_login)}
+                    </p>
+                  </div>
+                  <StatusBadge kind="custom" style={ACCOUNT_STATUS[member.account_status]} />
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <Section title="Orders and plans">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
+              {detail.subscriptions.map((entry) => (
+                <li key={entry.reference}>
+                  <Link
+                    href={`/admin/subscriptions/${entry.reference}`}
+                    className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm"
+                  >
+                    <span className="min-w-0 truncate">
+                      <span className="font-mono">{entry.reference}</span> · {entry.plan_name} ·{" "}
+                      {formatNairaFull(entry.amount)}
+                    </span>
+                    <StatusBadge kind="subscription" status={entry.status} />
+                  </Link>
+                </li>
+              ))}
+              {detail.subscriptions.length === 0 && <li className="text-muted-foreground text-sm">No orders yet.</li>}
+            </ul>
+          </Section>
+
+          <Section title="Abuse watch" description="The last 10 flags for this company.">
+            {detail.flags.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Nothing unusual.</p>
+            ) : (
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+                {detail.flags.map((flag) => (
+                  <FlagRow key={flag.id} flag={flag} />
+                ))}
+              </div>
+            )}
+          </Section>
+        </div>
+
+        <div className={COLUMN}>
           <Section title="Plan">
             {plan ? (
               <FactRows
@@ -160,65 +191,6 @@ export const CompanyDetail = function ({ id }: { id: string }) {
             )}
           </Section>
 
-          <Section
-            title="Team"
-            description={`${detail.members.length} member${detail.members.length === 1 ? "" : "s"}`}
-          >
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
-              {detail.members.map((member) => (
-                <li key={member.id} className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">
-                      {member.name ?? member.email}{" "}
-                      <span className="text-faint text-xs font-normal">
-                        {member.role === "OWNER" ? "Owner" : "Member"}
-                      </span>
-                    </p>
-                    <p className="text-muted-foreground truncate text-xs">
-                      {member.email}
-                      {member.phone_no ? ` · ${member.phone_no}` : ""} · last in {formatRelative(member.last_login)}
-                    </p>
-                  </div>
-                  <Pill style={ACCOUNT_STATUS[member.account_status]} />
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section title="Orders and plans">
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
-              {detail.subscriptions.map((entry) => (
-                <li key={entry.reference}>
-                  <Link
-                    href={`/admin/subscriptions/${entry.reference}`}
-                    className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm"
-                  >
-                    <span className="min-w-0 truncate">
-                      <span className="font-mono">{entry.reference}</span> · {entry.plan_name} ·{" "}
-                      {formatNairaFull(entry.amount)}
-                    </span>
-                    <Pill style={SUBSCRIPTION_STATUS[entry.status]} />
-                  </Link>
-                </li>
-              ))}
-              {detail.subscriptions.length === 0 && <li className="text-muted-foreground text-sm">No orders yet.</li>}
-            </ul>
-          </Section>
-        </div>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Section title="Abuse watch" description="The last 10 flags for this company.">
-            {detail.flags.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Nothing unusual.</p>
-            ) : (
-              <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-                {detail.flags.map((flag) => (
-                  <FlagRow key={flag.id} flag={flag} />
-                ))}
-              </div>
-            )}
-          </Section>
-
           <Section title="Reports">
             {detail.reports.length === 0 ? (
               <p className="text-muted-foreground text-sm">No reports by or about this company.</p>
@@ -233,13 +205,30 @@ export const CompanyDetail = function ({ id }: { id: string }) {
                       <span className="min-w-0 truncate">
                         <ReportSubject report={report} /> · {report.reason_label}
                       </span>
-                      <Pill style={REPORT_STATUS[report.status]} />
+                      <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
           </Section>
+
+          {allowed && (
+            <Section
+              title={company.suspended_at ? "Suspended" : "Danger zone"}
+              className={cn(!company.suspended_at && "border-destructive/25")}
+            >
+              {company.suspended_at ? (
+                <Button onClick={() => setDialog("reinstate")}>
+                  <RotateCcw /> Reinstate company
+                </Button>
+              ) : (
+                <Button variant="danger" onClick={() => setDialog("suspend")}>
+                  <Ban /> Suspend company
+                </Button>
+              )}
+            </Section>
+          )}
         </div>
       </div>
 

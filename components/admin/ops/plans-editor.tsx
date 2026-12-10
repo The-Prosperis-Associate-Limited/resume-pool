@@ -200,11 +200,7 @@ export const PlansEditor = function () {
                 )}
               </div>
               <p className="text-2xl font-extrabold tabular-nums">
-                {plan.price === null ? (
-                  <span className="text-amber-700">Price not set</span>
-                ) : (
-                  formatNairaFull(plan.price)
-                )}
+                {plan.price === null ? <span className="text-warn">Price not set</span> : formatNairaFull(plan.price)}
                 {plan.price !== null && <span className="text-muted-foreground text-sm font-medium"> /month</span>}
               </p>
               <ul className="text-ink-2 grid gap-1 text-sm">

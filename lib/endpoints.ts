@@ -148,6 +148,8 @@ export const API_ENDPOINTS = {
     refundSubscription: (reference: string) => `/admin/subscriptions/${reference}/refund`,
     insights: "/admin/insights",
     counts: "/admin/insights/counts",
+    overview: (period: string) => `/admin/insights/overview?period=${period}`,
+    reviewSession: "/admin/reviews/session",
     search: (q: string) => `/admin/search?q=${encodeURIComponent(q)}`,
     reports: "/admin/reports",
     report: (id: string) => `/admin/reports/${id}`,

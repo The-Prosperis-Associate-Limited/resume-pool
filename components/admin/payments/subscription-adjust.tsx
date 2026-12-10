@@ -36,9 +36,9 @@ export const SubscriptionAdjust = function ({ detail }: { detail: AdminSubscript
   if (!allowed && detail.adjustments.length === 0) return null;
 
   return (
-    <section className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border bg-white p-5">
+    <section className="bg-card grid grid-cols-[minmax(0,1fr)] gap-3 rounded-[18px] border p-4 shadow-xs sm:p-5">
       <div>
-        <h2 className="font-extrabold">Adjustments</h2>
+        <h2 className="text-[15px] font-bold">Adjustments</h2>
         <p className="text-muted-foreground mt-1 text-sm">Extensions, refunds and suspensions on this plan.</p>
       </div>
 
@@ -50,7 +50,7 @@ export const SubscriptionAdjust = function ({ detail }: { detail: AdminSubscript
             </Button>
           )}
           {canRefund && (
-            <Button variant="outline" className="rounded-xl text-rose-700" onClick={() => setDialog("refund")}>
+            <Button variant="outline" className="text-destructive rounded-xl" onClick={() => setDialog("refund")}>
               <Undo2 /> Record a refund
             </Button>
           )}

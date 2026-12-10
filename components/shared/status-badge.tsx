@@ -3,7 +3,9 @@ import { cn } from "@/lib/utils";
 import type { CandidateProfileStatus } from "@/types/auth";
 import type { PaymentStatus, SubscriptionStatus } from "@/types/billing";
 
-const PROFILE: Record<CandidateProfileStatus, { label: string; box: string; dot: string }> = {
+export type BadgeStyle = { label: string; box: string; dot: string };
+
+const PROFILE: Record<CandidateProfileStatus, BadgeStyle> = {
   UNSUBMITTED: { label: "Not live yet", box: "bg-warn-50 text-warn", dot: "bg-current" },
   PENDING: { label: "In review", box: "bg-warn-50 text-warn", dot: "bg-current animate-pulse" },
   LIVE: { label: "Live", box: "bg-success-50 text-success", dot: "bg-current animate-pulse" },
@@ -17,14 +19,17 @@ type Props = { className?: string } & (
   | { kind?: "profile"; status: CandidateProfileStatus }
   | { kind: "subscription"; status: SubscriptionStatus }
   | { kind: "payment"; status: PaymentStatus }
+  | { kind: "custom"; style: BadgeStyle }
 );
 
 const styleOf = (props: Props) =>
-  props.kind === "subscription"
-    ? SUBSCRIPTION_STATUS[props.status]
-    : props.kind === "payment"
-      ? PAYMENT_STATUS[props.status]
-      : PROFILE[props.status];
+  props.kind === "custom"
+    ? props.style
+    : props.kind === "subscription"
+      ? SUBSCRIPTION_STATUS[props.status]
+      : props.kind === "payment"
+        ? PAYMENT_STATUS[props.status]
+        : PROFILE[props.status];
 
 export const StatusBadge = function (props: Props) {
   const style = styleOf(props);

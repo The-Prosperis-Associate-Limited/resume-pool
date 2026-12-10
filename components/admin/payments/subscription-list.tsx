@@ -13,6 +13,7 @@ import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
 import type { AdminSubscriptionListItem, SubscriptionStatus } from "@/types/billing";
 import type { PaginatedResponse } from "@/types/response";
+import { ListCard } from "@/components/admin/ops/list-controls";
 
 const FILTERS: (SubscriptionStatus | "ALL")[] = [
   "ALL",
@@ -96,43 +97,45 @@ export const SubscriptionList = function () {
         <EmptyState title="Nothing matches" description="Try another status or search." />
       ) : (
         <>
-          <Stagger key={`${status}-${search}-${page}`} step={0.03} className="grid gap-2.5">
-            {data.data.map((entry) => {
-              const style = SUBSCRIPTION_STATUS[entry.status];
-              return (
-                <StaggerItem key={entry.reference}>
-                  <Link
-                    href={`/admin/subscriptions/${entry.reference}`}
-                    className="hover:border-brand-600/40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-2xl border bg-white px-4 py-3.5 transition-colors sm:grid-cols-[minmax(0,1fr)_120px_170px_auto]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-bold">{entry.company.name}</p>
-                      <p className="text-muted-foreground text-xs">
-                        <span className="font-mono">{entry.reference}</span> · {entry.plan_name}
-                      </p>
-                    </div>
-                    <p className="order-last col-span-2 text-sm font-semibold tabular-nums sm:order-none sm:col-span-1">
-                      {formatNairaFull(entry.amount)}
-                    </p>
-                    <p className="text-muted-foreground hidden text-xs sm:block">
-                      {entry.starts_at
-                        ? `${formatDate(entry.starts_at, false)} – ${formatDate(entry.ends_at)}`
-                        : `Ordered ${formatDate(entry.created_at)}`}
-                    </p>
-                    <span
-                      className={cn(
-                        "inline-flex h-6 items-center gap-1.5 justify-self-end rounded-full px-2.5 text-xs font-semibold whitespace-nowrap",
-                        style.box,
-                      )}
+          <ListCard>
+            <Stagger key={`${status}-${search}-${page}`} step={0.03} className="divide-y">
+              {data.data.map((entry) => {
+                const style = SUBSCRIPTION_STATUS[entry.status];
+                return (
+                  <StaggerItem key={entry.reference}>
+                    <Link
+                      href={`/admin/subscriptions/${entry.reference}`}
+                      className="hover:bg-page grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors sm:grid-cols-[minmax(0,1fr)_120px_170px_auto] sm:px-5"
                     >
-                      <span className={cn("size-1.5 rounded-full", style.dot)} />
-                      {style.label}
-                    </span>
-                  </Link>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold">{entry.company.name}</p>
+                        <p className="text-muted-foreground text-xs">
+                          <span className="font-mono">{entry.reference}</span> · {entry.plan_name}
+                        </p>
+                      </div>
+                      <p className="order-last col-span-2 text-sm font-semibold tabular-nums sm:order-none sm:col-span-1">
+                        {formatNairaFull(entry.amount)}
+                      </p>
+                      <p className="text-muted-foreground hidden text-xs sm:block">
+                        {entry.starts_at
+                          ? `${formatDate(entry.starts_at, false)} – ${formatDate(entry.ends_at)}`
+                          : `Ordered ${formatDate(entry.created_at)}`}
+                      </p>
+                      <span
+                        className={cn(
+                          "inline-flex h-6 items-center gap-1.5 justify-self-end rounded-full px-2.5 text-xs font-semibold whitespace-nowrap",
+                          style.box,
+                        )}
+                      >
+                        <span className={cn("size-1.5 rounded-full", style.dot)} />
+                        {style.label}
+                      </span>
+                    </Link>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+          </ListCard>
           {data.totalPages > 1 && (
             <div className="flex items-center justify-center gap-3 text-sm">
               <Button

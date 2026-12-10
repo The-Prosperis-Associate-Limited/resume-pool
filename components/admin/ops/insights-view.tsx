@@ -1,15 +1,18 @@
 "use client";
 
-import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { Banknote, LockOpen, Timer, UserRoundCheck } from "lucide-react";
+import { motion } from "motion/react";
+import { AreaChart } from "@/components/charts/area-chart";
+import { StackedBars } from "@/components/charts/stacked-bars";
+import { StatCard } from "@/components/shared/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { formatNairaFull } from "@/lib/billing";
 import { formatCount } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import { cn } from "@/lib/utils";
 import type { AdminInsights } from "@/types/admin-ops";
 import type { APIResponse } from "@/types/response";
-import { BarChart, RankBars } from "./insight-charts";
+import { RankBars } from "./insight-charts";
 import { PageHeader, Section } from "./list-controls";
 
 const STATUS_ORDER: [string, string][] = [
@@ -26,16 +29,6 @@ const dayLabel = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const monthLabel = (key: string) =>
   new Date(`${key}-15T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
-
-const Tile = function ({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
-  return (
-    <StaggerItem className="rounded-2xl border bg-white p-4">
-      <p className="text-muted-foreground text-[13px]">{label}</p>
-      <p className={cn("mt-1 text-2xl font-extrabold tabular-nums", tone)}>{value}</p>
-      {sub && <p className="text-faint text-xs">{sub}</p>}
-    </StaggerItem>
-  );
-};
 
 export const InsightsView = function () {
   const { data } = useGetData<APIResponse<AdminInsights>>({ url: API_ENDPOINTS.admin.insights, staleTime: 60 * 1000 });
@@ -65,49 +58,56 @@ export const InsightsView = function () {
         description="The pool, what clients unlock and pay, and how fast we review. Days are Lagos days."
       />
 
-      <Stagger step={0.05} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile
+      <motion.div
+        variants={{ show: { transition: { staggerChildren: 0.05 } } }}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+      >
+        <StatCard
           label="Live in the pool"
-          value={formatCount(pool.live)}
-          sub={`${formatCount(pool.by_status.PENDING ?? 0)} in review`}
+          icon={UserRoundCheck}
+          value={pool.live}
+          footer={`${formatCount(pool.by_status.PENDING ?? 0)} in review`}
         />
-        <Tile
+        <StatCard
           label="Unlocks, 30 days"
-          value={formatCount(unlocks.last_30_days)}
-          sub={`${formatCount(series[series.length - 1]?.unlocks ?? 0)} today`}
+          icon={LockOpen}
+          tone="amber"
+          value={unlocks.last_30_days}
+          spark={series.map((entry) => entry.unlocks)}
+          footer={`${formatCount(series[series.length - 1]?.unlocks ?? 0)} today`}
         />
-        <Tile
+        <StatCard
           label="Net revenue this month"
-          value={formatNairaFull(revenue.this_month.net)}
-          sub={revenue.this_month.refunded ? `${formatNairaFull(revenue.this_month.refunded)} refunded` : "No refunds"}
+          icon={Banknote}
+          tone="violet"
+          display={formatNairaFull(revenue.this_month.net)}
+          spark={revenue.series.map((entry) => entry.net)}
+          footer={
+            revenue.this_month.refunded ? `${formatNairaFull(revenue.this_month.refunded)} refunded` : "No refunds"
+          }
         />
-        <Tile
+        <StatCard
           label="Median time to review"
-          value={review.median_hours === null ? "–" : `${review.median_hours}h`}
-          sub={
+          icon={Timer}
+          tone="info"
+          display={review.median_hours === null ? "–" : `${review.median_hours}h`}
+          footer={
             review.p90_hours === null
               ? "No decisions in 30 days"
               : `90% within ${review.p90_hours}h · ${review.decided_last_30_days} decided`
           }
         />
-      </Stagger>
+      </motion.div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
         <Section title="Unlocks per day" description="Last 30 days">
-          <BarChart
+          <AreaChart
             ariaLabel="Unlocks per day, last 30 days"
-            primaryLabel="unlocks"
-            points={series.map((entry, index) => ({
-              key: entry.day,
-              label: index === series.length - 1 ? "Today" : dayLabel(entry.day),
-              axisLabel:
-                index === 0 || index === 15 || index === series.length - 1
-                  ? index === series.length - 1
-                    ? "Today"
-                    : dayLabel(entry.day)
-                  : undefined,
-              value: entry.unlocks,
-            }))}
+            labels={series.map((entry) => dayLabel(entry.day))}
+            series={[{ name: "Unlocks", color: "var(--chart-1)", values: series.map((entry) => entry.unlocks) }]}
+            height={200}
           />
         </Section>
 
@@ -115,22 +115,19 @@ export const InsightsView = function () {
           title="Revenue by month"
           description={
             <>
-              Confirmed transfers, last 6 months · <span className="text-rose-600">refunds in red</span>
+              Confirmed transfers, last 6 months · <span className="text-rose">refunds in rose</span>
             </>
           }
         >
-          <BarChart
-            ariaLabel="Confirmed revenue per month, last 6 months"
-            primaryLabel="confirmed"
-            secondaryLabel="refunded"
+          <StackedBars
+            ariaLabel="Confirmed revenue and refunds per month, last 6 months"
+            labels={revenue.series.map((entry) => monthLabel(entry.month))}
             format={formatNairaFull}
-            points={revenue.series.map((entry) => ({
-              key: entry.month,
-              label: monthLabel(entry.month),
-              axisLabel: monthLabel(entry.month),
-              value: entry.confirmed,
-              secondary: entry.refunded,
-            }))}
+            height={200}
+            series={[
+              { name: "Confirmed", color: "var(--chart-1)", values: revenue.series.map((entry) => entry.confirmed) },
+              { name: "Refunded", color: "var(--chart-5)", values: revenue.series.map((entry) => entry.refunded) },
+            ]}
           />
         </Section>
       </div>
