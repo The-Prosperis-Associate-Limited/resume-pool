@@ -129,12 +129,13 @@ export const AreaChart = function ({ series, labels, height = 220, format = comp
       </div>
       <div className="text-faint relative mt-2 h-4 text-[11px] font-semibold">
         {labels.map((label, i) =>
-          (i % step === 0 && n - 1 - i >= step / 2) || i === n - 1 ? (
+          (i % step === 0 && n - 1 - i >= step * 0.75) || i === n - 1 ? (
             <span
               key={`${label}-${i}`}
               className={cn(
                 "absolute whitespace-nowrap",
                 i === 0 ? "" : i === n - 1 ? "-translate-x-full" : "-translate-x-1/2",
+                i !== n - 1 && ((i / step) % 2 === 1 || n - 1 - i < step * 1.5) && "hidden sm:block",
               )}
               style={{ left: `${(x(i) / W) * 100}%` }}
             >

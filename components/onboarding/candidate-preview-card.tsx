@@ -146,11 +146,3 @@ export const CandidatePreviewPanel = function ({ preview, status, className }: P
     </div>
   );
 };
-
-export const PreviewLabel = function () {
-  return (
-    <p className="text-muted-foreground mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.06em] uppercase">
-      <Eye className="size-3.5" /> How employers see you
-    </p>
-  );
-};

@@ -11,12 +11,15 @@ export interface CompanyUnlock {
   unlocked_at: string;
   shortlisted: boolean;
   thread_id: string | null;
+  viewed_cv: boolean;
 }
 
 export interface ActivityDay {
   day: string;
   appearances: number;
   preview_views: number;
+  unlocks: number;
+  shortlists: number;
 }
 
 export interface StrengthItem {
@@ -30,6 +33,7 @@ export interface CandidateDashboard {
   status: CandidateProfileStatus;
   public_ref: string;
   live_since: string | null;
+  updated_at: string;
   stats: {
     appearances: WeeklyStat;
     preview_views: WeeklyStat;
@@ -37,10 +41,22 @@ export interface CandidateDashboard {
     shortlisted: { entries: number; companies: number };
   };
   activity: ActivityDay[];
+  funnel: {
+    days: number;
+    appeared: number;
+    previewed: number;
+    shortlisted: number;
+    unlocked: number;
+    pool_shortlist_rate: number | null;
+  };
+  heatmap: { days: number; views: number[][] };
+  search_terms: { days: number; terms: { term: string; appearances: number }[] };
+  rank: { top_percent: number; state: string; cohort: number } | null;
   recent_unlocks: CompanyUnlock[];
   strength: { percent: number; items: StrengthItem[] };
   hidden_companies: string[];
   still_looking: { asked_at: string; pauses_at: string } | null;
+  next_check_at: string | null;
 }
 
 export interface UnlocksPage {

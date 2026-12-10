@@ -55,7 +55,7 @@ export const ThreadList = function ({ surface, activeId, empty }: Props) {
                 href={`${surface.basePath}/${thread.id}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-xl p-3 transition-colors",
+                  "relative flex items-center gap-3 rounded-[12px] p-3 transition-colors",
                   !active && "hover:bg-page",
                 )}
               >
@@ -63,7 +63,7 @@ export const ThreadList = function ({ surface, activeId, empty }: Props) {
                   <motion.span
                     layoutId="thread-active"
                     transition={SPRING}
-                    className="bg-brand-50 absolute inset-0 rounded-xl"
+                    className="bg-brand-50 absolute inset-0 rounded-[12px]"
                   />
                 )}
                 <ThreadAvatar counterpart={who} className="relative" />

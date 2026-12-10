@@ -1,148 +1,207 @@
 "use client";
 
-import { Pause, PartyPopper, Play, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { HireArt, LiveProfileArt, PausedArt } from "@/components/illustrations/empty-art";
+import { Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CountUp } from "@/components/motion/count-up";
+import { CandidatePreviewCard } from "@/components/onboarding/candidate-preview-card";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { useVisibilityAction, type VisibilityAction } from "@/hooks/use-visibility-action";
-import { formatDate } from "@/lib/billing";
+import { useVisibilityAction } from "@/hooks/use-visibility-action";
+import { formatCount } from "@/lib/dashboard";
+import { cn } from "@/lib/utils";
+import type { CandidatePreview } from "@/types/candidate";
 import type { CandidateDashboard } from "@/types/dashboard";
+import { HiredDialog } from "./hired-dialog";
 
-interface Confirmable {
-  action: VisibilityAction;
-  title: string;
-  description: string;
-  confirmLabel: string;
-  icon: typeof Pause;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+const sinceUpdate = (iso: string) => {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / DAY_MS);
+  return days < 1 ? "Today" : days === 1 ? "1 day" : `${days} days`;
+};
+
+const Mini = function ({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <div className="rounded-[14px] border border-white/10 bg-white/8 px-3.5 py-3 backdrop-blur-xs">
+      <b className="block text-lg leading-tight tracking-[-0.03em] sm:text-xl">{value}</b>
+      <span className="text-art-muted text-[11.5px] font-semibold">{label}</span>
+    </div>
+  );
+};
+
+interface Props {
+  dashboard: CandidateDashboard;
+  preview: CandidatePreview;
+  firstName: string | null;
 }
 
-const CONFIRMS: Partial<Record<VisibilityAction, Confirmable>> = {
-  pause: {
-    action: "pause",
-    title: "Pause your profile?",
-    description:
-      "Companies stop seeing you in search straight away. Companies that already unlocked your CV keep your details. Unpause any time, with no new review.",
-    confirmLabel: "Pause profile",
-    icon: Pause,
-  },
-  hired: {
-    action: "hired",
-    title: "Congratulations! Leave the pool?",
-    description:
-      "Your profile leaves the pool so companies stop contacting you. Everything is kept, and you can mark yourself as looking again whenever you like.",
-    confirmLabel: "Yes, I've been hired",
-    icon: PartyPopper,
-  },
-  lookingAgain: {
-    action: "lookingAgain",
-    title: "Back in the pool?",
-    description:
-      "Your profile goes straight back into search. If your last role changed, update your experience too. That sends it for a quick review.",
-    confirmLabel: "I'm looking again",
-    icon: RotateCcw,
-  },
-};
-
-const ConfirmAction = function ({
-  kind,
-  variant = "outline",
-  label,
-}: {
-  kind: "pause" | "hired" | "lookingAgain";
-  variant?: "outline" | "default";
-  label: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const config = CONFIRMS[kind] as Confirmable;
-  const mutation = useVisibilityAction(kind, () => setOpen(false));
-  const Icon = config.icon;
-
-  return (
-    <>
-      <Button variant={variant} className="rounded-xl" onClick={() => setOpen(true)}>
-        <Icon /> {label}
-      </Button>
-      <ConfirmDialog
-        isOpen={open}
-        onOpenChange={setOpen}
-        title={config.title}
-        description={config.description}
-        confirmLabel={config.confirmLabel}
-        icon={Icon}
-        onConfirm={() => mutation.mutate()}
-        isLoading={mutation.isPending}
-      />
-    </>
-  );
-};
-
-const UnpauseButton = function () {
+export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
+  const { status, stats } = dashboard;
+  const [confirm, setConfirm] = useState<"pause" | "lookingAgain" | null>(null);
+  const [hiredOpen, setHiredOpen] = useState(false);
+  const pause = useVisibilityAction("pause", () => setConfirm(null));
+  const lookingAgain = useVisibilityAction("lookingAgain", () => setConfirm(null));
   const unpause = useVisibilityAction("unpause");
-  return (
-    <Button className="rounded-xl" onClick={() => unpause.mutate()} isLoading={unpause.isPending}>
-      <Play /> Unpause
-    </Button>
-  );
-};
+  const requested = useSearchParams().get("do");
+  const router = useRouter();
+  const pathname = usePathname();
 
-export const StatusHero = function ({ dashboard }: { dashboard: CandidateDashboard }) {
-  const { status } = dashboard;
+  const [handled, setHandled] = useState<string | null>(null);
 
-  const content = {
+  if (requested !== handled) {
+    setHandled(requested);
+    if (requested === "pause" && status === "LIVE") setConfirm("pause");
+    if (requested === "hired" && (status === "LIVE" || status === "PAUSED")) setHiredOpen(true);
+  }
+
+  // The command menu asks for a dialog through the url; it is cleared so a refresh does not reopen it.
+  useEffect(() => {
+    if (requested) router.replace(pathname, { scroll: false });
+  }, [requested, router, pathname]);
+
+  if (status !== "LIVE" && status !== "PAUSED" && status !== "HIRED" && status !== "REMOVED") return null;
+
+  const found = stats.appearances.last_7_days;
+  const unlocks = stats.unlocks.total;
+
+  const copy = {
     LIVE: {
-      art: <LiveProfileArt className="h-24 w-32 shrink-0" />,
-      title: "Your profile is live",
-      body: `Companies can find you in search as ${dashboard.public_ref}. Your name and contacts stay hidden until someone unlocks your CV.`,
-      actions: (
-        <>
-          <ConfirmAction kind="pause" label="Pause" />
-          <ConfirmAction kind="hired" label="I've been hired" />
-        </>
-      ),
+      eyebrow: dashboard.live_since
+        ? `Live in the pool · since ${shortDate(dashboard.live_since)}`
+        : "Live in the pool",
+      title:
+        found > 0 ? (
+          <>
+            Employers found you{" "}
+            <span className="text-art-glow">
+              {formatCount(found)} time{found === 1 ? "" : "s"}
+            </span>{" "}
+            this week.
+          </>
+        ) : (
+          "You're live. Employers can find you in search."
+        ),
+      body:
+        unlocks > 0
+          ? `Your name and contacts stay hidden until a company unlocks your CV. ${formatCount(unlocks)} ${unlocks === 1 ? "company has" : "companies have"} so far${stats.shortlisted.companies ? `, and you're on ${formatCount(stats.shortlisted.entries)} shortlist${stats.shortlisted.entries === 1 ? "" : "s"}` : ""}.`
+          : `Companies see you as ${dashboard.public_ref}. Your name and contacts stay hidden until one unlocks your CV.`,
     },
     PAUSED: {
-      art: <PausedArt className="h-24 w-32 shrink-0" />,
-      title: "Your profile is paused",
-      body: "Companies can't find you in search right now. Unpause to go straight back in. No review needed.",
-      actions: (
-        <>
-          <UnpauseButton />
-          <ConfirmAction kind="hired" label="I've been hired" />
-        </>
-      ),
+      eyebrow: "Paused",
+      title: "Your profile is paused.",
+      body: "Companies can't find you in search right now. Unpause to go straight back in, with no new review.",
     },
     HIRED: {
-      art: <HireArt className="h-24 w-32 shrink-0" />,
-      title: "Congratulations on the new role",
+      eyebrow: "Hired",
+      title: "Congratulations on the new role.",
       body: "Your profile has left the pool, so companies won't contact you. Come back whenever you're open to offers again.",
-      actions: <ConfirmAction kind="lookingAgain" variant="default" label="I'm looking again" />,
     },
     REMOVED: {
-      art: <PausedArt className="h-24 w-32 shrink-0" />,
-      title: "Your profile was removed",
+      eyebrow: "Removed",
+      title: "Your profile was removed.",
       body: "A reviewer removed your profile from CVplace. Contact support if you think this is a mistake.",
-      actions: null,
     },
-  }[status as "LIVE" | "PAUSED" | "HIRED" | "REMOVED"];
-
-  if (!content) return null;
+  }[status];
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border bg-white p-6 sm:flex-row sm:items-center sm:p-7">
-      {content.art}
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge status={status} />
-          {status === "LIVE" && dashboard.live_since && (
-            <span className="text-muted-foreground text-xs">Listed since {formatDate(dashboard.live_since)}</span>
+    <section className="candidate-hero relative grid gap-6 overflow-hidden rounded-[22px] p-5 text-white sm:p-6.5 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="relative min-w-0">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={cn(
+              "size-2.5 shrink-0 rounded-full",
+              status === "LIVE" ? "bg-art-live live-dot" : status === "HIRED" ? "bg-highlight" : "bg-white/50",
+            )}
+          />
+          <span className="text-art-mint text-xs font-bold tracking-[0.08em] uppercase">{copy.eyebrow}</span>
+        </div>
+        <h2 className="mt-3 text-[21px] leading-tight font-extrabold tracking-[-0.035em] sm:text-[26px]">
+          {copy.title}
+        </h2>
+        <p className="text-art-muted mt-2 max-w-xl text-sm sm:text-[15px]">{copy.body}</p>
+
+        {status !== "REMOVED" && (
+          <div className="mt-5 grid max-w-[520px] grid-cols-3 gap-1.5 sm:gap-2.5">
+            {dashboard.rank ? (
+              <Mini
+                value={
+                  <>
+                    Top <CountUp value={dashboard.rank.top_percent} />%
+                  </>
+                }
+                label={`of live candidates in ${dashboard.rank.state}`}
+              />
+            ) : (
+              <Mini value={<CountUp value={stats.preview_views.last_7_days} />} label="Preview views this week" />
+            )}
+            <Mini
+              value={<CountUp value={unlocks} />}
+              label={unlocks === 1 ? "Company unlocked you" : "Companies unlocked you"}
+            />
+            <Mini value={sinceUpdate(dashboard.updated_at)} label="Since your last update" />
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {status === "LIVE" && (
+            <>
+              <Button variant="white" size="sm" onClick={() => setHiredOpen(true)}>
+                <Trophy /> I&apos;ve been hired
+              </Button>
+              <Button variant="glass" size="sm" onClick={() => setConfirm("pause")}>
+                <Pause /> Pause profile
+              </Button>
+            </>
+          )}
+          {status === "PAUSED" && (
+            <>
+              <Button variant="white" size="sm" onClick={() => unpause.mutate()} isLoading={unpause.isPending}>
+                <Play /> Unpause
+              </Button>
+              <Button variant="glass" size="sm" onClick={() => setHiredOpen(true)}>
+                <Trophy /> I&apos;ve been hired
+              </Button>
+            </>
+          )}
+          {status === "HIRED" && (
+            <Button variant="white" size="sm" onClick={() => setConfirm("lookingAgain")}>
+              <RotateCcw /> I&apos;m looking again
+            </Button>
           )}
         </div>
-        <h2 className="mt-2.5 text-xl font-extrabold tracking-tight">{content.title}</h2>
-        <p className="text-muted-foreground mt-1 text-[15px]">{content.body}</p>
-        {content.actions && <div className="mt-4 flex flex-wrap gap-2">{content.actions}</div>}
       </div>
-    </div>
+
+      <div className="relative hidden md:block">
+        <p className="text-art-muted mb-2.5 text-xs font-semibold">How employers see you</p>
+        <CandidatePreviewCard preview={preview} showHiddenList={false} tilted />
+      </div>
+
+      <ConfirmDialog
+        isOpen={confirm === "pause"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title="Pause your profile?"
+        description="You'll leave search straight away. Companies that already unlocked your CV keep it. Come back any time from this page."
+        confirmLabel="Pause profile"
+        confirmVariant="dark"
+        icon={Pause}
+        tone="neutral"
+        onConfirm={() => pause.mutate()}
+        isLoading={pause.isPending}
+      />
+      <ConfirmDialog
+        isOpen={confirm === "lookingAgain"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title="Back in the pool?"
+        description="Your profile goes straight back into search. If your last role changed, update your experience too. That sends it for a quick review."
+        confirmLabel="I'm looking again"
+        icon={RotateCcw}
+        onConfirm={() => lookingAgain.mutate()}
+        isLoading={lookingAgain.isPending}
+      />
+      <HiredDialog isOpen={hiredOpen} onOpenChange={setHiredOpen} name={firstName} />
+    </section>
   );
 };

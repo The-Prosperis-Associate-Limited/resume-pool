@@ -226,7 +226,7 @@ const Sidebar = function ({
       <Suspense fallback={nav(undefined)}>
         <CurrentSegment>{nav}</CurrentSegment>
       </Suspense>
-      <div className="mt-auto grid gap-3 pt-5">
+      <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-3 pt-5">
         {sidebarExtra?.(onNavigate)}
         <UserChip tone={tone} onSignOut={onSignOut} />
       </div>

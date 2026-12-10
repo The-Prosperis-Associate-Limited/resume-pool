@@ -15,6 +15,7 @@ import { useState } from "react";
 import { NotificationsArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
@@ -24,17 +25,17 @@ import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
 import type { AppNotification, NotificationsPage as Page } from "@/types/dashboard";
 
-const ICONS: Record<string, LucideIcon> = {
-  PROFILE: UserRound,
-  UNLOCK: LockOpen,
-  MESSAGE: MessagesSquare,
-  HIRE: PartyPopper,
-  BILLING: CreditCard,
+const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
+  PROFILE: { icon: UserRound, tone: "bg-brand-50 text-primary" },
+  UNLOCK: { icon: LockOpen, tone: "bg-highlight-50 text-warn" },
+  MESSAGE: { icon: MessagesSquare, tone: "bg-info-50 text-info" },
+  HIRE: { icon: PartyPopper, tone: "bg-violet-50 text-violet" },
+  BILLING: { icon: CreditCard, tone: "bg-success-50 text-success" },
 };
 
 const Row = function ({ notification }: { notification: AppNotification }) {
   const unread = notification.status === "UNREAD";
-  const Icon = ICONS[notification.type] ?? Bell;
+  const { icon: Icon, tone } = ICONS[notification.type] ?? { icon: Bell, tone: "bg-line-2 text-ink-2" };
   const markRead = useSubmitData<void>({
     url: API_ENDPOINTS.notifications.read(notification.id),
     method: "patch",
@@ -46,8 +47,9 @@ const Row = function ({ notification }: { notification: AppNotification }) {
     <>
       <span
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-xl",
-          unread ? "bg-brand-50 text-primary" : "bg-page text-muted-foreground",
+          "grid size-10 shrink-0 place-items-center rounded-[12px] transition-opacity",
+          tone,
+          !unread && "opacity-60",
         )}
       >
         <Icon className="size-4" />
@@ -65,7 +67,10 @@ const Row = function ({ notification }: { notification: AppNotification }) {
     </>
   );
 
-  const className = "hover:bg-page flex items-start gap-3 rounded-xl px-3 py-3 transition-colors";
+  const className = cn(
+    "hover:bg-page flex items-start gap-3 rounded-[14px] px-3 py-3 transition-colors",
+    unread && "from-brand-50/70 bg-linear-to-r to-transparent to-50%",
+  );
   const onOpen = () => unread && markRead.mutate();
 
   return notification.actionUrl ? (
@@ -91,25 +96,16 @@ export const NotificationsPage = function () {
 
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Notifications</h1>
-          <p className="text-muted-foreground mt-1">Reviews, unlocks, messages and anything else that needs you.</p>
-        </div>
+      <PageHeader title="Notifications" description="Reviews, unlocks, messages and anything else that needs you.">
         {!!data?.unread && (
-          <Button
-            variant="outline"
-            className="rounded-xl"
-            onClick={() => readAll.mutate()}
-            isLoading={readAll.isPending}
-          >
+          <Button variant="outline" onClick={() => readAll.mutate()} isLoading={readAll.isPending}>
             <CheckCheck /> Mark all as read
           </Button>
         )}
-      </div>
+      </PageHeader>
 
       {!data ? (
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-[18px]" />
       ) : data.data.length === 0 ? (
         <EmptyState
           art={<NotificationsArt className="h-24 w-32" />}
@@ -117,7 +113,7 @@ export const NotificationsPage = function () {
           description="We'll let you know here when something happens, like a review decision or a company unlocking your CV."
         />
       ) : (
-        <Stagger key={page} step={0.03} className="grid rounded-2xl border bg-white p-2">
+        <Stagger key={page} step={0.03} className="grid gap-0.5 rounded-[18px] border bg-white p-2 shadow-xs">
           {data.data.map((notification) => (
             <StaggerItem key={notification.id}>
               <Row notification={notification} />
@@ -128,25 +124,13 @@ export const NotificationsPage = function () {
 
       {data && data.totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 text-sm">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Newer
           </Button>
           <span className="text-muted-foreground tabular-nums">
             Page {data.page} of {data.totalPages}
           </span>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg"
-            disabled={page >= data.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
+          <Button variant="outline" size="sm" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>
             Older
           </Button>
         </div>

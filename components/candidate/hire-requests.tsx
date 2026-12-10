@@ -35,7 +35,7 @@ const HireRequest = function ({ hire }: { hire: PendingHire }) {
       initial="hidden"
       animate="show"
       exit="exit"
-      className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-white p-5 sm:flex-row sm:items-center"
+      className="border-brand-200 from-brand-50 flex flex-col gap-4 rounded-[18px] border bg-linear-to-br to-white to-70% p-5 shadow-xs sm:flex-row sm:items-center"
     >
       <HireArt className="h-20 w-28 shrink-0" />
       <div className="min-w-0 flex-1">
@@ -46,10 +46,10 @@ const HireRequest = function ({ hire }: { hire: PendingHire }) {
           profile out of the pool so companies stop contacting you.
         </p>
         <div className="mt-3.5 flex flex-wrap gap-2">
-          <Button className="rounded-xl" onClick={() => setConfirming(true)}>
+          <Button onClick={() => setConfirming(true)}>
             <PartyPopper /> Yes, I was hired
           </Button>
-          <Button variant="outline" className="rounded-xl" onClick={() => setDeclining(true)}>
+          <Button variant="outline" onClick={() => setDeclining(true)}>
             <X /> No, not hired
           </Button>
         </div>

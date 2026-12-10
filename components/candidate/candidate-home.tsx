@@ -4,7 +4,7 @@ import { ArrowRight, Clock, FileCheck2, Hourglass, PenLine } from "lucide-react"
 import Link from "next/link";
 import { ProfileBuilderArt, ReviewQueueArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
-import { CandidatePreviewCard, PreviewLabel } from "@/components/onboarding/candidate-preview-card";
+import { CandidatePreviewPanel } from "@/components/onboarding/candidate-preview-card";
 import { StepIssueList } from "@/components/onboarding/step-issue-list";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { CandidateDashboard } from "./dashboard/candidate-dashboard";
@@ -31,10 +31,10 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
         : ONBOARDING_STEPS.findIndex((entry) => entry.step === profile.onboarding_step);
     const percent = Math.round((reached / ONBOARDING_STEPS.length) * 100);
     return (
-      <div className="flex flex-col gap-5 rounded-2xl border bg-white p-6 sm:flex-row sm:items-center sm:p-7">
+      <div className="flex flex-col gap-5 rounded-[22px] border bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-7">
         <ProfileBuilderArt className="size-24 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight">Welcome, {name}</h1>
+          <h1 className="text-2xl font-extrabold tracking-[-0.035em]">Welcome, {name}</h1>
           <p className="text-muted-foreground mt-1">
             Finish your profile so companies can find you. Every step saves as you go.
           </p>
@@ -42,7 +42,7 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
             <Progress value={percent} className="h-2 max-w-72" />
             <span className="text-muted-foreground text-sm tabular-nums">{percent}%</span>
           </div>
-          <Button asChild className="mt-5 h-11 rounded-xl px-5">
+          <Button asChild size="lg" className="mt-5">
             <Link href="/candidate/onboarding">
               {reached ? "Continue my profile" : "Start my profile"} <ArrowRight />
             </Link>
@@ -55,11 +55,11 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
   if (profile.status === "PENDING") {
     const changed = data.review?.kind === "CV_CHANGED" || data.review?.kind === "DETAILS_CHANGED";
     return (
-      <div className="flex flex-col gap-5 rounded-2xl border bg-white p-6 sm:flex-row sm:items-center sm:p-7">
+      <div className="flex flex-col gap-5 rounded-[22px] border bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-7">
         <ReviewQueueArt className="size-24 shrink-0" />
         <div className="min-w-0 flex-1">
           <StatusBadge status="PENDING" />
-          <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight">
+          <h1 className="mt-2.5 text-2xl font-extrabold tracking-[-0.035em]">
             {changed ? "Your changes are with our reviewers" : "Your profile is with our reviewers"}
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -92,18 +92,18 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
 
   if (profile.status === "REJECTED") {
     return (
-      <div className="rounded-2xl border border-red-200 bg-white p-6 sm:p-7">
+      <div className="border-destructive/25 rounded-[22px] border bg-white p-6 shadow-sm sm:p-7">
         <StatusBadge status="REJECTED" />
-        <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight">Your profile needs a few changes</h1>
+        <h1 className="mt-2.5 text-2xl font-extrabold tracking-[-0.035em]">Your profile needs a few changes</h1>
         <p className="text-muted-foreground mt-1">
           Fix what our reviewer flagged and resubmit. It goes straight back into the queue.
         </p>
         {!!data.review?.reasons?.length && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-950">
+          <div className="border-destructive/20 bg-danger-50 text-ink mt-4 rounded-[14px] border p-4 text-sm">
             <StepIssueList items={data.review.reasons} />
           </div>
         )}
-        <Button asChild className="mt-5 h-11 rounded-xl px-5">
+        <Button asChild size="lg" className="mt-5">
           <Link href="/candidate/onboarding/review">
             <PenLine /> Fix my profile
           </Link>
@@ -137,8 +137,8 @@ export const CandidateHome = function () {
   if (!data) {
     return (
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Skeleton className="h-56 rounded-2xl" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-56 rounded-[22px]" />
+        <Skeleton className="h-96 rounded-[22px]" />
       </div>
     );
   }
@@ -161,8 +161,7 @@ export const CandidateHome = function () {
         <Hero data={data} />
       </StaggerItem>
       <StaggerItem>
-        <PreviewLabel />
-        <CandidatePreviewCard preview={data.preview} status={data.profile.status} />
+        <CandidatePreviewPanel preview={data.preview} status={data.profile.status} />
       </StaggerItem>
     </Stagger>
   );

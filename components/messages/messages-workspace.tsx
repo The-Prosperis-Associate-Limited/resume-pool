@@ -2,6 +2,7 @@
 
 import { MessagesArt } from "@/components/illustrations/empty-art";
 import { Reveal } from "@/components/motion/motion-primitives";
+import { PageHeader } from "@/components/shared/page-header";
 import { useLiveMessages } from "@/hooks/use-live-messages";
 import type { MessagingSurface } from "@/lib/messaging";
 import { cn } from "@/lib/utils";
@@ -34,13 +35,10 @@ export const MessagesWorkspace = function ({
 
   return (
     <div className="grid gap-4">
-      <div className={cn(threadId && "hidden lg:block")}>
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-        <p className="text-muted-foreground mt-1">{lead}</p>
-      </div>
+      <PageHeader title={title} description={lead} className={cn(threadId && "hidden lg:flex")} />
       <div
         className={cn(
-          "grid min-h-[420px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border bg-white lg:h-[calc(100dvh-11rem)] lg:grid-cols-[320px_minmax(0,1fr)]",
+          "grid min-h-[420px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[18px] border bg-white shadow-xs lg:h-[calc(100dvh-11rem)] lg:grid-cols-[320px_minmax(0,1fr)]",
           threadId ? "h-[calc(100dvh-7.5rem)]" : "",
         )}
       >

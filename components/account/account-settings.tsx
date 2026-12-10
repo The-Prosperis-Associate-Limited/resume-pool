@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Crown, Download, FileJson, KeyRound, Lock, ShieldCheck, Trash2 } from "lucide-react";
+import { Crown, Download, FileJson, KeyRound, Lock, ShieldCheck, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,7 @@ import { FormInput } from "@/components/form/form-input";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { Notice } from "@/components/shared/notice";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDataExport } from "@/hooks/use-data-export";
@@ -17,6 +18,7 @@ import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { clearAuthCookies, getSessionType, setAuthCookies } from "@/lib/authService";
 import { API_ENDPOINTS } from "@/lib/endpoints";
+import { cn } from "@/lib/utils";
 import {
   changePasswordSchema,
   deleteAccountSchema,
@@ -27,7 +29,7 @@ import type { AuthTokens, SessionUser } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 import type { Team } from "@/types/workspace";
 
-export const ChangePassword = function () {
+export const ChangePassword = function ({ inCard = false }: { inCard?: boolean }) {
   const { control, handleSubmit, reset, formState } = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { current_password: "", new_password: "", confirm_password: "" },
@@ -76,9 +78,16 @@ export const ChangePassword = function () {
           icon={KeyRound}
         />
       </div>
-      <Button type="submit" isLoading={update.isPending} className="h-11 w-fit rounded-xl">
-        Update password
-      </Button>
+      <div
+        className={cn(
+          "flex",
+          inCard && "border-line-2 -mx-5 mt-2 -mb-5 justify-end rounded-b-[18px] border-t bg-slate-50/60 px-5 py-3.5",
+        )}
+      >
+        <Button type="submit" isLoading={update.isPending}>
+          Update password
+        </Button>
+      </div>
     </form>
   );
 };
@@ -123,7 +132,7 @@ const DeleteAccount = function ({ user, role }: { user: SessionUser; role: Delet
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground text-sm">{DELETE_COPY[role].summary}</p>
-        <Button variant="destructive" className="shrink-0 rounded-xl" onClick={() => setOpen(true)}>
+        <Button variant="destructive" className="shrink-0" onClick={() => setOpen(true)}>
           <Trash2 /> Delete account
         </Button>
       </div>
@@ -220,10 +229,40 @@ const DownloadData = function ({ role }: { role: DeletableRole }) {
         </Link>{" "}
         explains your other rights.
       </p>
-      <Button variant="outline" className="shrink-0 rounded-xl" onClick={download} isLoading={isExporting}>
+      <Button variant="outline" className="shrink-0" onClick={download} isLoading={isExporting}>
         <Download /> Download my data
       </Button>
     </div>
+  );
+};
+
+interface SectionProps {
+  icon: LucideIcon;
+  title: string;
+  sub?: React.ReactNode;
+  danger?: boolean;
+  children: React.ReactNode;
+}
+
+const Section = function ({ icon: Icon, title, sub, danger, children }: SectionProps) {
+  return (
+    <StaggerItem className={cn("rounded-[18px] border bg-white shadow-xs", danger && "border-destructive/25")}>
+      <div className={cn("border-line-2 flex items-start gap-3 border-b px-5 py-4", danger && "border-destructive/15")}>
+        <span
+          className={cn(
+            "grid size-9 shrink-0 place-items-center rounded-[10px]",
+            danger ? "bg-danger-50 text-destructive" : "bg-brand-50 text-primary",
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h2 className={cn("text-[15px] font-bold", danger && "text-destructive")}>{title}</h2>
+          {sub && <p className="text-muted-foreground mt-0.5 text-[12.5px]">{sub}</p>}
+        </div>
+      </div>
+      <div className="p-5">{children}</div>
+    </StaggerItem>
   );
 };
 
@@ -232,55 +271,46 @@ export const AccountSettings = function () {
 
   return (
     <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-5">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">Your sign-in and your account.</p>
-      </div>
+      <PageHeader title="Settings" description="Your sign-in and your account." />
 
       {!user ? (
         <>
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-52 rounded-[18px]" />
+          <Skeleton className="h-36 rounded-[18px]" />
         </>
       ) : (
         <Stagger step={0.07} className="grid grid-cols-[minmax(0,1fr)] gap-5">
-          <StaggerItem className="grid gap-4 rounded-2xl border bg-white p-5">
-            <div>
-              <p className="flex items-center gap-1.5 font-bold">
-                <ShieldCheck className="text-primary size-4" /> Sign-in
-              </p>
-              <p className="text-muted-foreground text-[13px]">
-                Signed in as <b className="text-ink-2">{user.email}</b>
+          <Section
+            icon={ShieldCheck}
+            title="Sign-in"
+            sub={
+              <>
+                Signed in as <b className="text-ink-2 break-words">{user.email}</b>
                 {user.authProvider === "GOOGLE" ? " with Google" : ""}.
-              </p>
-            </div>
+              </>
+            }
+          >
             {user.has_password ? (
-              <ChangePassword />
+              <ChangePassword inCard />
             ) : (
               <Notice tone="brand">
                 You sign in with Google, so there&apos;s no password to change here. Manage it in your Google account.
               </Notice>
             )}
-          </StaggerItem>
+          </Section>
 
           {(user.role === "CANDIDATE" || user.role === "CLIENT") && (
             <>
-              <StaggerItem className="grid gap-3 rounded-2xl border bg-white p-5">
-                <p className="flex items-center gap-1.5 font-bold">
-                  <FileJson className="text-primary size-4" /> Your data
-                </p>
+              <Section icon={FileJson} title="Your data" sub="Download everything we hold about you.">
                 <DownloadData role={user.role} />
-              </StaggerItem>
-              <StaggerItem className="grid gap-3 rounded-2xl border border-red-200 bg-white p-5">
-                <p className="flex items-center gap-1.5 font-bold text-red-700">
-                  <Trash2 className="size-4" /> Delete account
-                </p>
+              </Section>
+              <Section icon={Trash2} title="Danger zone" sub="Deleting your account can't be undone." danger>
                 {user.role === "CANDIDATE" ? (
                   <DeleteAccount user={user} role="CANDIDATE" />
                 ) : (
                   <ClientDeleteAccount user={user} />
                 )}
-              </StaggerItem>
+              </Section>
             </>
           )}
         </Stagger>

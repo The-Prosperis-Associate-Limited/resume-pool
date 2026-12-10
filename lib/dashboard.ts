@@ -43,3 +43,5 @@ export const STRENGTH_STEP: Record<string, string> = {
   salary: "/candidate/onboarding/preferences",
   certification: "/candidate/onboarding/education",
 };
+
+export const isWithin = (iso: string, ms: number) => Date.now() - new Date(iso).getTime() < ms;

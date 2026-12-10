@@ -21,17 +21,17 @@ export const StillLookingBanner = function ({
       variants={fadeUp}
       initial="hidden"
       animate="show"
-      className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center"
+      className="border-highlight/40 from-highlight-50 flex flex-col gap-4 rounded-[18px] border bg-linear-to-br to-white to-70% p-5 shadow-xs sm:flex-row sm:items-center"
     >
       <StillLookingArt className="h-20 w-28 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-lg font-extrabold tracking-tight text-amber-950">Are you still looking?</p>
-        <p className="mt-0.5 text-sm text-amber-900">
+        <p className="text-ink text-lg font-extrabold tracking-[-0.03em]">Are you still looking?</p>
+        <p className="text-ink-2 mt-0.5 text-sm">
           Companies pay to reach people who are open to offers. Tell us by {formatDate(question.pauses_at)} or
-          we&apos;ll pause your profile. Found a job? Use &ldquo;I&apos;ve been hired&rdquo; below.
+          we&apos;ll pause your profile. Found a job? Use &ldquo;I&apos;ve been hired&rdquo; in the card below.
         </p>
       </div>
-      <Button className="shrink-0 rounded-xl" onClick={() => answer.mutate()} isLoading={answer.isPending}>
+      <Button size="lg" className="shrink-0" onClick={() => answer.mutate()} isLoading={answer.isPending}>
         <Check /> Yes, I&apos;m still looking
       </Button>
     </motion.div>

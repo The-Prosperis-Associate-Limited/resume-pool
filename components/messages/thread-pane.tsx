@@ -50,7 +50,7 @@ const Bubble = function ({
         <span
           className={cn(
             "mt-0.5 block text-right text-[10.5px] tabular-nums",
-            message.mine ? "text-teal-100/80" : "text-muted-foreground",
+            message.mine ? "text-white/75" : "text-muted-foreground",
           )}
         >
           {pending ? "Sending…" : timeLabel(message.sent_at)}
@@ -109,20 +109,20 @@ const Composer = function ({ disabled, onSend, restore }: ComposerProps) {
           }}
           rows={1}
           placeholder={disabled ? "You can't send messages here right now" : "Write a message"}
-          className="border-input focus-visible:border-brand-600 focus-visible:ring-brand-600/15 placeholder:text-faint field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-xl border bg-white px-3.5 py-2.5 text-[15px] outline-none focus-visible:ring-4 disabled:opacity-60"
+          className="border-input focus-visible:border-brand-600 focus-visible:ring-brand-600/15 placeholder:text-faint field-sizing-content max-h-40 min-h-11 flex-1 resize-none rounded-[12px] border bg-white px-3.5 py-2.5 text-[15px] outline-none focus-visible:ring-4 disabled:opacity-60"
         />
         <Button
           type="submit"
           size="icon"
           aria-label="Send"
           disabled={disabled || !body.trim()}
-          className="size-11 rounded-xl"
+          className="size-11 rounded-[12px]"
         >
           <SendHorizontal />
         </Button>
       </form>
       {body.length > MESSAGE_MAX * 0.9 && (
-        <p className="bg-white px-4 pb-2 text-right text-xs text-amber-600 tabular-nums">
+        <p className="text-warn bg-white px-4 pb-2 text-right text-xs tabular-nums">
           {body.length}/{MESSAGE_MAX}
         </p>
       )}
@@ -190,7 +190,7 @@ export const ThreadPane = function ({ surface, threadId, actions, closedNotice }
       <div className="grid h-full place-items-center content-center gap-3 p-6 text-center">
         <MessagesArt className="size-28" />
         <p className="font-bold">This conversation isn&apos;t available</p>
-        <Button asChild variant="outline" className="rounded-xl">
+        <Button asChild variant="outline">
           <Link href={surface.basePath}>All conversations</Link>
         </Button>
       </div>
@@ -287,7 +287,7 @@ export const ThreadPane = function ({ surface, threadId, actions, closedNotice }
               initial="hidden"
               animate="show"
               exit="exit"
-              className="text-ink-2 border-t bg-amber-50 px-4 py-3 text-[13px]"
+              className="text-ink-2 bg-warn-50 border-t px-4 py-3 text-[13px]"
             >
               {notice}
             </motion.div>
