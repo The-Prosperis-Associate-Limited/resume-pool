@@ -228,14 +228,14 @@
 }
 
 @layer components {
-  .candidate-hero {
+  .brand-hero {
     background:
       radial-gradient(700px 300px at 100% 0%, color-mix(in srgb, var(--art-glow) 32%, transparent), transparent 60%),
       radial-gradient(400px 200px at 0% 120%, color-mix(in srgb, var(--highlight) 14%, transparent), transparent 70%),
       linear-gradient(135deg, var(--primary), var(--brand-900) 75%);
     box-shadow: 0 24px 50px -28px color-mix(in srgb, var(--brand-900) 90%, transparent);
   }
-  .candidate-hero::before {
+  .brand-hero::before {
     content: "";
     position: absolute;
     inset: 0;

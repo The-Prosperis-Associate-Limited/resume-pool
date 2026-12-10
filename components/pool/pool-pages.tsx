@@ -9,10 +9,18 @@ import { PoolSearch } from "./pool-search";
 
 const Loading = () => <Skeleton className="h-[60vh] rounded-[18px]" />;
 
-export const PoolSearchPage = function ({ title, lead }: { title: string; lead: string }) {
+export const PoolSearchPage = function ({
+  title,
+  lead,
+  visuallyHidden,
+}: {
+  title: string;
+  lead: string;
+  visuallyHidden?: boolean;
+}) {
   return (
     <div className="grid gap-5">
-      <PageHeader title={title} description={lead} />
+      {visuallyHidden ? <h1 className="sr-only">{title}</h1> : <PageHeader title={title} description={lead} />}
       <Suspense fallback={<Loading />}>
         <PoolSearch />
       </Suspense>

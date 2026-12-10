@@ -107,7 +107,7 @@ export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
   }[status];
 
   return (
-    <section className="candidate-hero relative grid gap-6 overflow-hidden rounded-[22px] p-5 text-white sm:p-6.5 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_300px]">
+    <section className="brand-hero relative grid gap-6 overflow-hidden rounded-[22px] p-5 text-white sm:p-6.5 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="relative min-w-0">
         <div className="flex items-center gap-2.5">
           <span

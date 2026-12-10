@@ -47,6 +47,10 @@ export const API_ENDPOINTS = {
     unlockedCvFile: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv`,
     unlockedCvHtml: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv/html`,
     workspaceSummary: "/client/workspace/summary",
+    workspaceHome: (period: string) => `/client/workspace/home?period=${period}`,
+    workspacePicks: "/client/workspace/picks",
+    notes: (ref: string) => `/client/notes/candidates/${encodeURIComponent(ref)}`,
+    note: (id: string) => `/client/notes/${id}`,
     shortlists: "/client/shortlists",
     shortlistsFor: (ref: string) => `/client/shortlists?ref=${encodeURIComponent(ref)}`,
     shortlist: (id: string) => `/client/shortlists/${id}`,
@@ -75,6 +79,7 @@ export const API_ENDPOINTS = {
   pool: {
     candidates: "/pool/candidates",
     candidate: (ref: string) => `/pool/candidates/${encodeURIComponent(ref)}`,
+    similar: (ref: string) => `/pool/candidates/${encodeURIComponent(ref)}/similar`,
   },
 
   candidate: {

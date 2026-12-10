@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { useCallback, useEffect } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -15,6 +15,7 @@ interface Props {
   refetchInterval?: number;
   silentErrors?: boolean;
   retry?: boolean | number;
+  keepPrevious?: boolean;
 }
 
 interface UseGetDataResult<T> {
@@ -34,6 +35,7 @@ export const useGetData = <T>({
   refetchInterval,
   silentErrors = false,
   retry,
+  keepPrevious = false,
 }: Props): UseGetDataResult<T> => {
   const handleErrors = useHandleErrors();
   const hydrated = useHydrated();
@@ -58,6 +60,7 @@ export const useGetData = <T>({
     refetchInterval,
     enabled: shouldFetch,
     ...(retry !== undefined && { retry }),
+    ...(keepPrevious && { placeholderData: keepPreviousData }),
   });
 
   useEffect(() => {

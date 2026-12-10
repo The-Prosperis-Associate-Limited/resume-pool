@@ -1,14 +1,17 @@
 "use client";
 
-import { ArrowLeft, Building2, ShieldCheck } from "lucide-react";
+import { Building2, CheckCircle2, GraduationCap, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { PoolSearchArt } from "@/components/illustrations/empty-art";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
+import { useViewerRole } from "@/hooks/use-viewer-role";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import {
   AVAILABILITY_LABELS,
@@ -18,110 +21,143 @@ import {
   LANGUAGE_LEVEL_LABELS,
   WORK_MODE_LABELS,
 } from "@/lib/onboarding";
-import { formatDuration } from "@/lib/pool";
+import { formatDuration, listedAgo } from "@/lib/pool";
 import type { CandidatePreview } from "@/types/candidate";
 import type { APIResponse } from "@/types/response";
-import { UnlockCard } from "./unlock-card";
+import {
+  bullets,
+  CvHero,
+  CvSection,
+  CvTopBar,
+  Facts,
+  LockedContactCard,
+  UnlockWall,
+  usePoolNeighbours,
+} from "./cv-parts";
+import { ShortlistsCard, SimilarCard, TeamNotesCard } from "./cv-side-cards";
+import { MatchRing, titleOf } from "./pool-result-card";
 
-const Section = function ({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="border-line-2 border-b px-5 py-5.5 last:border-b-0 sm:px-6.5">
-      <h3 className="text-faint mb-3.5 text-xs font-bold tracking-[0.08em] uppercase">{title}</h3>
-      {children}
-    </section>
-  );
-};
-
-const bullets = (text: string) =>
-  text
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^[-•*]\s*/, "").trim())
-    .filter(Boolean);
+const workType = (preview: CandidatePreview) =>
+  [
+    preview.job_types.map((value) => JOB_TYPE_LABELS[value]).join(", "),
+    preview.work_modes.map((value) => WORK_MODE_LABELS[value]).join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · ") || "Not given";
 
 export const PoolPreview = function ({ publicRef, basePath }: { publicRef: string; basePath: string }) {
-  const params = useSearchParams();
-  const back = params.toString() ? `${basePath}?${params}` : basePath;
+  const router = useRouter();
+  const role = useViewerRole();
+  const neighbours = usePoolNeighbours(publicRef, basePath);
   const { data, error } = useGetData<APIResponse<CandidatePreview>>({
     url: API_ENDPOINTS.pool.candidate(publicRef),
     silentErrors: true,
     retry: false,
   });
   const preview = data?.data;
+  const fullCv = `/dashboard/unlocked/${publicRef}`;
 
-  const backLink = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
-      <Link href={back}>
-        <ArrowLeft /> Back to results
-      </Link>
-    </Button>
+  useEffect(() => {
+    if (preview?.unlocked && role === "CLIENT") router.replace(fullCv);
+  }, [preview?.unlocked, role, router, fullCv]);
+
+  const topBar = (
+    <CvTopBar
+      back={{ href: neighbours.back, label: basePath === "/pool" ? "Browse talent" : "Search talent" }}
+      current={publicRef}
+      previous={neighbours.previous}
+      next={neighbours.next}
+    />
   );
 
   if (error) {
     return (
-      <div className="grid gap-4">
-        {backLink}
-        <div className="grid justify-items-center gap-3 rounded-[18px] border border-dashed border-slate-300/80 bg-white px-6 py-14 text-center">
-          <PoolSearchArt className="size-28" />
-          <p className="text-lg font-bold">This profile isn&apos;t in the pool</p>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            The candidate may have paused their profile, been hired, or be updating it for review.
-          </p>
-          <Button asChild className="mt-2">
-            <Link href={basePath}>Browse the pool</Link>
-          </Button>
-        </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {topBar}
+        <EmptyState
+          art={<PoolSearchArt className="size-28" />}
+          title="This profile isn't in the pool"
+          description="The candidate may have paused their profile, been hired, or be updating it for review."
+          action={
+            <Button asChild>
+              <Link href={basePath}>Browse the pool</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
 
-  if (!preview) {
+  if (!preview || (preview.unlocked && role === "CLIENT")) {
     return (
-      <div className="grid gap-4">
-        {backLink}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Skeleton className="h-96 rounded-[22px]" />
-          <Skeleton className="h-80 rounded-[22px]" />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {topBar}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <Skeleton className="h-[480px] rounded-[22px]" />
+          <Skeleton className="h-72 rounded-[22px]" />
         </div>
       </div>
     );
   }
 
+  const title = titleOf(preview);
   const place = [preview.location.city, preview.location.state].filter(Boolean).join(", ");
-  const facts = [
-    ["Experience", preview.roles.length ? formatYears(preview.months_experience) : "New to work"],
-    ["Location", `${place}${preview.location.open_to_relocate ? " · will relocate" : ""}`],
-    [
-      "Expected salary",
-      preview.salary ? `${formatNaira(preview.salary.min)}–${formatNaira(preview.salary.max)}/mo` : "Not given",
-    ],
-    ["Available", preview.availability ? AVAILABILITY_LABELS[preview.availability] : "Not given"],
-  ];
+  const onUnlocked = () => router.push(fullCv);
 
   return (
-    <div className="grid gap-4">
-      {backLink}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Stagger step={0.07} className="grid min-w-0 gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {topBar}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <Stagger step={0.07} className="min-w-0">
           <StaggerItem className="overflow-hidden rounded-[22px] border bg-white shadow-sm">
-            <div className="from-brand-50 relative flex items-start gap-4 overflow-hidden bg-linear-to-br to-white to-55% p-5 sm:p-6.5">
-              <span
-                aria-hidden
-                className="absolute -top-15 -right-15 size-55 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--brand-500)_16%,transparent),transparent_70%)]"
-              />
-              <AnonAvatar className="size-14 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-extrabold tracking-[-0.035em] sm:text-[26px]">
-                    {preview.headline ?? preview.target_roles[0]}
-                  </h1>
-                  <span className="text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full bg-white px-2.25 text-[11.5px] font-bold shadow-xs">
-                    <ShieldCheck className="size-3.5" /> Reviewed by Prosperis
-                  </span>
+            <CvHero>
+              <div className="relative flex items-start gap-4">
+                <AnonAvatar className="size-16 shrink-0 sm:size-19" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="bg-brand-50 text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold">
+                      <Lock className="size-3" /> Anonymised preview
+                    </span>
+                    <span className="text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full bg-white px-2 text-[11.5px] font-bold shadow-xs">
+                      <ShieldCheck className="size-3.5" /> Reviewed by Prosperis
+                    </span>
+                  </div>
+                  <h1 className="mt-2 text-xl font-extrabold tracking-[-0.035em] sm:text-[26px]">{title}</h1>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    {[preview.public_ref, place, listedAgo(preview.listed_at).toLowerCase()]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 </div>
-                <p className="text-muted-foreground mt-1.5 text-sm">
-                  {preview.target_roles.join(" · ")} · {preview.public_ref}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                {neighbours.match !== null && (
+                  <span className="hidden sm:block">
+                    <MatchRing value={neighbours.match} size={70} />
+                  </span>
+                )}
+              </div>
+              <Facts
+                facts={[
+                  ["Experience", preview.roles.length ? formatYears(preview.months_experience) : "New to work"],
+                  [
+                    "Salary ask",
+                    preview.salary
+                      ? `${formatNaira(preview.salary.min)}–${formatNaira(preview.salary.max)}`
+                      : "Not given",
+                  ],
+                  ["Available", preview.availability ? AVAILABILITY_LABELS[preview.availability] : "Not given"],
+                  ["Work type", workType(preview)],
+                ]}
+              />
+            </CvHero>
+
+            {preview.summary && (
+              <CvSection title="Summary">
+                <p className="text-ink-2 text-[14.5px] whitespace-pre-line">{preview.summary}</p>
+              </CvSection>
+            )}
+            {!!preview.skills.length && (
+              <CvSection title="Skills">
+                <div className="flex flex-wrap gap-1.5">
                   {preview.skills.map((skill) => (
                     <span
                       key={skill}
@@ -131,47 +167,33 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                     </span>
                   ))}
                 </div>
-              </div>
-            </div>
-            <dl className="border-line-2 grid grid-cols-2 gap-2.5 border-t p-4 sm:grid-cols-4 sm:px-6.5">
-              {facts.map(([label, value]) => (
-                <div key={label} className="rounded-[14px] border bg-white px-3.5 py-3">
-                  <dt className="text-muted-foreground text-[11.5px] font-semibold">{label}</dt>
-                  <dd className="mt-0.5 text-sm font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </StaggerItem>
-
-          <StaggerItem className="overflow-hidden rounded-[22px] border bg-white shadow-sm">
-            {preview.summary && (
-              <Section title="Summary">
-                <p className="text-ink-2 text-sm whitespace-pre-line">{preview.summary}</p>
-              </Section>
+              </CvSection>
             )}
-            <Section title="Experience">
+            <CvSection title="Experience">
               {preview.roles.length === 0 ? (
                 <p className="text-muted-foreground text-sm">No work experience yet.</p>
               ) : (
-                <ol className="grid gap-4.5">
-                  {preview.roles.map((role, index) => (
+                <ol className="grid gap-5">
+                  {preview.roles.map((entry, index) => (
                     <li key={index} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5">
                       <span className="text-primary grid size-10 place-items-center rounded-[11px] border bg-white shadow-xs">
                         <Building2 className="size-4" />
                       </span>
                       <div>
-                        <p className="text-sm font-bold">{role.title}</p>
-                        <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                          <span
-                            aria-hidden
-                            className="inline-block h-2.75 w-24 rounded-[5px] bg-[repeating-linear-gradient(90deg,var(--border)_0_6px,var(--line-2)_6px_10px)]"
-                          />
-                          <span className="sr-only">Employer hidden until unlocked</span>· {formatDuration(role.months)}
-                          {role.is_current && " · current"}
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <b className="text-sm">{entry.title}</b>
+                          <span className="text-muted-foreground text-xs font-semibold">
+                            {formatDuration(entry.months)}
+                            {entry.is_current && " · current"}
+                          </span>
+                        </div>
+                        <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
+                          <span aria-hidden className="preview-redacted inline-block h-2.75 w-28 rounded-[5px]" />
+                          <span className="sr-only">Employer hidden until unlocked</span>
                         </p>
-                        {role.achievements && (
+                        {entry.achievements && (
                           <ul className="text-ink-2 mt-2 list-disc pl-4.5 text-[13.5px] marker:text-slate-300">
-                            {bullets(role.achievements).map((line, lineIndex) => (
+                            {bullets(entry.achievements).map((line, lineIndex) => (
                               <li key={lineIndex} className="my-0.5">
                                 {line}
                               </li>
@@ -183,45 +205,64 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                   ))}
                 </ol>
               )}
-            </Section>
-            <Section title="Education & certifications">
-              <ul className="grid gap-2 text-sm">
-                {preview.qualifications.map((entry, index) => (
-                  <li key={`q-${index}`}>
-                    <b>{entry.qualification}</b>
-                    {entry.field_of_study ? ` ${entry.field_of_study}` : ""}
-                  </li>
-                ))}
-                {preview.certifications.map((entry, index) => (
-                  <li key={`c-${index}`}>
-                    <b>{entry.name}</b>
-                    {entry.issuer ? <span className="text-muted-foreground"> · {entry.issuer}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title="Languages & work preferences">
-              <dl className="grid gap-2 text-sm sm:grid-cols-[140px_minmax(0,1fr)]">
-                <dt className="text-muted-foreground">Languages</dt>
-                <dd>
-                  {preview.languages
-                    .map((entry) => `${entry.name} (${LANGUAGE_LEVEL_LABELS[entry.level]})`)
-                    .join(", ") || "–"}
-                </dd>
-                <dt className="text-muted-foreground">Job types</dt>
-                <dd>{preview.job_types.map((value) => JOB_TYPE_LABELS[value]).join(", ") || "–"}</dd>
-                <dt className="text-muted-foreground">Work modes</dt>
-                <dd>{preview.work_modes.map((value) => WORK_MODE_LABELS[value]).join(", ") || "–"}</dd>
-              </dl>
-            </Section>
+            </CvSection>
+            {(!!preview.qualifications.length || !!preview.certifications.length) && (
+              <CvSection title="Education and certifications">
+                <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                  {preview.certifications.map((entry, index) => (
+                    <li key={`c-${index}`} className="flex gap-2">
+                      <CheckCircle2 className="text-primary mt-0.5 size-4 shrink-0" />
+                      <span>
+                        <b>{entry.name}</b>
+                        {entry.issuer && <span className="text-muted-foreground block text-xs">{entry.issuer}</span>}
+                      </span>
+                    </li>
+                  ))}
+                  {preview.qualifications.map((entry, index) => (
+                    <li key={`q-${index}`} className="flex gap-2">
+                      <GraduationCap className="text-primary mt-0.5 size-4 shrink-0" />
+                      <span>
+                        <b>
+                          {entry.qualification}
+                          {entry.field_of_study ? ` ${entry.field_of_study}` : ""}
+                        </b>
+                        <span className="text-muted-foreground block text-xs">Institution hidden until unlocked</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CvSection>
+            )}
+            {!!preview.languages.length && (
+              <CvSection title="Languages">
+                <p className="text-ink-2 text-sm">
+                  {preview.languages.map((entry) => `${entry.name} (${LANGUAGE_LEVEL_LABELS[entry.level]})`).join(", ")}
+                </p>
+              </CvSection>
+            )}
+
+            <UnlockWall publicRef={publicRef} title={title} onUnlocked={onUnlocked} />
           </StaggerItem>
         </Stagger>
 
-        <UnlockCard
-          publicRef={preview.public_ref}
-          headline={preview.headline ?? preview.target_roles[0]}
-          unlocked={!!preview.unlocked}
-        />
+        <Stagger step={0.07} delay={0.1} className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <StaggerItem>
+            <LockedContactCard publicRef={publicRef} title={title} onUnlocked={onUnlocked} />
+          </StaggerItem>
+          {role === "CLIENT" && (
+            <>
+              <StaggerItem>
+                <ShortlistsCard publicRef={publicRef} />
+              </StaggerItem>
+              <StaggerItem>
+                <TeamNotesCard publicRef={publicRef} />
+              </StaggerItem>
+            </>
+          )}
+          <StaggerItem>
+            <SimilarCard publicRef={publicRef} basePath={basePath} />
+          </StaggerItem>
+        </Stagger>
       </div>
     </div>
   );

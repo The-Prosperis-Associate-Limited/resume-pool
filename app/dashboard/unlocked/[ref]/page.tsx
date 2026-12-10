@@ -1,10 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { UnlockedCvRoute } from "@/components/unlocked/unlocked-cv";
 
-import { useParams } from "next/navigation";
-import { UnlockedCv } from "@/components/unlocked/unlocked-cv";
+export const metadata: Metadata = { title: "Unlocked CV" };
 
-export default function UnlockedCvRoute() {
-  const { ref } = useParams<{ ref: string }>();
-
-  return <UnlockedCv key={ref} publicRef={ref} />;
+export default function UnlockedCvPage() {
+  return <UnlockedCvRoute />;
 }

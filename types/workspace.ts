@@ -1,6 +1,7 @@
 import type { CandidateProfileStatus, CompanyRole } from "@/types/auth";
 import type { CandidatePreview } from "@/types/candidate";
 import type { PoolApiQuery } from "@/lib/pool";
+import type { PoolCandidate } from "@/types/pool";
 
 export interface WorkspaceSummary {
   role: CompanyRole;
@@ -117,4 +118,47 @@ export interface ReportResult {
   reason: string;
   reported_at: string;
   already_reported: boolean;
+}
+
+export type WorkspacePeriod = "today" | "week" | "month";
+
+export type ActivityKind = "UNLOCK" | "SHORTLIST" | "HIRED" | "HIRE_MARKED" | "JOINED";
+
+export interface WorkspaceActivity {
+  kind: ActivityKind;
+  at: string;
+  actor: { name: string; is_you: boolean };
+  candidate: { public_ref: string; title: string | null } | null;
+  shortlist: { id: string; name: string } | null;
+}
+
+export interface WorkspaceHome {
+  period: WorkspacePeriod;
+  kpis: {
+    unlocked: { value: number; previous: number; people: number };
+    shortlisted: { value: number; total: number; folders: number };
+    reply_rate: { value: number | null; started: number; answered: number };
+    hired: { value: number; roles: string[] };
+  };
+  today_by_member: { user_id: string | null; name: string; is_you: boolean; count: number }[];
+  unlocks_by_member: {
+    days: string[];
+    series: { user_id: string | null; name: string; is_you: boolean; data: number[]; total: number }[];
+  };
+  activity: WorkspaceActivity[];
+}
+
+export interface WorkspacePicks {
+  based_on: string[];
+  candidates: PoolCandidate[];
+}
+
+export interface CandidateNote {
+  id: string;
+  body: string;
+  created_at: string;
+  author: string | null;
+  author_photo_url: string | null;
+  is_mine: boolean;
+  can_delete: boolean;
 }

@@ -16,6 +16,7 @@ interface Props {
   query: PoolQuery;
   facets: PoolFacets | undefined;
   onChange: (next: Partial<PoolQuery>) => void;
+  locationInputClassName?: string;
 }
 
 const toggle = <T,>(list: T[], value: T) =>
@@ -82,7 +83,7 @@ const Chip = function ({ label, on, onToggle }: { label: string; on: boolean; on
   );
 };
 
-export const PoolFilters = function ({ query, facets, onChange }: Props) {
+export const PoolFilters = function ({ query, facets, onChange, locationInputClassName }: Props) {
   const [location, setLocation] = useState(query.location);
   const [skill, setSkill] = useState("");
   const count = <T extends string>(list: { value: T; count: number }[] | undefined, value: T) =>
@@ -108,6 +109,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
         onClear={query.location ? () => (setLocation(""), onChange({ location: "", relocate: false })) : undefined}
       >
         <form
+          className={cn("mb-2.5", locationInputClassName)}
           onSubmit={(event) => {
             event.preventDefault();
             onChange({ location });
@@ -125,7 +127,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
             />
           </label>
         </form>
-        <div className="mt-2.5">
+        <div>
           <AppInput
             type="checkbox"
             checked={query.relocate}

@@ -45,3 +45,11 @@ export type InviteAcceptValues = z.infer<typeof inviteAcceptSchema>;
 export type HireMarkValues = z.infer<typeof hireMarkSchema>;
 export type FirstMessageValues = z.infer<typeof firstMessageSchema>;
 export type ReportValues = z.infer<typeof reportSchema>;
+
+export const NOTE_MAX = 1000;
+
+export const noteSchema = z.object({
+  body: z.string().trim().min(1, "Write the note first").max(NOTE_MAX, `Keep the note under ${NOTE_MAX} characters`),
+});
+
+export type NoteValues = z.infer<typeof noteSchema>;

@@ -25,7 +25,6 @@ import type { CandidateProfileStatus } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 import type { CandidateWorkspace } from "@/types/workspace";
 import { ReportDialog } from "./report-dialog";
-import { ShortlistPicker } from "./shortlist-picker";
 
 interface Props {
   publicRef: string;
@@ -33,6 +32,7 @@ interface Props {
   status: CandidateProfileStatus;
   workspace: CandidateWorkspace;
   roleHint: string | null;
+  className?: string;
 }
 
 const CV_REPORT_REASONS = [
@@ -46,9 +46,10 @@ interface MessageActionProps {
   publicRef: string;
   firstName: string;
   threadId: string | null;
+  className?: string;
 }
 
-const MessageAction = function ({ publicRef, firstName, threadId }: MessageActionProps) {
+export const MessageAction = function ({ publicRef, firstName, threadId, className }: MessageActionProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { control, handleSubmit, formState } = useForm<FirstMessageValues>({
@@ -64,7 +65,7 @@ const MessageAction = function ({ publicRef, firstName, threadId }: MessageActio
 
   if (threadId) {
     return (
-      <Button asChild className="h-10 rounded-xl">
+      <Button asChild className={className}>
         <Link href={`/dashboard/messages/${threadId}`}>
           <MessageSquare /> Open conversation
         </Link>
@@ -74,8 +75,8 @@ const MessageAction = function ({ publicRef, firstName, threadId }: MessageActio
 
   return (
     <>
-      <Button className="h-10 rounded-xl" onClick={() => setOpen(true)}>
-        <MessageSquare /> Message {firstName}
+      <Button className={className} onClick={() => setOpen(true)}>
+        <MessageSquare /> Message
       </Button>
       <AppDialog
         isOpen={open}
@@ -101,7 +102,7 @@ const MessageAction = function ({ publicRef, firstName, threadId }: MessageActio
   );
 };
 
-const HireAction = function ({ publicRef, firstName, status, workspace, roleHint }: Props) {
+export const HireAction = function ({ publicRef, firstName, status, workspace, roleHint, className }: Props) {
   const [marking, setMarking] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const hire = workspace.hire;
@@ -124,7 +125,7 @@ const HireAction = function ({ publicRef, firstName, status, workspace, roleHint
 
   if (hire?.status === "CONFIRMED") {
     return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
+      <div className="bg-success-50 border-success/25 rounded-[12px] border p-3 text-sm">
         <p className="flex items-center gap-2 font-bold">
           <PartyPopper className="size-4" /> {firstName} confirmed the hire
         </p>
@@ -138,7 +139,7 @@ const HireAction = function ({ publicRef, firstName, status, workspace, roleHint
 
   if (hire?.status === "PENDING") {
     return (
-      <div className="bg-page rounded-xl border p-3 text-sm">
+      <div className="bg-page rounded-[12px] border p-3 text-sm">
         <p className="font-bold">Waiting for {firstName} to confirm</p>
         <p className="text-muted-foreground mt-0.5 text-[13px]">
           {hire.marked_by ? `${hire.marked_by} marked` : "Marked"} them as hired {formatDate(hire.marked_at)}
@@ -165,8 +166,8 @@ const HireAction = function ({ publicRef, firstName, status, workspace, roleHint
 
   return (
     <>
-      <Button variant="outline" className="h-10 rounded-xl" onClick={() => setMarking(true)}>
-        <PartyPopper /> Mark as hired
+      <Button variant="outline" className={className} onClick={() => setMarking(true)}>
+        <PartyPopper /> Hired
       </Button>
       {hire?.status === "DECLINED" && (
         <p className="text-muted-foreground -mt-1 text-xs">
@@ -196,23 +197,20 @@ const HireAction = function ({ publicRef, firstName, status, workspace, roleHint
   );
 };
 
-export const CandidateActions = function (props: Props) {
+export const ReportCvButton = function ({ publicRef }: { publicRef: string }) {
   const [reporting, setReporting] = useState(false);
-  const { publicRef, firstName, workspace } = props;
 
   return (
-    <div className="grid gap-2.5 rounded-2xl border bg-white p-4">
-      <p className="text-sm font-bold">Next steps for your team</p>
-      <MessageAction publicRef={publicRef} firstName={firstName} threadId={workspace.thread_id} />
-      <ShortlistPicker publicRef={publicRef} />
-      <HireAction {...props} />
-      <button
-        type="button"
+    <>
+      <Button
+        variant="outline"
+        size="icon-sm"
+        aria-label="Report this CV"
+        title="Report this CV"
         onClick={() => setReporting(true)}
-        className="text-muted-foreground hover:text-foreground mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-semibold"
       >
-        <Flag className="size-3.5" /> Report a problem with this CV
-      </button>
+        <Flag />
+      </Button>
       <ReportDialog
         isOpen={reporting}
         onOpenChange={setReporting}
@@ -222,6 +220,6 @@ export const CandidateActions = function (props: Props) {
         url={API_ENDPOINTS.client.reports}
         extraBody={{ public_ref: publicRef }}
       />
-    </div>
+    </>
   );
 };

@@ -21,7 +21,8 @@ import type { Shortlist } from "@/types/workspace";
 interface Props {
   publicRef: string;
   className?: string;
-  variant?: "default" | "outline";
+  variant?: "default" | "outline" | "ghost" | "glass" | "secondary" | "soft";
+  size?: "sm" | "default" | "icon";
 }
 
 const ListRow = function ({ list, publicRef }: { list: Shortlist; publicRef: string }) {
@@ -67,11 +68,12 @@ const ListRow = function ({ list, publicRef }: { list: Shortlist; publicRef: str
   );
 };
 
-export const ShortlistPicker = function ({ publicRef, className, variant = "outline" }: Props) {
+export const ShortlistPicker = function ({ publicRef, className, variant = "outline", size = "default" }: Props) {
   const [open, setOpen] = useState(false);
   const { data } = useGetData<APIResponse<Shortlist[]>>({
     url: API_ENDPOINTS.client.shortlistsFor(publicRef),
     staleTime: 0,
+    shouldFetch: open || size !== "sm",
   });
   const lists = data?.data;
   const saved = lists?.filter((list) => list.contains).length ?? 0;
@@ -89,9 +91,25 @@ export const ShortlistPicker = function ({ publicRef, className, variant = "outl
 
   return (
     <>
-      <Button variant={variant} className={cn("h-10 rounded-xl", className)} onClick={() => setOpen(true)}>
-        {saved ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
-        {saved ? `On ${saved} shortlist${saved === 1 ? "" : "s"}` : "Add to shortlist"}
+      <Button
+        variant={variant}
+        size={size}
+        className={className}
+        onClick={() => setOpen(true)}
+        aria-label={
+          size === "icon" ? (saved ? `On ${saved} shortlist${saved === 1 ? "" : "s"}` : "Add to shortlist") : undefined
+        }
+      >
+        {saved ? <BookmarkCheck className={variant === "glass" ? undefined : "text-primary"} /> : <Bookmark />}
+        {size === "icon"
+          ? null
+          : size === "sm"
+            ? saved
+              ? "Shortlisted"
+              : "Shortlist"
+            : saved
+              ? `On ${saved} shortlist${saved === 1 ? "" : "s"}`
+              : "Add to shortlist"}
       </Button>
 
       <AppDialog

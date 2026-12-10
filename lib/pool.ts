@@ -122,6 +122,9 @@ export const poolApiParams = (query: PoolQuery): PoolApiQuery => {
 export const poolApiUrl = (query: PoolQuery, page: number) =>
   `${API_ENDPOINTS.pool.candidates}?${new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), ...poolApiParams(query) })}`;
 
+// The search page and the CV page share this key, so the CV page can step through the results already loaded.
+export const poolQueryKey = (query: PoolQuery) => ["pool", poolApiUrl(query, 1)] as const;
+
 export const fromSavedQuery = (saved: PoolApiQuery): PoolQuery => {
   const min = saved.min_years === undefined ? undefined : Number(saved.min_years);
   const max = saved.max_years === undefined ? undefined : Number(saved.max_years);

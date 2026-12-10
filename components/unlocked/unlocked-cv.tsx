@@ -1,25 +1,34 @@
 "use client";
 
-import { ArrowLeft, Building2, CheckCircle2, GraduationCap, Mail, MapPin, Phone } from "lucide-react";
+import { Building2, CheckCircle2, Copy, FileText, GraduationCap, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { UnlockedCvArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { bullets, CvHero, CvSection, CvTopBar, Facts } from "@/components/pool/cv-parts";
+import { ShortlistsCard, SimilarCard, TeamNotesCard } from "@/components/pool/cv-side-cards";
 import { CvViewer } from "@/components/shared/cv-viewer";
+import { EmptyState } from "@/components/shared/empty-state";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CandidateActions } from "@/components/workspace/candidate-actions";
+import { HireAction, MessageAction, ReportCvButton } from "@/components/workspace/candidate-actions";
 import { useGetData } from "@/hooks/use-get-data";
 import { formatDate } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import {
   AVAILABILITY_LABELS,
+  formatBytes,
   formatNaira,
   formatYears,
   JOB_TYPE_LABELS,
   LANGUAGE_LEVEL_LABELS,
   WORK_MODE_LABELS,
 } from "@/lib/onboarding";
+import { showToast } from "@/lib/show-toast";
 import type { UnlockedCv as UnlockedCvData } from "@/types/billing";
 import type { APIResponse } from "@/types/response";
 
@@ -32,25 +41,52 @@ const monthLabel = (month: string | null) =>
       })
     : null;
 
-const Section = function ({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="border-b px-5 py-5.5 last:border-b-0 sm:px-6">
-      <h3 className="mb-3.5 text-[15px] font-bold">{title}</h3>
-      {children}
-    </section>
-  );
+const unlockedWhen = (iso: string) => {
+  const at = new Date(iso);
+  const sameDay = at.toDateString() === new Date().toDateString();
+  const time = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return sameDay ? `today ${time}` : formatDate(iso);
 };
-
-const bullets = (text: string) =>
-  text
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^[-•*]\s*/, "").trim())
-    .filter(Boolean);
 
 const OUT_OF_POOL: Partial<Record<UnlockedCvData["status"], string>> = {
   PAUSED: "The candidate has paused their profile, so they may not be looking right now.",
   HIRED: "The candidate has marked themselves as hired.",
   PENDING: "The candidate is updating their profile; it's back in review.",
+};
+
+const copy = async (value: string, label: string) => {
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast("success", `${label} copied`);
+  } catch {
+    showToast("error", `Couldn't copy the ${label.toLowerCase()}`);
+  }
+};
+
+const ContactRow = function ({
+  icon: Icon,
+  value,
+  href,
+  label,
+}: {
+  icon: typeof Phone;
+  value: string;
+  href: string;
+  label: string;
+}) {
+  return (
+    <li className="border-line-2 flex items-center gap-3 border-b border-dashed py-2.75 last:border-b-0">
+      <span className="bg-brand-50 text-primary grid size-8.5 shrink-0 place-items-center rounded-[10px]">
+        <Icon className="size-4" />
+      </span>
+      <a href={href} className="hover:text-primary min-w-0 flex-1 truncate text-sm font-bold tabular-nums">
+        {value}
+      </a>
+      <Button variant="ghost" size="xs" onClick={() => copy(value, label)} aria-label={`Copy ${label.toLowerCase()}`}>
+        <Copy /> Copy
+      </Button>
+    </li>
+  );
 };
 
 export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
@@ -60,121 +96,154 @@ export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
     retry: false,
   });
   const cv = data?.data;
+  const name = cv ? [cv.personal.first_name, cv.personal.last_name].filter(Boolean).join(" ") : publicRef;
 
-  const back = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit rounded-lg">
-      <Link href="/dashboard/unlocked">
-        <ArrowLeft /> Unlocked CVs
-      </Link>
-    </Button>
+  const topBar = (
+    <CvTopBar
+      back={{ href: "/dashboard/unlocked", label: "Unlocked CVs" }}
+      current={cv ? name : publicRef}
+      actions={cv && <ReportCvButton publicRef={publicRef} />}
+    />
   );
 
   if (error) {
     return (
-      <div className="grid gap-4">
-        {back}
-        <div className="grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-14 text-center">
-          <UnlockedCvArt className="size-28" />
-          <p className="text-lg font-bold">This CV isn&apos;t available</p>
-          <p className="text-muted-foreground max-w-sm text-sm">{error.message}</p>
-          <Button asChild className="mt-2 rounded-xl">
-            <Link href={`/dashboard/search/${publicRef}`}>Open the preview</Link>
-          </Button>
-        </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {topBar}
+        <EmptyState
+          art={<UnlockedCvArt className="size-28" />}
+          title="This CV isn't available"
+          description={error.message}
+          action={
+            <Button asChild>
+              <Link href={`/dashboard/search/${publicRef}`}>Open the preview</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   if (!cv) {
     return (
-      <div className="grid gap-4">
-        {back}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Skeleton className="h-96 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {topBar}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <Skeleton className="h-[480px] rounded-[22px]" />
+          <Skeleton className="h-72 rounded-[22px]" />
         </div>
       </div>
     );
   }
 
-  const name = [cv.personal.first_name, cv.personal.last_name].filter(Boolean).join(" ");
   const place = [cv.personal.city, cv.personal.state].filter(Boolean).join(", ");
-  const initials = `${cv.personal.first_name?.[0] ?? ""}${cv.personal.last_name?.[0] ?? ""}`.toUpperCase();
+  const firstName = cv.personal.first_name ?? "the candidate";
+  const prefs = cv.preferences;
+  const hireBlock = !!cv.workspace.hire && cv.workspace.hire.status !== "WITHDRAWN";
+  const actionProps = {
+    publicRef: cv.public_ref,
+    firstName,
+    status: cv.status,
+    workspace: cv.workspace,
+    roleHint: cv.target_roles[0] ?? null,
+  };
 
   return (
-    <div className="grid gap-4">
-      {back}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {topBar}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Stagger step={0.07} className="grid min-w-0 gap-5">
-          <StaggerItem className="rounded-2xl border bg-white p-5 sm:p-6.5">
-            <div className="flex items-start gap-4">
-              {cv.personal.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary url sized by the upload, not a static asset
-                <img src={cv.personal.photo_url} alt="" className="size-16 shrink-0 rounded-full object-cover" />
-              ) : (
-                <span className="bg-primary grid size-16 shrink-0 place-items-center rounded-full text-lg font-bold text-white">
-                  {initials}
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{name}</h1>
-                  {cv.status !== "LIVE" && <StatusBadge status={cv.status} />}
+          <StaggerItem className="overflow-hidden rounded-[22px] border bg-white shadow-sm">
+            <CvHero>
+              <div className="relative flex items-start gap-4">
+                <InitialsAvatar
+                  name={name}
+                  src={cv.personal.photo_url}
+                  size="xl"
+                  className="max-sm:size-16 max-sm:text-xl"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="bg-success-50 text-success inline-flex h-5.5 items-center gap-1.5 rounded-full px-2 text-[11.5px] font-bold">
+                      <i className="bg-success size-1.5 rounded-full" />
+                      Unlocked {cv.unlocked_by ? `by ${cv.unlocked_by.split(/\s+/)[0]}` : ""} ·{" "}
+                      {unlockedWhen(cv.unlocked_at)}
+                    </span>
+                    {cv.status !== "LIVE" && <StatusBadge status={cv.status} />}
+                  </div>
+                  <h1 className="mt-2 text-xl font-extrabold tracking-[-0.035em] sm:text-[26px]">{name}</h1>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    {[cv.headline ?? cv.target_roles[0], cv.public_ref, place].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
-                <p className="mt-0.5 font-semibold">{cv.headline ?? cv.target_roles[0]}</p>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {cv.target_roles.join(" · ")} · {cv.public_ref}
-                </p>
               </div>
-            </div>
-            {OUT_OF_POOL[cv.status] && (
-              <p className="bg-page text-ink-2 mt-4 rounded-xl border p-3 text-sm">{OUT_OF_POOL[cv.status]}</p>
-            )}
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
-              {[
-                ["Experience", cv.experiences.length ? formatYears(cv.months_experience) : "New to work"],
-                ["Location", `${place}${cv.preferences.open_to_relocate ? " · will relocate" : ""}`],
-                [
-                  "Expected salary",
-                  cv.preferences.salary_min !== null && cv.preferences.salary_max !== null
-                    ? `${formatNaira(cv.preferences.salary_min)}–${formatNaira(cv.preferences.salary_max)}/mo`
-                    : "Not given",
-                ],
-                [
-                  "Available",
-                  cv.preferences.availability ? AVAILABILITY_LABELS[cv.preferences.availability] : "Not given",
-                ],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
-                  <dd className="font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </StaggerItem>
+              {OUT_OF_POOL[cv.status] && (
+                <Notice tone="info" className="relative mt-4">
+                  {OUT_OF_POOL[cv.status]}
+                </Notice>
+              )}
+              <Facts
+                facts={[
+                  ["Experience", cv.experiences.length ? formatYears(cv.months_experience) : "New to work"],
+                  [
+                    "Salary ask",
+                    prefs.salary_min !== null && prefs.salary_max !== null
+                      ? `${formatNaira(prefs.salary_min)}–${formatNaira(prefs.salary_max)}`
+                      : "Not given",
+                  ],
+                  ["Available", prefs.availability ? AVAILABILITY_LABELS[prefs.availability] : "Not given"],
+                  [
+                    "Work type",
+                    [
+                      prefs.job_types.map((value) => JOB_TYPE_LABELS[value]).join(", "),
+                      prefs.work_modes.map((value) => WORK_MODE_LABELS[value]).join(", "),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "Not given",
+                  ],
+                ]}
+              />
+            </CvHero>
 
-          <StaggerItem className="overflow-hidden rounded-2xl border bg-white">
             {cv.summary && (
-              <Section title="Summary">
-                <p className="text-ink-2 text-sm whitespace-pre-line">{cv.summary}</p>
-              </Section>
+              <CvSection title="Summary">
+                <p className="text-ink-2 text-[14.5px] whitespace-pre-line">{cv.summary}</p>
+              </CvSection>
             )}
-            <Section title="Experience">
+            {!!cv.skills.length && (
+              <CvSection title="Skills">
+                <div className="flex flex-wrap gap-1.5">
+                  {cv.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="text-ink-2 rounded-full border bg-white px-2.75 py-1 text-xs font-semibold"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </CvSection>
+            )}
+            <CvSection title="Experience">
               {cv.experiences.length === 0 ? (
                 <p className="text-muted-foreground text-sm">No work experience yet.</p>
               ) : (
-                <ol className="grid gap-4.5">
+                <ol className="grid gap-5">
                   {cv.experiences.map((role, index) => (
                     <li key={index} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5">
-                      <span className="bg-page text-muted-foreground grid size-10 place-items-center rounded-xl border">
+                      <span className="text-primary grid size-10 place-items-center rounded-[11px] border bg-white shadow-xs">
                         <Building2 className="size-4" />
                       </span>
                       <div>
-                        <p className="text-sm font-bold">{role.title}</p>
-                        <p className="text-muted-foreground text-xs">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <b className="text-sm">{role.title}</b>
+                          <span className="text-muted-foreground text-xs font-semibold">
+                            {monthLabel(role.started_at)} – {role.is_current ? "now" : monthLabel(role.ended_at)}
+                          </span>
+                        </div>
+                        <p className="text-muted-foreground text-[13px]">
                           <b className="text-ink-2">{role.employer}</b>
-                          {role.location ? ` · ${role.location}` : ""} · {monthLabel(role.started_at)} –{" "}
-                          {role.is_current ? "present" : monthLabel(role.ended_at)}
+                          {role.location ? ` · ${role.location}` : ""}
                         </p>
                         {role.achievements && (
                           <ul className="text-ink-2 mt-2 list-disc pl-4.5 text-[13.5px] marker:text-slate-300">
@@ -190,67 +259,49 @@ export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
                   ))}
                 </ol>
               )}
-            </Section>
-            <Section title="Education & certifications">
-              <ul className="grid gap-3 text-sm">
-                {cv.educations.map((entry, index) => (
-                  <li key={`e-${index}`} className="flex gap-3">
-                    <GraduationCap className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                    <span>
-                      <b>
-                        {entry.qualification}
-                        {entry.field_of_study ? ` ${entry.field_of_study}` : ""}
-                      </b>
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {entry.institution}
-                        {entry.end_year ? ` · ${entry.end_year}` : ""}
-                        {entry.grade ? ` · ${entry.grade}` : ""}
+            </CvSection>
+            {(!!cv.educations.length || !!cv.certifications.length) && (
+              <CvSection title="Education and certifications">
+                <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                  {cv.certifications.map((entry, index) => (
+                    <li key={`c-${index}`} className="flex gap-2">
+                      <CheckCircle2 className="text-primary mt-0.5 size-4 shrink-0" />
+                      <span>
+                        <b>{entry.name}</b>
+                        <span className="text-muted-foreground block text-xs">
+                          {[entry.issuer, entry.year].filter(Boolean).join(", ") || "Certification"}
+                        </span>
                       </span>
-                    </span>
-                  </li>
-                ))}
-                {cv.certifications.map((entry, index) => (
-                  <li key={`c-${index}`} className="flex gap-3">
-                    <CheckCircle2 className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                    <span>
-                      <b>{entry.name}</b>
-                      <span className="text-muted-foreground">
-                        {entry.issuer ? ` · ${entry.issuer}` : ""}
-                        {entry.year ? ` · ${entry.year}` : ""}
+                    </li>
+                  ))}
+                  {cv.educations.map((entry, index) => (
+                    <li key={`e-${index}`} className="flex gap-2">
+                      <GraduationCap className="text-primary mt-0.5 size-4 shrink-0" />
+                      <span>
+                        <b>
+                          {entry.qualification}
+                          {entry.field_of_study ? ` ${entry.field_of_study}` : ""}
+                        </b>
+                        <span className="text-muted-foreground block text-xs">
+                          {[entry.institution, entry.end_year, entry.grade].filter(Boolean).join(", ")}
+                        </span>
                       </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title="Skills, languages & preferences">
-              <div className="mb-4 flex flex-wrap gap-1.5">
-                {cv.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="bg-page text-ink-2 rounded-full border px-2.5 py-0.5 text-xs font-medium"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-              <dl className="grid gap-2 text-sm sm:grid-cols-[140px_minmax(0,1fr)]">
-                <dt className="text-muted-foreground">Languages</dt>
-                <dd>
-                  {cv.languages.map((entry) => `${entry.name} (${LANGUAGE_LEVEL_LABELS[entry.level]})`).join(", ") ||
-                    "–"}
-                </dd>
-                <dt className="text-muted-foreground">Job types</dt>
-                <dd>{cv.preferences.job_types.map((value) => JOB_TYPE_LABELS[value]).join(", ") || "–"}</dd>
-                <dt className="text-muted-foreground">Work modes</dt>
-                <dd>{cv.preferences.work_modes.map((value) => WORK_MODE_LABELS[value]).join(", ") || "–"}</dd>
-              </dl>
-            </Section>
+                    </li>
+                  ))}
+                </ul>
+              </CvSection>
+            )}
+            {!!cv.languages.length && (
+              <CvSection title="Languages">
+                <p className="text-ink-2 text-sm">
+                  {cv.languages.map((entry) => `${entry.name} (${LANGUAGE_LEVEL_LABELS[entry.level]})`).join(", ")}
+                </p>
+              </CvSection>
+            )}
           </StaggerItem>
 
           {cv.cv && (
-            <StaggerItem className="rounded-2xl border bg-white p-3 sm:p-4">
+            <StaggerItem id="cv" className="scroll-mt-24 rounded-[22px] border bg-white p-3 shadow-sm sm:p-4">
               <CvViewer
                 fileUrl={API_ENDPOINTS.client.unlockedCvFile(publicRef)}
                 htmlUrl={API_ENDPOINTS.client.unlockedCvHtml(publicRef)}
@@ -260,70 +311,87 @@ export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
           )}
         </Stagger>
 
-        <aside className="grid gap-4 lg:sticky lg:top-6">
-          <CandidateActions
-            publicRef={cv.public_ref}
-            firstName={cv.personal.first_name ?? "the candidate"}
-            status={cv.status}
-            workspace={cv.workspace}
-            roleHint={cv.target_roles[0] ?? null}
-          />
-          <div className="overflow-hidden rounded-2xl border bg-white">
-            <div className="from-brand-700 to-brand-900 bg-gradient-to-br p-5 text-white">
-              <p className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="size-4.5" /> Unlocked {formatDate(cv.unlocked_at)}
-              </p>
-              <p className="mt-1.5 text-[13.5px] text-teal-100/80">
-                {cv.unlocked_by ? `By ${cv.unlocked_by}. ` : ""}The candidate has been told your company unlocked their
-                CV.
-              </p>
-            </div>
-            <ul className="p-2">
-              {cv.personal.phone_no && (
-                <li>
-                  <a
+        <Stagger step={0.07} delay={0.1} className="grid grid-cols-[minmax(0,1fr)] gap-4">
+          <StaggerItem>
+            <Card id="contact" className="scroll-mt-24 gap-0 p-5">
+              <h3 className="text-[15px] font-bold">Contact {firstName}</h3>
+              <ul className="mt-2">
+                {cv.personal.phone_no && (
+                  <ContactRow
+                    icon={Phone}
+                    value={cv.personal.phone_no}
                     href={`tel:${cv.personal.phone_no}`}
-                    className="hover:bg-page flex items-center gap-3 rounded-xl p-3"
-                  >
-                    <span className="bg-brand-50 text-primary grid size-9 shrink-0 place-items-center rounded-lg">
-                      <Phone className="size-4" />
+                    label="Phone number"
+                  />
+                )}
+                <ContactRow icon={Mail} value={cv.personal.email} href={`mailto:${cv.personal.email}`} label="Email" />
+                {place && (
+                  <li className="flex items-center gap-3 py-2.75">
+                    <span className="bg-line-2 text-ink-2 grid size-8.5 shrink-0 place-items-center rounded-[10px]">
+                      <MapPin className="size-4" />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-bold tabular-nums">{cv.personal.phone_no}</span>
-                      <span className="text-muted-foreground text-xs">Call</span>
-                    </span>
-                  </a>
-                </li>
-              )}
-              <li>
+                    <span className="text-sm font-semibold">{place}</span>
+                  </li>
+                )}
+              </ul>
+              {cv.cv && (
                 <a
-                  href={`mailto:${cv.personal.email}`}
-                  className="hover:bg-page flex items-center gap-3 rounded-xl p-3"
+                  href="#cv"
+                  className="bg-page hover:border-primary/40 mt-3 flex items-center gap-3 rounded-[14px] border border-dashed p-3 transition-colors"
                 >
-                  <span className="bg-brand-50 text-primary grid size-9 shrink-0 place-items-center rounded-lg">
-                    <Mail className="size-4" />
+                  <span className="text-rose grid h-11.5 w-9.5 shrink-0 place-items-center rounded-[8px] bg-rose-50 text-[10px] font-extrabold">
+                    {cv.cv.mime_type === "application/pdf" ? "PDF" : <FileText className="size-4" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{cv.personal.email}</span>
-                    <span className="text-muted-foreground text-xs">Email</span>
+                    <b className="block truncate text-[13px]">{cv.cv.file_name}</b>
+                    <span className="text-muted-foreground text-xs">
+                      {[
+                        cv.cv.pages ? `${cv.cv.pages} page${cv.cv.pages === 1 ? "" : "s"}` : null,
+                        formatBytes(cv.cv.size_bytes),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                   </span>
                 </a>
-              </li>
-              {place && (
-                <li className="flex items-center gap-3 p-3">
-                  <span className="bg-page text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg">
-                    <MapPin className="size-4" />
-                  </span>
-                  <span className="text-sm font-semibold">{place}</span>
-                </li>
               )}
-            </ul>
-          </div>
-          <p className="text-muted-foreground px-1 text-xs">
-            This CV stays available to your company to view and download, even after your plan ends.
-          </p>
-        </aside>
+              <div className="mt-4 flex gap-2">
+                <MessageAction
+                  publicRef={cv.public_ref}
+                  firstName={firstName}
+                  threadId={cv.workspace.thread_id}
+                  className="flex-1"
+                />
+                {!hireBlock && <HireAction {...actionProps} />}
+              </div>
+              {hireBlock && (
+                <div className="mt-3 grid gap-2">
+                  <HireAction {...actionProps} />
+                </div>
+              )}
+              <p className="text-muted-foreground mt-4 border-t pt-3.5 text-xs">
+                The candidate was told your company unlocked their CV. It stays available to your team, even after your
+                plan ends.
+              </p>
+            </Card>
+          </StaggerItem>
+          <StaggerItem>
+            <ShortlistsCard publicRef={cv.public_ref} />
+          </StaggerItem>
+          <StaggerItem>
+            <TeamNotesCard publicRef={cv.public_ref} />
+          </StaggerItem>
+          <StaggerItem>
+            <SimilarCard publicRef={cv.public_ref} basePath="/dashboard/search" />
+          </StaggerItem>
+        </Stagger>
       </div>
     </div>
   );
+};
+
+export const UnlockedCvRoute = function () {
+  const { ref } = useParams<{ ref: string }>();
+
+  return <UnlockedCv key={ref} publicRef={ref} />;
 };
