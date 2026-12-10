@@ -60,8 +60,12 @@ const SECTIONS: LegalSection[] = [
           can only be invited on that domain, up to the seats in your plan.
         </li>
         <li>
-          Each plan gives the company a daily number of unlocks, shared by its team. Unused unlocks expire at midnight,
-          Lagos time. Unlocking a candidate again costs nothing.
+          Each plan gives the company a daily number of unlocks, shared by its team. Unused unlocks expire at 12:00 AM
+          West Africa Time (Nigeria) at the end of each day. Unlocking a candidate again costs nothing.
+        </li>
+        <li>
+          Within 14 working days of a plan starting, you can move to a higher plan on the same term by paying the
+          difference. The higher plan keeps the original end date.
         </li>
         <li>
           When a plan ends you keep read-only access to CVs you already unlocked, but cannot unlock new ones or send
@@ -77,13 +81,15 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Plans are monthly and priced in naira. You pay by bank transfer to the account shown when you subscribe and
-          upload the receipt in the app. Your plan starts when our team confirms the payment, which we aim to do within
-          24 hours. A payment we can&apos;t match is rejected with a reason so you can resend the right receipt.
+          Plans are priced in naira and sold by the day, week, month, quarter or year, as shown when you choose. You pay
+          by bank transfer to the account shown when you subscribe and upload the receipt in the app. Your plan starts
+          when our team confirms the payment, which we aim to do within 24 hours. A payment we can&apos;t match is
+          rejected with a reason so you can resend the right receipt.
         </p>
         <p>
-          Refunds are at our discretion and paid back by transfer; a refunded plan ends straight away. [Refund policy to
-          be confirmed.] Prices may change; a change applies from your next payment.
+          Refunds are granted only for duplicate transfers, where you have paid more than once for the same order. The
+          extra payment is sent back by bank transfer within 48 to 72 working hours. Changing your mind or your plan is
+          not a ground for a refund. Prices may change; a change applies from your next payment.
         </p>
       </>
     ),
@@ -114,7 +120,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         You can delete your account at any time from Settings. A company owner hands ownership to a teammate first. We
-        may close an account that breaks these terms. What happens to your data when an account closes is set out in the{" "}
+        may close an account that breaks these terms. Driving jobs are listed on Hire Drivers: we may close a candidate
+        account that is for driving work and send its owner there. What happens to your data when an account closes is
+        set out in the{" "}
         <Link href="/privacy#keep" className="text-primary font-semibold hover:underline">
           Privacy Policy
         </Link>

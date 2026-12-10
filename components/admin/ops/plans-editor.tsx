@@ -23,6 +23,8 @@ type Draft = Omit<
   | "active_subscriptions"
   | "updated_at"
   | "price"
+  | "daily_price"
+  | "weekly_price"
   | "seats"
   | "daily_unlocks"
   | "discount_percent"
@@ -30,6 +32,8 @@ type Draft = Omit<
   | "trial_unlocks"
 > & {
   price: string;
+  daily_price: string;
+  weekly_price: string;
   seats: string;
   daily_unlocks: string;
   discount_percent: string;
@@ -41,6 +45,8 @@ const toDraft = (plan: AdminPlan): Draft => ({
   name: plan.name,
   is_active: plan.is_active,
   price: plan.price === null ? "" : String(plan.price),
+  daily_price: plan.daily_price === null ? "" : String(plan.daily_price),
+  weekly_price: plan.weekly_price === null ? "" : String(plan.weekly_price),
   seats: String(plan.seats),
   daily_unlocks: String(plan.daily_unlocks),
   discount_percent: String(plan.discount_percent),
@@ -103,6 +109,8 @@ const EditPlan = function ({ plan, onClose }: { plan: AdminPlan; onClose: () => 
             name: draft.name.trim(),
             is_active: draft.is_active,
             price: draft.price === "" ? null : Number(draft.price),
+            daily_price: draft.daily_price === "" ? null : Number(draft.daily_price),
+            weekly_price: draft.weekly_price === "" ? null : Number(draft.weekly_price),
             seats: Number(draft.seats),
             daily_unlocks: Number(draft.daily_unlocks),
             discount_percent: Number(draft.discount_percent || 0),
@@ -132,7 +140,21 @@ const EditPlan = function ({ plan, onClose }: { plan: AdminPlan; onClose: () => 
             label="Discount %"
             value={draft.discount_percent}
             onChange={set("discount_percent")}
-            hint="Stored, not applied yet"
+            hint="Off quarterly and yearly terms"
+          />
+          <NumberField
+            label="Price per day"
+            prefix="₦"
+            value={draft.daily_price}
+            onChange={set("daily_price")}
+            hint="Empty means not offered"
+          />
+          <NumberField
+            label="Price per week"
+            prefix="₦"
+            value={draft.weekly_price}
+            onChange={set("weekly_price")}
+            hint="Empty means not offered"
           />
           <NumberField label="Seats" value={draft.seats} onChange={set("seats")} />
           <NumberField label="Unlocks per day" value={draft.daily_unlocks} onChange={set("daily_unlocks")} />
@@ -166,8 +188,9 @@ export const PlansEditor = function () {
         description="The four tiers clients can buy. Changes reach new orders and renewals only."
       />
 
-      <Notice tone="warning">
-        What the &quot;decrease&quot; applies to is still open with the client, so it isn&apos;t applied.
+      <Notice tone="brand">
+        Quarterly and yearly prices are worked out from the monthly price, less the discount. Daily and weekly are sold
+        only once you price them.
       </Notice>
 
       {!data ? (
@@ -210,7 +233,11 @@ export const PlansEditor = function () {
                 <li>
                   <b className="tabular-nums">{plan.seats}</b> seat{plan.seats === 1 ? "" : "s"}
                 </li>
-                <li>{plan.discount_percent}% &quot;decrease&quot; (not applied)</li>
+                <li>{plan.discount_percent}% off quarterly and yearly</li>
+                <li>
+                  Daily {plan.daily_price === null ? "not offered" : formatNairaFull(plan.daily_price)} · weekly{" "}
+                  {plan.weekly_price === null ? "not offered" : formatNairaFull(plan.weekly_price)}
+                </li>
                 <li>{plan.trial_days ? `${plan.trial_days}-day trial, ${plan.trial_unlocks} unlocks` : "No trial"}</li>
               </ul>
               <p className="text-subtle border-t pt-3 text-xs">

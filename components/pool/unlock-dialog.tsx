@@ -78,8 +78,7 @@ export const UnlockDialog = function ({ isOpen, onOpenChange, publicRef, title, 
       </dl>
       <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-xs">
         <Clock className="size-3.5 shrink-0" />
-        Your {quota.allowance} daily unlocks reset at {reset === "Midnight" ? "midnight" : reset} (in{" "}
-        {untilReset(quota.resets_at, now)}).
+        Your {quota.allowance} daily unlocks reset at {reset} (in {untilReset(quota.resets_at, now)}).
       </p>
       <p className="border-brand-100 bg-brand-50 text-ink-2 mt-4 rounded-[14px] border p-3.5 text-[13px]">
         You&apos;ll see the full CV, name, phone and email. The candidate is told that <b>{company}</b> unlocked them.

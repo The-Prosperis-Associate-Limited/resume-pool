@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "@/hooks/use-session";
 import { useGetData } from "@/hooks/use-get-data";
-import { formatDate, formatNairaFull, PAYMENT_TURNAROUND, resetLabel } from "@/lib/billing";
+import { formatDate, formatNairaFull, PAYMENT_TURNAROUND, periodOf, resetLabel } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { BillingOverview, Subscription } from "@/types/billing";
 import type { APIResponse, PaginatedResponse } from "@/types/response";
@@ -44,7 +44,9 @@ const CurrentPlan = function ({ overview }: { overview: BillingOverview }) {
         <p className="text-brand-200 text-xs font-bold tracking-[0.08em] uppercase">Current plan</p>
         <h2 className="mt-1.5 text-[26px] leading-tight font-extrabold tracking-[-0.035em]">{current.plan_name}</h2>
         <p className="mt-1 text-sm text-white/75">
-          {formatNairaFull(current.amount)} a month · {current.daily_unlocks} unlocks a day · {current.seats} seat
+          {formatNairaFull(current.amount)}{" "}
+          {current.is_upgrade ? "to upgrade" : `a ${periodOf(current.billing_period).per}`} · {current.daily_unlocks}{" "}
+          unlocks a day · {current.seats} seat
           {current.seats === 1 ? "" : "s"}
         </p>
         <div className="mt-5 max-w-md">
@@ -81,7 +83,7 @@ const CurrentPlan = function ({ overview }: { overview: BillingOverview }) {
           <span className="text-[11px] text-white/70">of {quota.allowance} left</span>
         </Ring>
         <p className="grid gap-0.5 text-xs text-white/70">
-          <span>Resets {reset === "Midnight" ? "at midnight" : `at ${reset}`}</span>
+          <span>Resets at {reset}</span>
           <span>Reopening an unlocked CV is free</span>
         </p>
       </div>
@@ -282,7 +284,7 @@ export const BillingPage = function () {
       <PageHeader
         eyebrow={company.name}
         title="Plan & billing"
-        description="Monthly plans paid by bank transfer. Unlocks are shared by your whole team."
+        description="Daily to yearly plans paid by bank transfer. Unlocks are shared by your whole team."
       />
 
       {!isOwner && (
@@ -318,6 +320,8 @@ export const BillingPage = function () {
               openCode={open?.plan_code ?? null}
               canChoose={!blockedReason}
               blockedReason={blockedReason}
+              currentPeriod={current?.billing_period ?? null}
+              upgrade={overview.upgrade}
             />
           </StaggerItem>
 

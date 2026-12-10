@@ -7,11 +7,12 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { useSubmitData } from "@/hooks/use-submit-data";
-import { formatNairaFull } from "@/lib/billing";
+import { formatDate, formatNairaFull, periodOf } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { Plan, PlanCode } from "@/types/billing";
+import type { BillingOverview, BillingPeriod, Plan, PlanCode } from "@/types/billing";
+import { PeriodPicker } from "./period-picker";
 
 interface Props {
   plans: Plan[];
@@ -19,21 +20,37 @@ interface Props {
   openCode: PlanCode | null;
   canChoose: boolean;
   blockedReason: string | null;
+  currentPeriod: BillingPeriod | null;
+  upgrade: BillingOverview["upgrade"];
 }
 
-export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blockedReason }: Props) {
+export const PlanGrid = function ({
+  plans,
+  currentCode,
+  openCode,
+  canChoose,
+  blockedReason,
+  currentPeriod,
+  upgrade,
+}: Props) {
   const [choosing, setChoosing] = useState<Plan | null>(null);
+  const [period, setPeriod] = useState<BillingPeriod>(currentPeriod ?? "MONTHLY");
+  const priceOf = (plan: Plan) => plan.periods?.find((entry) => entry.period === period)?.price ?? null;
+  const upgradeOf = (plan: Plan) =>
+    upgrade?.quotes.find((quote) => quote.plan_code === plan.code && quote.period === period) ?? null;
+  const per = periodOf(period).per;
 
-  const subscribe = useSubmitData<{ plan_code: PlanCode }>({
+  const subscribe = useSubmitData<{ plan_code: PlanCode; period: BillingPeriod }>({
     url: API_ENDPOINTS.client.subscribe,
     onSuccessMessage: "Order created. Transfer the amount below and upload your receipt.",
     onSuccess: () => setChoosing(null),
   });
 
   const actionFor = (plan: Plan) => {
-    if (!plan.available) return { label: "Price coming soon", disabled: true };
+    if (priceOf(plan) === null) return { label: "Price coming soon", disabled: true };
     if (plan.code === openCode) return { label: "Awaiting your payment", disabled: true };
     if (plan.code === currentCode) return { label: "Renew this plan", disabled: !canChoose };
+    if (upgradeOf(plan)) return { label: `Upgrade to ${plan.name}`, disabled: !canChoose };
     return { label: currentCode ? `Switch to ${plan.name}` : `Choose ${plan.name}`, disabled: !canChoose };
   };
 
@@ -45,7 +62,7 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
             {currentCode ? "Renew or change plan" : "Choose a plan"}
           </h2>
           <p className="text-muted-foreground text-[13px]">
-            Monthly, paid by bank transfer. Unlocks are shared by your whole team.
+            Paid by bank transfer. Unlocks are shared by your whole team.
           </p>
         </div>
         {blockedReason && (
@@ -53,15 +70,26 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
         )}
       </div>
 
+      <div className="mb-3.5 flex flex-wrap items-center gap-3">
+        <PeriodPicker plans={plans} value={period} onChange={setPeriod} />
+        {upgrade && upgrade.quotes.some((quote) => quote.period === period) && (
+          <p className="text-muted-foreground text-[13px]">
+            Upgrade by {formatDate(upgrade.until)} and pay only the difference.
+          </p>
+        )}
+      </div>
+
       <Stagger step={0.06} className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         {plans.map((plan) => {
           const action = actionFor(plan);
           const current = plan.code === currentCode;
+          const price = priceOf(plan);
+          const quote = upgradeOf(plan);
 
           return (
             <StaggerItem key={plan.code} className="h-full">
               <motion.article
-                whileHover={plan.available ? { y: -4 } : undefined}
+                whileHover={price !== null ? { y: -4 } : undefined}
                 transition={SPRING}
                 className={cn(
                   "hover:shadow-card relative flex h-full flex-col overflow-hidden rounded-[22px] border p-5.5 transition-shadow duration-300",
@@ -81,24 +109,32 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
                   {plan.seats === 1 ? "For one recruiter" : `For a team of up to ${plan.seats}`}
                 </p>
                 <p className="mt-4">
-                  {plan.price === null ? (
+                  {price === null ? (
                     <span className={cn("text-xl font-extrabold", current ? "text-white/80" : "text-muted-foreground")}>
                       To be confirmed
                     </span>
                   ) : (
                     <>
                       <span className="text-[26px] font-extrabold tracking-[-0.04em] tabular-nums">
-                        {formatNairaFull(plan.price)}
+                        {formatNairaFull(price)}
                       </span>
                       <span
                         className={cn("text-[13px] font-semibold", current ? "text-white/70" : "text-muted-foreground")}
                       >
                         {" "}
-                        / month
+                        / {per}
                       </span>
                     </>
                   )}
                 </p>
+                {periodOf(period).long && price !== null && plan.discount_percent > 0 && (
+                  <p className={cn("mt-1 text-xs font-bold", current ? "text-brand-300" : "text-success")}>
+                    {plan.discount_percent}% less than paying monthly
+                  </p>
+                )}
+                {quote && (
+                  <p className="text-primary mt-1 text-xs font-bold">Upgrade now for {formatNairaFull(quote.amount)}</p>
+                )}
                 <ul
                   className={cn(
                     "my-5 grid gap-2.25 text-[13px] [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
@@ -118,11 +154,11 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
                     <Check /> Unlocked CVs stay yours
                   </li>
                   <li>
-                    <Clock /> Unused unlocks reset at midnight
+                    <Clock /> Unused unlocks expire 12:00 AM Lagos time
                   </li>
                 </ul>
                 <Button
-                  variant={current ? "white" : plan.available && !action.disabled ? "default" : "secondary"}
+                  variant={current ? "white" : price !== null && !action.disabled ? "default" : "secondary"}
                   className="mt-auto w-full"
                   disabled={action.disabled}
                   onClick={() => setChoosing(plan)}
@@ -138,20 +174,28 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
       <ConfirmDialog
         isOpen={!!choosing}
         onOpenChange={(open) => !open && setChoosing(null)}
-        title={choosing ? `Choose ${choosing.name} for ${formatNairaFull(choosing.price ?? 0)} a month?` : ""}
+        title={
+          !choosing
+            ? ""
+            : upgradeOf(choosing)
+              ? `Upgrade to ${choosing.name} for ${formatNairaFull(upgradeOf(choosing)!.amount)}?`
+              : `Choose ${choosing.name} for ${formatNairaFull(priceOf(choosing) ?? 0)} a ${per}?`
+        }
         description={
           choosing
-            ? currentCode && choosing.code !== currentCode
-              ? `${choosing.name} starts as soon as we confirm your transfer, and your current plan ends then. Days left on it aren't carried over.`
-              : currentCode
-                ? "Your renewal starts the day your current plan ends, so there's no gap and no overlap."
-                : "We'll give you the account to transfer into and a reference. Your plan starts once we confirm the payment."
+            ? upgradeOf(choosing)
+              ? `You pay the difference only. ${choosing.name} starts when we confirm your transfer and ends on the same date as your current plan.`
+              : currentCode && choosing.code !== currentCode
+                ? `${choosing.name} starts as soon as we confirm your transfer, and your current plan ends then. Days left on it aren't carried over.`
+                : currentCode
+                  ? "Your renewal starts the day your current plan ends, so there's no gap and no overlap."
+                  : "We'll give you the account to transfer into and a reference. Your plan starts once we confirm the payment."
             : undefined
         }
         confirmLabel="Continue to payment"
         icon={Unlock}
         isLoading={subscribe.isPending}
-        onConfirm={() => choosing && subscribe.mutate({ plan_code: choosing.code })}
+        onConfirm={() => choosing && subscribe.mutate({ plan_code: choosing.code, period })}
       />
     </section>
   );

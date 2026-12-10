@@ -168,6 +168,7 @@ export const API_ENDPOINTS = {
     reinstateCompany: (id: string) => `/admin/companies/${id}/reinstate`,
     candidates: "/admin/candidates",
     candidate: (ref: string) => `/admin/candidates/${ref}`,
+    redirectDriver: (ref: string) => `/admin/candidates/${ref}/redirect-driver`,
     moderateCandidate: (ref: string) => `/admin/candidates/${ref}/moderate`,
     clients: "/admin/clients",
     client: (id: string) => `/admin/clients/${id}`,

@@ -10,7 +10,14 @@ import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { useSubmitData } from "@/hooks/use-submit-data";
-import { formatDateTime, formatNairaFull, PAYMENT_TURNAROUND, RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/billing";
+import {
+  formatDateTime,
+  formatNairaFull,
+  PAYMENT_TURNAROUND,
+  periodOf,
+  RECEIPT_MAX_BYTES,
+  RECEIPT_TYPES,
+} from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { SPRING } from "@/lib/motion";
 import { showToast } from "@/lib/show-toast";
@@ -120,7 +127,9 @@ export const PaymentOrder = function ({ order, account }: { order: Subscription;
             {inReview ? "Payment received" : "Pay by transfer"}
           </p>
           <h2 className="mt-1 text-lg font-extrabold tracking-tight">
-            {order.plan_name} plan · {formatNairaFull(order.amount)}
+            {order.plan_name}{" "}
+            {order.is_upgrade ? "upgrade" : `${periodOf(order.billing_period).label.toLowerCase()} plan`} ·{" "}
+            {formatNairaFull(order.amount)}
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
             {inReview

@@ -62,7 +62,8 @@ export const PaymentQueue = function () {
                   <div className="min-w-0">
                     <p className="truncate font-bold">{item.company.name}</p>
                     <p className="text-muted-foreground truncate text-sm">
-                      {item.subscription.plan_name} ·{" "}
+                      {item.subscription.plan_name}{" "}
+                      {item.subscription.is_upgrade ? "upgrade" : item.subscription.billing_period.toLowerCase()} ·{" "}
                       <span className="font-mono text-xs">{item.subscription.reference}</span> ·{" "}
                       {item.submitted_by?.name ?? item.submitted_by?.email ?? "Attached by an admin"}
                     </p>
