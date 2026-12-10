@@ -49,7 +49,7 @@ export function FormTextarea<TFieldValues extends FieldValues>({
                 <span>{hint}</span>
                 {maxLength && (
                   <span
-                    className={cn("tabular-nums", length > maxLength * 0.9 && "text-amber-600")}
+                    className={cn("tabular-nums", length > maxLength * 0.9 && "text-warn")}
                   >{`${length}/${maxLength}`}</span>
                 )}
               </span>

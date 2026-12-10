@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { FormChips } from "@/components/form/form-chips";
 import { FormInput } from "@/components/form/form-input";
 import { FormTextarea } from "@/components/form/form-textarea";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Notice } from "@/components/shared/notice";
 import { useCandidateProfile } from "@/hooks/use-candidate-profile";
@@ -43,7 +43,7 @@ export default function HeadlineStepPage() {
   });
 
   return (
-    <OnboardingShell step="HEADLINE">
+    <>
       <StepHeader
         step="HEADLINE"
         title="Your headline and target roles"
@@ -86,6 +86,6 @@ export default function HeadlineStepPage() {
         label="Continue to experience"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

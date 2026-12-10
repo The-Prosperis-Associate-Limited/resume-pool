@@ -61,3 +61,5 @@ export const formatBytes = (bytes: number) =>
 
 // PLACEHOLDER until the client confirms the review turnaround (server CLAUDE.md, "Still to ask the client").
 export const REVIEW_TURNAROUND = "within 2 working days";
+
+export const reviewTurnaround = (hours: number | null) => (hours ? `within ${hours} hours` : REVIEW_TURNAROUND);

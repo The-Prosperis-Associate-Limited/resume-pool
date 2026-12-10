@@ -1,13 +1,14 @@
 "use client";
 
 import { CheckCircle2, Eye, Info, Sparkles, Upload, Wand2 } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Swap } from "@/components/motion/motion-primitives";
 import { AppDropzone } from "@/components/shared/app-dropzone";
+import { AppTabs } from "@/components/shared/app-tabs";
 import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
@@ -17,7 +18,6 @@ import { SPRING } from "@/lib/motion";
 import { returnPath } from "@/hooks/use-save-onboarding-step";
 import { formatBytes, nextPath, ONBOARDING_STEPS } from "@/lib/onboarding";
 import { showToast } from "@/lib/show-toast";
-import { cn } from "@/lib/utils";
 
 type Mode = "upload" | "build";
 
@@ -45,42 +45,38 @@ export default function CvStepPage() {
   const next = () => router.push(returnPath(nextPath("CV")));
 
   return (
-    <OnboardingShell step="CV">
+    <>
       <StepHeader
         step="CV"
         title="Add your CV"
         lead="Companies see your CV after they unlock your profile. Upload your own, or let us build a clean one from what you've told us."
       />
 
-      <LayoutGroup>
-        <div role="tablist" className="bg-page mb-6 grid grid-cols-2 gap-1 rounded-xl border p-1">
-          {(["upload", "build"] as const).map((entry) => (
-            <button
-              key={entry}
-              type="button"
-              role="tab"
-              aria-selected={mode === entry}
-              onClick={() => setChosen(entry)}
-              className={cn(
-                "relative h-11 rounded-lg text-sm font-semibold transition-colors",
-                mode === entry ? "text-brand-700" : "text-muted-foreground",
-              )}
-            >
-              {mode === entry && (
-                <motion.span
-                  layoutId="cv-mode"
-                  transition={SPRING}
-                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
-                />
-              )}
-              <span className="relative inline-flex items-center gap-2">
-                {entry === "upload" ? <Upload className="size-4" /> : <Wand2 className="size-4" />}
-                {entry === "upload" ? "Upload my CV" : "Build one for me"}
-              </span>
-            </button>
-          ))}
-        </div>
-      </LayoutGroup>
+      <AppTabs<Mode>
+        fill
+        className="mb-6"
+        value={mode}
+        onValueChange={setChosen}
+        tabs={[
+          {
+            value: "upload",
+            label: (
+              <>
+                <Upload className="size-4" /> Upload my CV
+              </>
+            ),
+          },
+          {
+            value: "build",
+            label: (
+              <>
+                <Wand2 className="size-4" /> Build one for me
+              </>
+            ),
+          },
+        ]}
+        listClassName="h-11! [&_button]:h-9.5 [&_button]:text-[13.5px]"
+      />
 
       <Swap swapKey={mode}>
         {mode === "upload" ? (
@@ -102,19 +98,16 @@ export default function CvStepPage() {
             }}
           />
         ) : (
-          <div className="bg-brand-50 border-brand-600/15 rounded-2xl border p-5 sm:p-6">
-            <Sparkles className="text-primary size-6" />
+          <div className="bg-brand-50 border-brand-600/15 rounded-[18px] border p-5 sm:p-6">
+            <span className="text-primary grid size-11 place-items-center rounded-[13px] bg-white shadow-xs">
+              <Sparkles className="size-5" />
+            </span>
             <p className="mt-3 font-bold">We&apos;ll lay out your CV from your profile</p>
             <p className="text-ink-2 mt-1 text-sm">
               Your name, contact details, experience, education, certifications, skills and languages, on a clean
               one-page design. It&apos;s rebuilt when you submit, so later edits are always included.
             </p>
-            <Button
-              type="button"
-              className="mt-4 h-11 rounded-xl px-5"
-              isLoading={build.isPending}
-              onClick={() => build.mutate()}
-            >
+            <Button type="button" size="lg" className="mt-4" isLoading={build.isPending} onClick={() => build.mutate()}>
               <Wand2 /> {cv?.source === "BUILT" ? "Rebuild my CV" : "Build my CV"}
             </Button>
           </div>
@@ -129,15 +122,15 @@ export default function CvStepPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={SPRING}
-            className="mt-4 flex flex-wrap items-center gap-3.5 rounded-xl border p-3.5"
+            className="mt-4 flex flex-wrap items-center gap-3.5 rounded-[14px] border p-3.5 shadow-xs"
           >
-            <span className="relative grid h-12 w-10.5 shrink-0 place-items-center rounded-lg bg-red-50 text-[10.5px] font-extrabold text-red-700">
+            <span className="bg-danger-50 text-destructive relative grid h-12 w-10.5 shrink-0 place-items-center rounded-lg text-[10.5px] font-extrabold">
               {FILE_LABEL[cv.mime_type] ?? (cv.mime_type.includes("word") ? "DOCX" : "FILE")}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <b className="text-sm break-all">{cv.file_name}</b>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                <b className="text-sm break-words">{cv.file_name}</b>
+                <span className="bg-success-50 text-success inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold">
                   <CheckCircle2 className="size-3.5" /> {cv.source === "BUILT" ? "Built" : "Uploaded"}
                 </span>
               </div>
@@ -162,7 +155,7 @@ export default function CvStepPage() {
             {tip.ok ? (
               <CheckCircle2 className="text-primary mt-px size-4 shrink-0" />
             ) : (
-              <Info className="mt-px size-4 shrink-0 text-amber-600" />
+              <Info className="text-warn mt-px size-4 shrink-0" />
             )}
             {tip.text}
           </p>
@@ -174,6 +167,6 @@ export default function CvStepPage() {
       </Notice>
 
       <StepActions backHref={ONBOARDING_STEPS[5].path} label="Continue to privacy" disabled={!cv} onClick={next} />
-    </OnboardingShell>
+    </>
   );
 }

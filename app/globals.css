@@ -226,6 +226,9 @@
 }
 
 @layer components {
+  .preview-redacted {
+    background: repeating-linear-gradient(90deg, var(--border) 0 6px, var(--line-2) 6px 10px);
+  }
   .quota-card {
     background: radial-gradient(140% 120% at 100% 0%, var(--brand-500) 0%, var(--brand-700) 48%, var(--brand-900) 100%);
   }

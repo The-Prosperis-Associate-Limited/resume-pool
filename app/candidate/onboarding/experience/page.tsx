@@ -7,7 +7,7 @@ import { get, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
 import { FormMonthPicker } from "@/components/form/form-month-picker";
 import { FormTextarea } from "@/components/form/form-textarea";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { AddRowButton, RepeatRow, StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Collapse } from "@/components/motion/motion-primitives";
 import { Notice } from "@/components/shared/notice";
@@ -75,7 +75,7 @@ export default function ExperienceStepPage() {
   const listError = (get(errors, "experiences") as { message?: string } | undefined)?.message;
 
   return (
-    <OnboardingShell step="EXPERIENCE">
+    <>
       <StepHeader
         step="EXPERIENCE"
         title="Your work experience"
@@ -187,6 +187,6 @@ export default function ExperienceStepPage() {
         label="Continue to education"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

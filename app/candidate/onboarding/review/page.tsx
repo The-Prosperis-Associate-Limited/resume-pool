@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowRight, Pencil } from "lucide-react";
+import { CircleDashed, CircleCheck, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppInput } from "@/components/shared/app-input";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { StepIssueList } from "@/components/onboarding/step-issue-list";
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { Notice } from "@/components/shared/notice";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
+import { usePublicData } from "@/hooks/use-public-data";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { errorMessage } from "@/lib/handle-errors";
 import { showToast } from "@/lib/show-toast";
@@ -22,7 +23,7 @@ import {
   JOB_TYPE_LABELS,
   LANGUAGE_LEVEL_LABELS,
   ONBOARDING_STEPS,
-  REVIEW_TURNAROUND,
+  reviewTurnaround,
   WORK_MODE_LABELS,
 } from "@/lib/onboarding";
 import type { OnboardingStep, OwnProfile } from "@/types/candidate";
@@ -69,6 +70,7 @@ export default function ReviewStepPage() {
   const router = useRouter();
   const { data } = useCandidateProfile();
   const options = useOnboardingOptions();
+  const { reviewHours } = usePublicData();
   const [consent, setConsent] = useState(false);
   const [failures, setFailures] = useState<NonNullable<APIErrorBody["errors"]>>([]);
 
@@ -91,11 +93,11 @@ export default function ReviewStepPage() {
   const rows = data ? rowsFor(data.profile) : null;
 
   return (
-    <OnboardingShell step="REVIEW">
+    <>
       <StepHeader
         step="REVIEW"
         title="Check everything, then submit"
-        lead={`Our team reviews every profile before it goes live, usually ${REVIEW_TURNAROUND}. You'll get an email either way.`}
+        lead={`Our team reviews every profile before it goes live, usually ${reviewTurnaround(reviewHours)}. You'll get an email either way.`}
       />
 
       <Notice tone="danger" show={!!rejection?.length} className="mb-5">
@@ -114,13 +116,18 @@ export default function ReviewStepPage() {
       </Notice>
 
       {rows && (
-        <Stagger step={0.04} className="divide-y rounded-2xl border">
+        <Stagger step={0.04} className="divide-line-2 divide-y rounded-[14px] border shadow-xs">
           {ONBOARDING_STEPS.map((entry) => (
             <StaggerItem key={entry.step} className="flex items-start gap-3 p-4">
+              {rows[entry.step] && !issues.some((issue) => issue.step === entry.step) ? (
+                <CircleCheck className="text-success mt-0.5 size-4.5 shrink-0" />
+              ) : (
+                <CircleDashed className="text-warn mt-0.5 size-4.5 shrink-0" />
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{entry.label}</p>
                 <p className="text-muted-foreground mt-0.5 text-[13px] break-words">
-                  {rows[entry.step] || <span className="text-amber-700">Not filled in yet</span>}
+                  {rows[entry.step] || <span className="text-warn">Not filled in yet</span>}
                 </p>
               </div>
               <Link
@@ -134,7 +141,7 @@ export default function ReviewStepPage() {
         </Stagger>
       )}
 
-      <div className="bg-page mt-6 rounded-2xl border p-4">
+      <div className="bg-brand-50 border-brand-600/15 mt-6 rounded-[14px] border p-4">
         <AppInput
           type="checkbox"
           checked={consent}
@@ -148,14 +155,12 @@ export default function ReviewStepPage() {
         label="Submit for review"
         isLoading={isPending}
         disabled={!consent || issues.length > 0 || !options}
+        note="Hidden until approved"
         onClick={() => {
           setFailures([]);
           mutate();
         }}
       />
-      <p className="text-muted-foreground mt-3 flex items-center justify-end gap-1 text-xs">
-        Your profile stays hidden until it&apos;s approved <ArrowRight className="size-3" />
-      </p>
-    </OnboardingShell>
+    </>
   );
 }

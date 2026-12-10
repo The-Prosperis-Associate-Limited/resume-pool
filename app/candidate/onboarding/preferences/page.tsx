@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
 import { FormToggleGroup } from "@/components/form/form-toggle-group";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { useCandidateProfile } from "@/hooks/use-candidate-profile";
 import { useFormSeed } from "@/hooks/use-form-seed";
@@ -56,7 +56,7 @@ export default function PreferencesStepPage() {
   });
 
   return (
-    <OnboardingShell step="PREFERENCES">
+    <>
       <StepHeader
         step="PREFERENCES"
         title="What you're looking for"
@@ -124,6 +124,6 @@ export default function PreferencesStepPage() {
         label="Continue to your CV"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

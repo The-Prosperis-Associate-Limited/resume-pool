@@ -5,7 +5,7 @@ import { Phone } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
 import { FormSelect } from "@/components/form/form-select";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { PhotoField } from "@/components/onboarding/photo-field";
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
@@ -46,7 +46,7 @@ export default function PersonalStepPage() {
   });
 
   return (
-    <OnboardingShell step="PERSONAL">
+    <>
       <StepHeader
         step="PERSONAL"
         title="Tell us about you"
@@ -100,6 +100,6 @@ export default function PersonalStepPage() {
         </div>
       </form>
       <StepActions formId="step-form" label="Continue to headline" isLoading={isPending} />
-    </OnboardingShell>
+    </>
   );
 }

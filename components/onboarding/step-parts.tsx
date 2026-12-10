@@ -20,9 +20,9 @@ export const StepHeader = function ({ step, title, lead }: HeaderProps) {
   return (
     <div className="mb-6 sm:mb-7">
       <span className="bg-brand-50 text-brand-700 inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold">
-        {step === "REVIEW" ? "Review" : `Step ${index + 1}`}
+        {step === "REVIEW" ? "Last step" : `Step ${index + 1} of ${ONBOARDING_STEPS.length}`}
       </span>
-      <h1 className="mt-3.5 text-2xl font-extrabold tracking-tight sm:text-[26px]">{title}</h1>
+      <h1 className="mt-3.5 text-2xl font-extrabold tracking-[-0.035em] sm:text-[28px]">{title}</h1>
       <p className="text-muted-foreground mt-1.5 text-[15px]">{lead}</p>
     </div>
   );
@@ -34,14 +34,15 @@ interface ActionsProps {
   label: string;
   isLoading?: boolean;
   disabled?: boolean;
+  note?: React.ReactNode;
   onClick?: () => void;
 }
 
-export const StepActions = function ({ backHref, formId, label, isLoading, disabled, onClick }: ActionsProps) {
+export const StepActions = function ({ backHref, formId, label, isLoading, disabled, note, onClick }: ActionsProps) {
   return (
-    <div className="mt-8 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-between">
+    <div className="border-line-2 -mx-5 mt-8 -mb-5 flex flex-col-reverse gap-3 rounded-b-[18px] border-t bg-slate-50/60 px-5 py-4 sm:-mx-8 sm:-mb-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
       {backHref ? (
-        <Button asChild variant="outline" className="h-11 rounded-xl px-5">
+        <Button asChild variant="outline" size="lg">
           <Link href={backHref}>
             <ArrowLeft /> Back
           </Link>
@@ -55,10 +56,12 @@ export const StepActions = function ({ backHref, formId, label, isLoading, disab
         onClick={onClick}
         isLoading={isLoading}
         disabled={disabled}
-        className="h-11 rounded-xl px-6"
+        size="lg"
+        className="group sm:order-last"
       >
-        {label} <ArrowRight />
+        {label} <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
       </Button>
+      {note && <p className="text-muted-foreground text-xs sm:ml-auto sm:text-right">{note}</p>}
     </div>
   );
 };
@@ -78,7 +81,7 @@ export const RepeatRow = function ({ title, subtitle, onRemove, children }: RowP
       initial="hidden"
       animate="show"
       exit="exit"
-      className="rounded-2xl border p-4 sm:p-5"
+      className="rounded-[14px] border p-4 shadow-xs sm:p-5"
     >
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -105,7 +108,13 @@ export const RepeatRow = function ({ title, subtitle, onRemove, children }: RowP
 
 export const AddRowButton = function ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button type="button" variant="outline" onClick={onClick} className="h-11 w-full rounded-xl border-dashed">
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      onClick={onClick}
+      className="text-primary hover:border-primary hover:bg-brand-50 w-full border-dashed"
+    >
       <Plus /> {children}
     </Button>
   );

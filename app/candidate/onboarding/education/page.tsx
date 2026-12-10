@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence } from "motion/react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { AddRowButton, RepeatRow, StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { useCandidateProfile } from "@/hooks/use-candidate-profile";
 import { useFormSeed } from "@/hooks/use-form-seed";
@@ -68,7 +68,7 @@ export default function EducationStepPage() {
   });
 
   return (
-    <OnboardingShell step="EDUCATION">
+    <>
       <StepHeader
         step="EDUCATION"
         title="Education and certifications"
@@ -209,6 +209,6 @@ export default function EducationStepPage() {
         label="Continue to skills"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

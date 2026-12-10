@@ -6,7 +6,7 @@ import { get, useFieldArray, useForm } from "react-hook-form";
 import { FormChips } from "@/components/form/form-chips";
 import { FormInput } from "@/components/form/form-input";
 import { FormSelect } from "@/components/form/form-select";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { AddRowButton, RepeatRow, StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Notice } from "@/components/shared/notice";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
@@ -54,7 +54,7 @@ export default function SkillsStepPage() {
   const languageError = (get(errors, "languages") as { message?: string } | undefined)?.message;
 
   return (
-    <OnboardingShell step="SKILLS">
+    <>
       <StepHeader
         step="SKILLS"
         title="Skills and languages"
@@ -119,6 +119,6 @@ export default function SkillsStepPage() {
         label="Continue to preferences"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

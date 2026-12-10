@@ -5,7 +5,7 @@ import { EyeOff, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { FormChips } from "@/components/form/form-chips";
-import { OnboardingShell } from "@/components/onboarding/onboarding-shell";
+
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
 import { useFormSeed } from "@/hooks/use-form-seed";
@@ -40,15 +40,15 @@ export default function PrivacyStepPage() {
   });
 
   return (
-    <OnboardingShell step="PRIVACY">
+    <>
       <StepHeader
         step="PRIVACY"
         title="Privacy and consent"
         lead="You decide who can find you. Hidden companies never see your profile in search, even anonymised."
       />
       <form id="step-form" noValidate onSubmit={handleSubmit((values) => save(values))} className="grid gap-6">
-        <div className="flex gap-3.5 rounded-2xl border p-4">
-          <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+        <div className="flex gap-3.5 rounded-[14px] border p-4 shadow-xs">
+          <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-[11px]">
             <EyeOff className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -65,8 +65,8 @@ export default function PrivacyStepPage() {
             />
           </div>
         </div>
-        <div className="flex gap-3.5 rounded-2xl border p-4">
-          <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-xl">
+        <div className="flex gap-3.5 rounded-[14px] border p-4 shadow-xs">
+          <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-[11px]">
             <ShieldCheck className="size-5" />
           </span>
           <div className="min-w-0 text-sm">
@@ -88,6 +88,6 @@ export default function PrivacyStepPage() {
         label="Review my profile"
         isLoading={isPending}
       />
-    </OnboardingShell>
+    </>
   );
 }

@@ -15,10 +15,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCandidateProfile } from "@/hooks/use-candidate-profile";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { greeting } from "@/lib/dashboard";
-import { ONBOARDING_STEPS, REVIEW_TURNAROUND } from "@/lib/onboarding";
+import { usePublicData } from "@/hooks/use-public-data";
+import { ONBOARDING_STEPS, reviewTurnaround } from "@/lib/onboarding";
 import type { CandidateProfileResponse } from "@/types/candidate";
 
 const Hero = function ({ data }: { data: CandidateProfileResponse }) {
+  const turnaround = reviewTurnaround(usePublicData().reviewHours);
   const { profile } = data;
   const name = profile.personal.first_name ?? "there";
 
@@ -62,8 +64,8 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
           </h1>
           <p className="text-muted-foreground mt-1">
             {changed
-              ? `You changed your ${data.review?.kind === "CV_CHANGED" ? "CV" : "core details"}, so your profile is out of the pool until a reviewer checks it, usually ${REVIEW_TURNAROUND}.`
-              : `We check every profile and CV by hand, usually ${REVIEW_TURNAROUND}. We'll email you the moment it's live, or tell you exactly what to change.`}
+              ? `You changed your ${data.review?.kind === "CV_CHANGED" ? "CV" : "core details"}, so your profile is out of the pool until a reviewer checks it, usually ${turnaround}.`
+              : `We check every profile and CV by hand, usually ${turnaround}. We'll email you the moment it's live, or tell you exactly what to change.`}
           </p>
           <ul className="text-ink-2 [&_svg]:text-primary mt-4 grid gap-2 text-sm [&_li]:flex [&_li]:items-center [&_li]:gap-2.5 [&_svg]:size-4">
             <li>
@@ -77,7 +79,7 @@ const Hero = function ({ data }: { data: CandidateProfileResponse }) {
                 : ""}
             </li>
             <li>
-              <Hourglass /> Reviewed {REVIEW_TURNAROUND}
+              <Hourglass /> Reviewed {turnaround}
             </li>
             <li>
               <Clock /> Your public reference is <b>{profile.public_ref}</b>
