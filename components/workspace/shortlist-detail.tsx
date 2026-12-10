@@ -1,71 +1,24 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Pencil, UserX, X } from "lucide-react";
+import { Pencil, Search, UserX, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ShortlistArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { CvTopBar } from "@/components/pool/cv-parts";
 import { PoolResultCard } from "@/components/pool/pool-result-card";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/shared/status-badge";
+import { PageHeader } from "@/components/shared/page-header";
+import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { formatDate } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import { initialsOf } from "@/lib/messaging";
 import type { ShortlistEntry, ShortlistPage } from "@/types/workspace";
 import { ShortlistNameDialog } from "./shortlists-page";
-
-const EntryCard = function ({ entry }: { entry: ShortlistEntry }) {
-  if (entry.identity && entry.preview) {
-    const name = entry.identity.name ?? entry.public_ref;
-    return (
-      <Link
-        href={`/dashboard/unlocked/${entry.public_ref}`}
-        className="hover:border-brand-600/40 flex h-full items-center gap-3.5 rounded-2xl border border-teal-200 bg-white p-5 transition-colors"
-      >
-        {entry.identity.photo_url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary url, not a static asset
-          <img src={entry.identity.photo_url} alt="" className="size-11 shrink-0 rounded-full object-cover" />
-        ) : (
-          <span className="bg-primary grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white">
-            {initialsOf(name)}
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <b className="truncate">{name}</b>
-            {entry.status && entry.status !== "LIVE" && <StatusBadge status={entry.status} />}
-          </span>
-          <span className="text-muted-foreground block truncate text-sm">
-            {entry.preview.headline ?? entry.preview.target_roles[0]}
-          </span>
-          <span className="text-muted-foreground block text-xs">{entry.public_ref} · Unlocked</span>
-        </span>
-        <ArrowRight className="text-faint size-4 shrink-0" />
-      </Link>
-    );
-  }
-
-  if (entry.preview) {
-    return (
-      <PoolResultCard candidate={{ ...entry.preview, match: null }} href={`/dashboard/search/${entry.public_ref}`} />
-    );
-  }
-
-  return (
-    <div className="bg-page text-muted-foreground flex h-full items-center gap-3 rounded-2xl border border-dashed p-5 text-sm">
-      <UserX className="size-5 shrink-0" />
-      <span>
-        <b className="text-ink-2">{entry.public_ref}</b> is no longer in the pool. They may have paused, been hired or
-        hidden their profile from your company.
-      </span>
-    </div>
-  );
-};
 
 const Entry = function ({ shortlistId, entry }: { shortlistId: string; entry: ShortlistEntry }) {
   const [removing, setRemoving] = useState(false);
@@ -75,34 +28,53 @@ const Entry = function ({ shortlistId, entry }: { shortlistId: string; entry: Sh
     onSuccessMessage: "Removed from the shortlist",
     onSuccess: () => setRemoving(false),
   });
+  const name = entry.identity?.name ?? entry.public_ref;
+
+  const footer = (
+    <div className="text-muted-foreground flex items-center justify-between gap-2 text-xs">
+      <span className="truncate">
+        Added {formatDate(entry.added_at)}
+        {entry.added_by ? ` by ${entry.added_by}` : ""}
+      </span>
+      <Button variant="ghost" size="xs" className="text-muted-foreground shrink-0" onClick={() => setRemoving(true)}>
+        <X /> Remove
+      </Button>
+    </div>
+  );
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-1.5">
-      <EntryCard entry={entry} />
-      <div className="text-muted-foreground flex items-center justify-between gap-2 px-1 text-xs">
-        <span className="truncate">
-          Added {formatDate(entry.added_at)}
-          {entry.added_by ? ` by ${entry.added_by}` : ""}
-        </span>
-        <button
-          type="button"
-          onClick={() => setRemoving(true)}
-          className="hover:text-foreground inline-flex shrink-0 items-center gap-1 font-semibold"
-        >
-          <X className="size-3.5" /> Remove
-        </button>
-      </div>
+    <>
+      {entry.preview ? (
+        <PoolResultCard
+          candidate={{ ...entry.preview, unlocked: entry.unlocked, match: null, identity: entry.identity }}
+          href={entry.unlocked ? `/dashboard/unlocked/${entry.public_ref}` : `/dashboard/search/${entry.public_ref}`}
+          footer={footer}
+        />
+      ) : (
+        <div className="bg-page rounded-[18px] border border-dashed px-4.5 py-4">
+          <div className="text-muted-foreground flex items-start gap-3 text-[13px]">
+            <span className="grid size-9.5 shrink-0 place-items-center rounded-[12px] border border-dashed bg-white">
+              <UserX className="size-4" />
+            </span>
+            <p>
+              <b className="text-ink-2">{entry.public_ref}</b> is no longer in the pool. They may have paused, been
+              hired or hidden their profile from your company.
+            </p>
+          </div>
+          <div className="border-line-2 -mx-4.5 mt-3.5 -mb-4 border-t px-4.5 py-2.5">{footer}</div>
+        </div>
+      )}
       <ConfirmDialog
         isOpen={removing}
         onOpenChange={setRemoving}
-        title={`Remove ${entry.identity?.name ?? entry.public_ref}?`}
+        title={`Remove ${name}?`}
         description="They come off this shortlist for your whole team. You can add them back at any time."
         confirmLabel="Remove"
         icon={X}
         onConfirm={() => remove.mutate()}
         isLoading={remove.isPending}
       />
-    </div>
+    </>
   );
 };
 
@@ -114,22 +86,17 @@ export const ShortlistDetail = function ({ id }: { id: string }) {
     staleTime: 0,
     silentErrors: true,
     retry: false,
+    keepPrevious: true,
   });
 
-  const back = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit rounded-lg">
-      <Link href="/dashboard/shortlists">
-        <ArrowLeft /> Shortlists
-      </Link>
-    </Button>
-  );
+  const back = { href: "/dashboard/shortlists", label: "Shortlists" };
 
   if (error) {
     return (
-      <div className="grid gap-4">
-        {back}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+        <CvTopBar back={back} current="Not found" />
         <EmptyState
-          art={<ShortlistArt className="size-28" />}
+          art={<ShortlistArt className="h-24 w-32" />}
           title="This shortlist isn't available"
           description={error.message}
         />
@@ -139,53 +106,56 @@ export const ShortlistDetail = function ({ id }: { id: string }) {
 
   if (!data) {
     return (
-      <div className="grid gap-4">
-        {back}
+      <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)] gap-5">
+        <Skeleton className="h-5 w-48" />
         <Skeleton className="h-9 w-64" />
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-56 rounded-2xl" />
-          ))}
-        </div>
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="h-40 rounded-[18px]" />
+        ))}
       </div>
     );
   }
 
   const { shortlist } = data;
+  const unlocked = shortlist.unlocked ?? data.data.filter((entry) => entry.unlocked).length;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      {back}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-extrabold tracking-tight">{shortlist.name}</h1>
-          <p className="text-muted-foreground mt-1">
+    <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)] gap-5">
+      <CvTopBar back={back} current={shortlist.name} />
+      <PageHeader
+        title={<span className="line-clamp-2 break-words">{shortlist.name}</span>}
+        description={
+          <>
             {shortlist.count} candidate{shortlist.count === 1 ? "" : "s"}
-            {shortlist.created_by ? ` · Started by ${shortlist.created_by}` : ""}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="rounded-xl" onClick={() => setRenaming(true)}>
-            <Pencil /> Rename
-          </Button>
-          <Button asChild className="rounded-xl">
-            <Link href="/dashboard/search">Find more</Link>
-          </Button>
-        </div>
-      </div>
+            {data.totalPages === 1 && ` · ${unlocked} unlocked`}
+            {shortlist.created_by ? ` · started by ${shortlist.created_by}` : ""} · updated{" "}
+            {formatDate(shortlist.updated_at)}
+          </>
+        }
+      >
+        <Button variant="secondary" onClick={() => setRenaming(true)}>
+          <Pencil /> Rename
+        </Button>
+        <Button asChild>
+          <Link href="/dashboard/search">
+            <Search /> Find more
+          </Link>
+        </Button>
+      </PageHeader>
 
       {data.data.length === 0 ? (
         <EmptyState
-          art={<ShortlistArt className="size-28" />}
+          art={<ShortlistArt className="h-24 w-32" />}
           title="Nobody on this shortlist yet"
-          description="Open a candidate from the search and choose “Add to shortlist”."
+          description="Open a candidate from the search and choose Shortlist. Everyone on your team sees the same list."
+          action={
+            <Button asChild>
+              <Link href="/dashboard/search">Search talent</Link>
+            </Button>
+          }
         />
       ) : (
-        <Stagger
-          key={page}
-          step={0.04}
-          className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4"
-        >
+        <Stagger key={page} step={0.04} className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {data.data.map((entry) => (
             <StaggerItem key={entry.public_ref}>
               <Entry shortlistId={id} entry={entry} />
@@ -194,31 +164,13 @@ export const ShortlistDetail = function ({ id }: { id: string }) {
         </Stagger>
       )}
 
-      {data.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-sm">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground tabular-nums">
-            Page {data.page} of {data.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-lg"
-            disabled={page >= data.totalPages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      <Pagination
+        page={data.page}
+        totalPages={data.totalPages}
+        total={data.total}
+        noun="candidate"
+        onPageChange={setPage}
+      />
 
       <ShortlistNameDialog isOpen={renaming} onOpenChange={setRenaming} list={shortlist} />
     </div>

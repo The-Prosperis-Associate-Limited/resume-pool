@@ -43,6 +43,8 @@ export const API_ENDPOINTS = {
     receipt: (reference: string) => `/client/billing/subscriptions/${reference}/receipt`,
     unlock: "/client/unlock",
     unlocked: "/client/unlocked",
+    unlockedList: ({ page, q, by }: { page: number; q?: string; by: "all" | "me" }) =>
+      `/client/unlocked?${new URLSearchParams({ page: String(page), limit: "20", by, ...(q && { q }) })}`,
     unlockedCv: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}`,
     unlockedCvFile: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv`,
     unlockedCvHtml: (ref: string) => `/client/unlocked/${encodeURIComponent(ref)}/cv/html`,

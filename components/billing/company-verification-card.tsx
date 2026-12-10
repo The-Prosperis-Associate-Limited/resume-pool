@@ -50,10 +50,10 @@ export const CompanyVerificationCard = function ({ companyName }: { companyName:
   });
 
   return (
-    <section className="overflow-hidden rounded-2xl border bg-white">
+    <section className="overflow-hidden rounded-[18px] border bg-white shadow-xs">
       <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6">
         <div className="min-w-0">
-          <p className="text-brand-700 flex items-center gap-2 text-xs font-bold tracking-wide uppercase">
+          <p className="text-brand-700 flex items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase">
             <Building2 className="size-4" /> Step 1 of 2
           </p>
           <h2 className="mt-1.5 text-lg font-extrabold tracking-tight">Verify {companyName}</h2>
@@ -102,7 +102,7 @@ export const CompanyVerificationCard = function ({ companyName }: { companyName:
                     icon={Mail}
                     autoComplete="email"
                   />
-                  <Button type="submit" isLoading={send.isPending} className="h-11 w-full rounded-xl sm:w-fit">
+                  <Button type="submit" isLoading={send.isPending} className="h-10.5 w-full sm:w-fit">
                     Send code
                   </Button>
                 </form>

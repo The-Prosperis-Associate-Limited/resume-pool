@@ -60,7 +60,7 @@ const PREVIOUS_WORDS: Record<WorkspacePeriod, string> = {
   month: "the 30 days before",
 };
 
-const TONES = [
+export const FOLDER_TONES = [
   "bg-brand-50 text-primary",
   "bg-info-50 text-info",
   "bg-violet-50 text-violet",
@@ -137,7 +137,7 @@ export const SavedAlertsCard = function ({ searches }: { searches: SavedSearch[]
                   <span
                     className={cn(
                       "grid size-9 shrink-0 place-items-center rounded-[11px]",
-                      TONES[index % TONES.length],
+                      FOLDER_TONES[index % FOLDER_TONES.length],
                     )}
                   >
                     <BriefcaseBusiness className="size-4" />
@@ -405,13 +405,13 @@ export const ShortlistFolders = function ({ lists }: { lists: Shortlist[] | unde
             <StaggerItem key={list.id}>
               <Link
                 href={`/dashboard/shortlists/${list.id}`}
-                className="ease-smooth hover:shadow-card block rounded-[14px] border bg-linear-to-b from-white to-slate-50/50 p-3.5 transition-[box-shadow,transform] duration-300 hover:-translate-y-px"
+                className="ease-smooth hover:shadow-card to-page/60 block rounded-[14px] border bg-linear-to-b from-white p-3.5 transition-[box-shadow,transform] duration-300 hover:-translate-y-px"
               >
                 <span className="flex items-center gap-2.5">
                   <span
                     className={cn(
                       "grid size-8 shrink-0 place-items-center rounded-[10px]",
-                      TONES[index % TONES.length],
+                      FOLDER_TONES[index % FOLDER_TONES.length],
                     )}
                   >
                     {index === 3 ? <Star className="size-4" /> : <Folder className="size-4" />}
@@ -600,7 +600,7 @@ export const PlanCard = function ({
 
   if (!current) {
     return (
-      <div className="from-highlight-50 rounded-[18px] border border-amber-200/70 bg-linear-150 to-white to-60% p-4.5">
+      <div className="from-highlight-50 border-highlight/25 rounded-[18px] border bg-linear-150 to-white to-60% p-4.5">
         <p className="font-bold">No active plan</p>
         <p className="text-muted-foreground mt-1 text-[13px]">
           Browsing the pool is free. A plan unlocks full CVs and adds seats for your team.
@@ -615,9 +615,9 @@ export const PlanCard = function ({
   const seats = team?.seats;
 
   return (
-    <div className="from-highlight-50 rounded-[18px] border border-amber-200/70 bg-linear-150 to-white to-60% p-4.5">
+    <div className="from-highlight-50 border-highlight/25 rounded-[18px] border bg-linear-150 to-white to-60% p-4.5">
       <div className="flex items-center gap-3">
-        <span className="grid size-9.5 shrink-0 place-items-center rounded-[12px] bg-linear-135 from-slate-200 to-slate-400 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
+        <span className="from-faint/50 to-faint grid size-9.5 shrink-0 place-items-center rounded-[12px] bg-linear-135 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]">
           <Star className="size-4" />
         </span>
         <div className="min-w-0 flex-1">

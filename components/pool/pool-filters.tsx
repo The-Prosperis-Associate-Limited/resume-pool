@@ -75,7 +75,7 @@ const Chip = function ({ label, on, onToggle }: { label: string; on: boolean; on
       onClick={onToggle}
       className={cn(
         "h-7 rounded-full border px-2.75 text-xs font-semibold transition-colors",
-        on ? "border-brand-200 bg-brand-50 text-brand-700" : "text-ink-2 bg-white hover:border-slate-300",
+        on ? "border-brand-200 bg-brand-50 text-brand-700" : "text-ink-2 hover:border-faint/40 bg-white",
       )}
     >
       {label}

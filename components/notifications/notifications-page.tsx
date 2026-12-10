@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { useViewerRole } from "@/hooks/use-viewer-role";
 import { relativeTime } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,15 @@ const Row = function ({ notification }: { notification: AppNotification }) {
   );
 };
 
+const EMPTY_COPY = {
+  CANDIDATE: "We'll let you know here when something happens, like a review decision or a company unlocking your CV.",
+  CLIENT:
+    "We'll let you know here when something happens, like a candidate replying, a teammate joining or your payment being confirmed.",
+  ADMIN: "We'll let you know here when something needs you, like a payment to confirm or a CV report.",
+} as const;
+
 export const NotificationsPage = function () {
+  const role = useViewerRole();
   const [page, setPage] = useState(1);
   const { data } = useGetData<Page>({ url: API_ENDPOINTS.notifications.list(page), staleTime: 0 });
   const readAll = useSubmitData<void>({
@@ -110,7 +119,7 @@ export const NotificationsPage = function () {
         <EmptyState
           art={<NotificationsArt className="h-24 w-32" />}
           title="Nothing here yet"
-          description="We'll let you know here when something happens, like a review decision or a company unlocking your CV."
+          description={EMPTY_COPY[role ?? "CANDIDATE"] ?? EMPTY_COPY.CANDIDATE}
         />
       ) : (
         <Stagger key={page} step={0.03} className="grid gap-0.5 rounded-[18px] border bg-white p-2 shadow-xs">

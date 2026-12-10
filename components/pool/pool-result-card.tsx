@@ -47,11 +47,12 @@ interface Props {
   selected?: boolean;
   onSelect?: () => void;
   onUnlocked?: (left: number) => void;
+  footer?: React.ReactNode;
 }
 
 const ignore = () => undefined;
 
-export const PoolResultCard = function ({ candidate, href, selected, onSelect, onUnlocked = ignore }: Props) {
+export const PoolResultCard = function ({ candidate, href, selected, onSelect, onUnlocked = ignore, footer }: Props) {
   const router = useRouter();
   const role = useViewerRole();
   const place = [candidate.location.city, candidate.location.state].filter(Boolean).join(", ");
@@ -67,7 +68,7 @@ export const PoolResultCard = function ({ candidate, href, selected, onSelect, o
         else router.push(href);
       }}
       className={cn(
-        "ease-smooth hover:shadow-card relative cursor-pointer rounded-[18px] border bg-white px-4.5 py-4 shadow-xs transition-[box-shadow,border-color] duration-300 hover:border-slate-300/80",
+        "ease-smooth hover:shadow-card hover:border-faint/40 relative cursor-pointer rounded-[18px] border bg-white px-4.5 py-4 shadow-xs transition-[box-shadow,border-color] duration-300",
         candidate.unlocked && "from-brand-50/70 bg-linear-90 to-white to-40%",
         selected &&
           "border-brand-600 hover:border-brand-600 shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand-600)_12%,transparent)]",
@@ -172,6 +173,7 @@ export const PoolResultCard = function ({ candidate, href, selected, onSelect, o
           )}
         </div>
       </div>
+      {footer && <div className="border-line-2 -mx-4.5 mt-3.5 -mb-4 border-t px-4.5 py-2.5">{footer}</div>}
     </article>
   );
 };

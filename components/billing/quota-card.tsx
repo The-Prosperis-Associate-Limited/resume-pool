@@ -51,7 +51,7 @@ export const QuotaCard = function ({ onNavigate }: { onNavigate?: () => void }) 
             >
               {quota.left}
             </motion.b>
-            <span className="text-[13px] text-teal-50/80">of {quota.allowance} unlocks left today</span>
+            <span className="text-[13px] text-white/80">of {quota.allowance} unlocks left today</span>
           </p>
           <div
             className="my-3 grid gap-0.5"
@@ -68,13 +68,13 @@ export const QuotaCard = function ({ onNavigate }: { onNavigate?: () => void }) 
               />
             ))}
           </div>
-          <p className="text-[11.5px] text-teal-50/70">Plan ends {formatDate(summary.ends_at, false)}</p>
+          <p className="text-[11.5px] text-white/70">Plan ends {formatDate(summary.ends_at, false)}</p>
           {link("Plan & billing")}
         </>
       ) : (
         <>
           <p className="text-sm font-bold">{summary.open ? `${summary.open.plan_name} plan` : "No active plan"}</p>
-          <p className="mt-1 text-xs text-teal-50/75">
+          <p className="mt-1 text-xs text-white/75">
             {!summary.company_verified
               ? "Verify your company, then choose a plan to unlock CVs."
               : summary.open?.status === "PAYMENT_REVIEW"

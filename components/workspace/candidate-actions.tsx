@@ -21,6 +21,7 @@ import {
   type FirstMessageValues,
   type HireMarkValues,
 } from "@/schemas/workspace";
+import { cn } from "@/lib/utils";
 import type { CandidateProfileStatus } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 import type { CandidateWorkspace } from "@/types/workspace";
@@ -46,10 +47,11 @@ interface MessageActionProps {
   publicRef: string;
   firstName: string;
   threadId: string | null;
+  compact?: boolean;
   className?: string;
 }
 
-export const MessageAction = function ({ publicRef, firstName, threadId, className }: MessageActionProps) {
+export const MessageAction = function ({ publicRef, firstName, threadId, compact, className }: MessageActionProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { control, handleSubmit, formState } = useForm<FirstMessageValues>({
@@ -65,9 +67,18 @@ export const MessageAction = function ({ publicRef, firstName, threadId, classNa
 
   if (threadId) {
     return (
-      <Button asChild className={className}>
-        <Link href={`/dashboard/messages/${threadId}`}>
-          <MessageSquare /> Open conversation
+      <Button
+        asChild
+        variant={compact ? "secondary" : "default"}
+        size={compact ? "sm" : "default"}
+        className={className}
+      >
+        <Link
+          href={`/dashboard/messages/${threadId}`}
+          aria-label={compact ? `Open conversation with ${firstName}` : undefined}
+        >
+          <MessageSquare />{" "}
+          <span className={cn(compact && "max-sm:sr-only")}>{compact ? "Open chat" : "Open conversation"}</span>
         </Link>
       </Button>
     );
@@ -75,8 +86,14 @@ export const MessageAction = function ({ publicRef, firstName, threadId, classNa
 
   return (
     <>
-      <Button className={className} onClick={() => setOpen(true)}>
-        <MessageSquare /> Message
+      <Button
+        variant={compact ? "secondary" : "default"}
+        size={compact ? "sm" : "default"}
+        className={className}
+        onClick={() => setOpen(true)}
+        aria-label={compact ? `Message ${firstName}` : undefined}
+      >
+        <MessageSquare /> <span className={cn(compact && "max-sm:sr-only")}>Message</span>
       </Button>
       <AppDialog
         isOpen={open}

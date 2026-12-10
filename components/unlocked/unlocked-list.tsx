@@ -1,40 +1,144 @@
 "use client";
 
-import { ArrowRight, Search } from "lucide-react";
+import { Bookmark, ChevronRight, FileText, MessageSquare, PartyPopper, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { UnlockedCvArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
+import { AppTabs } from "@/components/shared/app-tabs";
+import { EmptyState } from "@/components/shared/empty-state";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { PageHeader } from "@/components/shared/page-header";
+import { Pagination } from "@/components/shared/pagination";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MessageAction } from "@/components/workspace/candidate-actions";
 import { useGetData } from "@/hooks/use-get-data";
 import { formatDate } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import type { UnlockedListItem } from "@/types/billing";
-import type { PaginatedResponse } from "@/types/response";
+import type { UnlockedListItem, UnlockedListResponse, UnlockedScope } from "@/types/billing";
 
-const PAGE = 20;
+const Signal = function ({
+  icon: Icon,
+  children,
+  tone = "plain",
+}: {
+  icon: typeof Bookmark;
+  children: React.ReactNode;
+  tone?: "plain" | "violet";
+}) {
+  return (
+    <span
+      className={
+        tone === "violet"
+          ? "text-violet inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold"
+          : "bg-line-2 text-ink-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+      }
+    >
+      <Icon className="size-3" /> {children}
+    </span>
+  );
+};
+
+const Row = function ({ entry }: { entry: UnlockedListItem }) {
+  const href = `/dashboard/unlocked/${entry.public_ref}`;
+  const firstName = entry.name.split(" ")[0] || entry.public_ref;
+
+  return (
+    <div className="hover:bg-page/70 relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 px-4 py-3.5 transition-colors sm:flex-nowrap sm:px-5">
+      <InitialsAvatar name={entry.name || entry.public_ref} src={entry.photo_url} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2">
+          <Link href={href} className="truncate text-[14.5px] font-bold after:absolute after:inset-0">
+            {entry.name || entry.public_ref}
+          </Link>
+          {entry.status !== "LIVE" && <StatusBadge status={entry.status} />}
+        </p>
+        <p className="text-muted-foreground truncate text-[13px]">
+          {[entry.headline, entry.location].filter(Boolean).join(" · ")}
+        </p>
+        <p className="text-muted-foreground mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-ink-2 font-medium">
+            {entry.public_ref} · Unlocked {formatDate(entry.unlocked_at)}
+            {entry.unlocked_by_you ? " by you" : entry.unlocked_by ? ` by ${entry.unlocked_by}` : ""}
+          </span>
+          {entry.shortlists > 0 && (
+            <Signal icon={Bookmark}>
+              {entry.shortlists} shortlist{entry.shortlists === 1 ? "" : "s"}
+            </Signal>
+          )}
+          {entry.thread_id && <Signal icon={MessageSquare}>In conversation</Signal>}
+          {entry.hire_status === "CONFIRMED" && (
+            <Signal icon={PartyPopper} tone="violet">
+              Hired
+            </Signal>
+          )}
+          {entry.hire_status === "PENDING" && (
+            <Signal icon={PartyPopper} tone="violet">
+              Hire awaiting their reply
+            </Signal>
+          )}
+        </p>
+      </div>
+      <div className="relative z-10 ml-auto flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:pl-[52px]">
+        {entry.status !== "REMOVED" && (
+          <MessageAction publicRef={entry.public_ref} firstName={firstName} threadId={entry.thread_id} compact />
+        )}
+        <Button asChild variant="outline" size="sm">
+          <Link href={href}>
+            <FileText /> Open CV
+          </Link>
+        </Button>
+        <ChevronRight className="text-faint hidden size-4 sm:block" />
+      </div>
+    </div>
+  );
+};
 
 export const UnlockedList = function () {
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
+  const [scope, setScope] = useState<UnlockedScope>("all");
   const [page, setPage] = useState(1);
-  const params = new URLSearchParams({ page: String(page), limit: String(PAGE), ...(applied && { q: applied }) });
-  const { data } = useGetData<PaginatedResponse<UnlockedListItem>>({
-    url: `${API_ENDPOINTS.client.unlocked}?${params}`,
+  const { data } = useGetData<UnlockedListResponse>({
+    url: API_ENDPOINTS.client.unlockedList({ page, q: applied, by: scope }),
     staleTime: 0,
+    keepPrevious: true,
   });
+
+  const clear = () => {
+    setQuery("");
+    setApplied("");
+    setPage(1);
+  };
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Unlocked CVs</h1>
-          <p className="text-muted-foreground mt-1">
-            Every CV your company has unlocked. Reopening one never uses an unlock.
-          </p>
-        </div>
+      <PageHeader
+        title="Unlocked CVs"
+        description="Every CV your team has unlocked. They stay yours after your plan ends, and reopening one never uses an unlock."
+      >
+        <Button asChild>
+          <Link href="/dashboard/search">
+            <Search /> Find more talent
+          </Link>
+        </Button>
+      </PageHeader>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AppTabs<UnlockedScope>
+          value={scope}
+          onValueChange={(next) => {
+            setScope(next);
+            setPage(1);
+          }}
+          tabs={[
+            { value: "all", label: "Whole team", count: data?.counts.all },
+            { value: "me", label: "Unlocked by you", count: data?.counts.mine },
+          ]}
+        />
         <form
           role="search"
           onSubmit={(event) => {
@@ -42,108 +146,81 @@ export const UnlockedList = function () {
             setPage(1);
             setApplied(query.trim());
           }}
-          className="focus-within:border-primary flex h-10 w-full items-center gap-2 rounded-xl border bg-white px-3 sm:w-72"
+          className="focus-within:border-primary focus-within:ring-primary/12 flex h-10.5 w-full items-center gap-2 rounded-[12px] border bg-white px-3 shadow-xs transition-shadow focus-within:ring-4 sm:w-80"
         >
-          <Search className="text-faint size-4" />
+          <Search className="text-faint size-4 shrink-0" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Name, role or RP reference"
             aria-label="Search unlocked CVs"
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
+          {query && (
+            <button type="button" aria-label="Clear search" onClick={clear} className="text-faint hover:text-ink-2">
+              <X className="size-4" />
+            </button>
+          )}
         </form>
       </div>
 
       {!data ? (
-        <div className="grid gap-3">
+        <Card className="gap-0 p-0">
           {Array.from({ length: 4 }, (_, index) => (
-            <Skeleton key={index} className="h-20 rounded-2xl" />
+            <div key={index} className="flex items-center gap-3.5 border-b px-5 py-4 last:border-b-0">
+              <Skeleton className="size-9.5 rounded-[12px]" />
+              <div className="grid flex-1 gap-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-72 max-w-full" />
+              </div>
+            </div>
           ))}
-        </div>
+        </Card>
       ) : data.data.length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-14 text-center">
-          <UnlockedCvArt className="size-28" />
-          <p className="text-lg font-bold">{applied ? "No unlocked CV matches that" : "No CVs unlocked yet"}</p>
-          <p className="text-muted-foreground max-w-sm text-sm">
-            {applied
+        <EmptyState
+          art={<UnlockedCvArt className="h-24 w-32" />}
+          title={
+            applied
+              ? "No unlocked CV matches that"
+              : scope === "me"
+                ? "You haven't unlocked a CV yet"
+                : "No CVs unlocked yet"
+          }
+          description={
+            applied
               ? "Try a name, a role or an RP reference."
-              : "Find someone in the pool and unlock their CV to see it here."}
-          </p>
-          {!applied && (
-            <Button asChild className="mt-2 rounded-xl">
-              <Link href="/dashboard/search">Search talent</Link>
-            </Button>
-          )}
-        </div>
+              : "Find someone in the pool and unlock their CV. It shows here for your whole team."
+          }
+          action={
+            applied ? (
+              <Button variant="outline" onClick={clear}>
+                Clear search
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href="/dashboard/search">Search talent</Link>
+              </Button>
+            )
+          }
+        />
       ) : (
-        <>
-          <Stagger key={`${applied}-${page}`} step={0.04} className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <Card className="gap-0 overflow-hidden p-0">
+          <Stagger
+            key={`${scope}-${applied}-${page}`}
+            step={0.035}
+            className="divide-line-2 grid grid-cols-[minmax(0,1fr)] divide-y"
+          >
             {data.data.map((entry) => (
               <StaggerItem key={entry.public_ref}>
-                <Link
-                  href={`/dashboard/unlocked/${entry.public_ref}`}
-                  className="hover:border-brand-600/40 flex items-center gap-4 rounded-2xl border bg-white p-4 transition-colors"
-                >
-                  {entry.photo_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary url, not a static asset
-                    <img src={entry.photo_url} alt="" className="size-11 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <span className="bg-primary grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white">
-                      {entry.name
-                        .split(" ")
-                        .map((part) => part[0])
-                        .join("")
-                        .slice(0, 2)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <b className="truncate">{entry.name}</b>
-                      {entry.status !== "LIVE" && <StatusBadge status={entry.status} />}
-                    </p>
-                    <p className="text-muted-foreground truncate text-sm">
-                      {entry.headline} · {entry.location}
-                    </p>
-                  </div>
-                  <div className="hidden text-right text-xs sm:block">
-                    <p className="font-semibold">Unlocked {formatDate(entry.unlocked_at)}</p>
-                    <p className="text-muted-foreground">
-                      {entry.public_ref}
-                      {entry.unlocked_by ? ` · by ${entry.unlocked_by}` : ""}
-                    </p>
-                  </div>
-                  <ArrowRight className="text-faint size-4 shrink-0" />
-                </Link>
+                <Row entry={entry} />
               </StaggerItem>
             ))}
           </Stagger>
-          {data.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 text-sm">
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-lg"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span className="text-muted-foreground tabular-nums">
-                Page {data.page} of {data.totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-lg"
-                disabled={page >= data.totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          )}
-        </>
+        </Card>
+      )}
+
+      {data && (
+        <Pagination page={data.page} totalPages={data.totalPages} total={data.total} noun="CV" onPageChange={setPage} />
       )}
     </div>
   );

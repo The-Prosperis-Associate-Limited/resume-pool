@@ -31,19 +31,19 @@ export const formatDateTime = (iso: string | null | undefined) =>
     : "–";
 
 export const SUBSCRIPTION_STATUS: Record<SubscriptionStatus, { label: string; box: string; dot: string }> = {
-  AWAITING_PAYMENT: { label: "Awaiting payment", box: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  PAYMENT_REVIEW: { label: "Checking payment", box: "bg-sky-50 text-sky-800", dot: "bg-sky-500" },
-  ACTIVE: { label: "Active", box: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
-  EXPIRED: { label: "Ended", box: "bg-slate-100 text-slate-700", dot: "bg-slate-400" },
-  CANCELLED: { label: "Cancelled", box: "bg-slate-100 text-slate-600", dot: "bg-slate-400" },
-  SUSPENDED: { label: "Suspended", box: "bg-rose-50 text-rose-800", dot: "bg-rose-500" },
-  REFUNDED: { label: "Refunded", box: "bg-violet-50 text-violet-800", dot: "bg-violet-500" },
+  AWAITING_PAYMENT: { label: "Awaiting payment", box: "bg-warn-50 text-warn", dot: "bg-current" },
+  PAYMENT_REVIEW: { label: "Checking payment", box: "bg-info-50 text-info", dot: "bg-current animate-pulse" },
+  ACTIVE: { label: "Active", box: "bg-success-50 text-success", dot: "bg-current" },
+  EXPIRED: { label: "Ended", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
+  CANCELLED: { label: "Cancelled", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
+  SUSPENDED: { label: "Suspended", box: "bg-danger-50 text-destructive", dot: "bg-current" },
+  REFUNDED: { label: "Refunded", box: "bg-violet-50 text-violet", dot: "bg-current" },
 };
 
 export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; box: string; dot: string }> = {
-  PENDING: { label: "Being checked", box: "bg-sky-50 text-sky-800", dot: "bg-sky-500" },
-  CONFIRMED: { label: "Confirmed", box: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-500" },
-  REJECTED: { label: "Returned", box: "bg-rose-50 text-rose-800", dot: "bg-rose-500" },
+  PENDING: { label: "Being checked", box: "bg-info-50 text-info", dot: "bg-current animate-pulse" },
+  CONFIRMED: { label: "Confirmed", box: "bg-success-50 text-success", dot: "bg-current" },
+  REJECTED: { label: "Returned", box: "bg-danger-50 text-destructive", dot: "bg-current" },
 };
 
 export const unlocksLeftLabel = (left: number) => `${left} unlock${left === 1 ? "" : "s"} left today`;

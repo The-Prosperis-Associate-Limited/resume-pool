@@ -1,7 +1,7 @@
 import type { CandidateProfileStatus, CompanyRole } from "@/types/auth";
 import type { CandidatePreview } from "@/types/candidate";
 import type { PoolApiQuery } from "@/lib/pool";
-import type { PoolCandidate } from "@/types/pool";
+import type { PoolCandidate, UnlockIdentity } from "@/types/pool";
 
 export interface WorkspaceSummary {
   role: CompanyRole;
@@ -20,6 +20,7 @@ export interface Shortlist {
   created_at: string;
   updated_at: string;
   contains?: boolean;
+  unlocked?: number;
 }
 
 export interface ShortlistEntry {
@@ -30,7 +31,7 @@ export interface ShortlistEntry {
   available: boolean;
   status: CandidateProfileStatus | null;
   preview: CandidatePreview | null;
-  identity: { name: string | null; photo_url: string | null } | null;
+  identity: UnlockIdentity | null;
 }
 
 export interface ShortlistPage {
@@ -60,6 +61,7 @@ export interface TeamMember {
   role: CompanyRole;
   joined_at: string;
   last_active_at: string | null;
+  unlocks_30d: number;
   is_you: boolean;
 }
 

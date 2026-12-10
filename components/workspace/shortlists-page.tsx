@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { Folder, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -11,15 +11,19 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { Meter } from "@/components/charts/meter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { formatDate } from "@/lib/billing";
+import { cn } from "@/lib/utils";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { listNameSchema, type ListNameValues } from "@/schemas/workspace";
 import type { APIResponse } from "@/types/response";
 import type { Shortlist } from "@/types/workspace";
+import { FOLDER_TONES } from "./home/home-cards";
 
 interface NameDialogProps {
   isOpen: boolean;
@@ -66,7 +70,7 @@ export const ShortlistNameDialog = function ({ isOpen, onOpenChange, list }: Nam
   );
 };
 
-const ListCard = function ({ list }: { list: Shortlist }) {
+const ListCard = function ({ list, index }: { list: Shortlist; index: number }) {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const remove = useSubmitData<void>({
@@ -75,17 +79,30 @@ const ListCard = function ({ list }: { list: Shortlist }) {
     onSuccessMessage: "Shortlist deleted",
     onSuccess: () => setDeleting(false),
   });
+  const unlocked = list.unlocked ?? 0;
 
   return (
-    <div className="hover:border-brand-600/40 group relative flex h-full flex-col rounded-2xl border bg-white p-5 transition-colors">
-      <div className="flex items-start justify-between gap-3">
-        <Link href={`/dashboard/shortlists/${list.id}`} className="min-w-0 after:absolute after:inset-0">
+    <div className="group ease-smooth hover:shadow-card relative flex h-full flex-col rounded-[18px] border bg-white p-5 shadow-xs transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5">
+      <div className="flex items-start gap-3">
+        <span
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-[12px]",
+            FOLDER_TONES[index % FOLDER_TONES.length],
+          )}
+        >
+          <Folder className="size-4.5" />
+        </span>
+        <Link
+          href={`/dashboard/shortlists/${list.id}`}
+          className="min-w-0 flex-1 pr-16 after:absolute after:inset-0 lg:pr-0"
+        >
           <p className="truncate text-[15px] font-bold">{list.name}</p>
-          <p className="text-muted-foreground mt-0.5 text-[13px]">
+          <p className="text-muted-foreground truncate text-[12.5px]">
             {list.count} candidate{list.count === 1 ? "" : "s"}
+            {list.created_by ? ` · by ${list.created_by}` : ""}
           </p>
         </Link>
-        <div className="relative z-10 flex shrink-0 gap-0.5">
+        <div className="absolute top-3.5 right-3.5 z-10 flex gap-0.5 rounded-[10px] bg-white opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
           <Button variant="ghost" size="icon-sm" aria-label={`Rename ${list.name}`} onClick={() => setRenaming(true)}>
             <Pencil />
           </Button>
@@ -94,12 +111,15 @@ const ListCard = function ({ list }: { list: Shortlist }) {
           </Button>
         </div>
       </div>
-      <p className="text-muted-foreground mt-auto flex items-center justify-between gap-2 pt-5 text-xs">
-        <span className="truncate">
-          {list.created_by ? `By ${list.created_by} · ` : ""}Updated {formatDate(list.updated_at)}
-        </span>
-        <ArrowRight className="text-faint size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
-      </p>
+      <div className="mt-auto pt-5">
+        <p className="text-muted-foreground mb-1.5 flex justify-between text-xs">
+          <span>
+            <b className="text-ink-2 tabular-nums">{unlocked}</b> of {list.count} unlocked
+          </span>
+          <span>Updated {formatDate(list.updated_at)}</span>
+        </p>
+        <Meter value={list.count ? (unlocked / list.count) * 100 : 0} label={`${unlocked} of ${list.count} unlocked`} />
+      </div>
 
       <ShortlistNameDialog isOpen={renaming} onOpenChange={setRenaming} list={list} />
       <ConfirmDialog
@@ -125,32 +145,34 @@ export const ShortlistsPage = function () {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Shortlists</h1>
-          <p className="text-muted-foreground mt-1">
-            Shared with your whole team. Candidates stay anonymised on a shortlist until you unlock them.
-          </p>
-        </div>
-        <Button className="rounded-xl" onClick={() => setCreating(true)}>
+      <PageHeader
+        title="Shortlists"
+        description="Shared with your whole team. Candidates stay anonymised on a shortlist until you unlock them."
+      >
+        <Button asChild variant="secondary">
+          <Link href="/dashboard/search">
+            <Search /> Search talent
+          </Link>
+        </Button>
+        <Button onClick={() => setCreating(true)}>
           <Plus /> New shortlist
         </Button>
-      </div>
+      </PageHeader>
 
       {!lists ? (
         <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
           {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-32 rounded-2xl" />
+            <Skeleton key={index} className="h-40 rounded-[18px]" />
           ))}
         </div>
       ) : lists.length === 0 ? (
         <EmptyState
-          art={<ShortlistArt className="size-28" />}
+          art={<ShortlistArt className="h-24 w-32" />}
           title="No shortlists yet"
           description="Save candidates from the search or from an unlocked CV, and compare them with your team."
           action={
-            <Button asChild variant="outline" className="rounded-xl">
-              <Link href="/dashboard/search">Search talent</Link>
+            <Button onClick={() => setCreating(true)}>
+              <Plus /> New shortlist
             </Button>
           }
         />
@@ -159,9 +181,9 @@ export const ShortlistsPage = function () {
           step={0.05}
           className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4"
         >
-          {lists.map((list) => (
+          {lists.map((list, index) => (
             <StaggerItem key={list.id}>
-              <ListCard list={list} />
+              <ListCard list={list} index={index} />
             </StaggerItem>
           ))}
         </Stagger>

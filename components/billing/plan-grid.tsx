@@ -39,14 +39,18 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
 
   return (
     <section>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+      <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold tracking-tight">Plans</h2>
-          <p className="text-muted-foreground text-sm">
+          <h2 className="text-[17px] font-extrabold tracking-[-0.02em]">
+            {currentCode ? "Renew or change plan" : "Choose a plan"}
+          </h2>
+          <p className="text-muted-foreground text-[13px]">
             Monthly, paid by bank transfer. Unlocks are shared by your whole team.
           </p>
         </div>
-        {blockedReason && <p className="text-muted-foreground text-xs font-semibold">{blockedReason}</p>}
+        {blockedReason && (
+          <span className="bg-line-2 text-ink-2 rounded-full px-2.5 py-1 text-xs font-semibold">{blockedReason}</span>
+        )}
       </div>
 
       <Stagger step={0.06} className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
@@ -57,36 +61,55 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
           return (
             <StaggerItem key={plan.code} className="h-full">
               <motion.article
-                whileHover={plan.available ? { y: -3 } : undefined}
+                whileHover={plan.available ? { y: -4 } : undefined}
                 transition={SPRING}
                 className={cn(
-                  "flex h-full flex-col rounded-2xl border bg-white p-5",
-                  current && "border-primary ring-primary/15 ring-4",
+                  "hover:shadow-card relative flex h-full flex-col overflow-hidden rounded-[22px] border p-5.5 transition-shadow duration-300",
+                  current ? "brand-hero border-0 text-white *:relative" : "bg-white shadow-xs",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-extrabold">{plan.name}</h3>
+                  <h3 className="text-[16px] font-bold">{plan.name}</h3>
                   {current && (
-                    <span className="bg-brand-50 text-brand-700 rounded-full px-2 py-0.5 text-[11px] font-bold">
-                      Your plan
-                    </span>
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold">Your plan</span>
+                  )}
+                  {!current && plan.code === openCode && (
+                    <span className="bg-warn-50 text-warn rounded-full px-2 py-0.5 text-[11px] font-bold">Ordered</span>
                   )}
                 </div>
-                <p className="mt-3">
+                <p className={cn("mt-0.5 text-[12.5px]", current ? "text-white/70" : "text-muted-foreground")}>
+                  {plan.seats === 1 ? "For one recruiter" : `For a team of up to ${plan.seats}`}
+                </p>
+                <p className="mt-4">
                   {plan.price === null ? (
-                    <span className="text-muted-foreground text-lg font-bold">To be confirmed</span>
+                    <span className={cn("text-xl font-extrabold", current ? "text-white/80" : "text-muted-foreground")}>
+                      To be confirmed
+                    </span>
                   ) : (
                     <>
-                      <span className="text-2xl font-extrabold tracking-tight tabular-nums">
+                      <span className="text-[26px] font-extrabold tracking-[-0.04em] tabular-nums">
                         {formatNairaFull(plan.price)}
                       </span>
-                      <span className="text-muted-foreground text-sm"> / month</span>
+                      <span
+                        className={cn("text-[13px] font-semibold", current ? "text-white/70" : "text-muted-foreground")}
+                      >
+                        {" "}
+                        / month
+                      </span>
                     </>
                   )}
                 </p>
-                <ul className="text-ink-2 [&_svg]:text-primary my-4 grid gap-2 text-sm [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4">
+                <ul
+                  className={cn(
+                    "my-5 grid gap-2.25 text-[13px] [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
+                    current ? "[&_svg]:text-brand-300" : "text-ink-2 [&_svg]:text-primary",
+                  )}
+                >
                   <li>
-                    <Unlock /> <b className="tabular-nums">{plan.daily_unlocks}</b> CV unlocks a day
+                    <Unlock />{" "}
+                    <span>
+                      <b className="tabular-nums">{plan.daily_unlocks}</b> CV unlocks a day
+                    </span>
                   </li>
                   <li>
                     <Users /> {plan.seats} team seat{plan.seats === 1 ? "" : "s"}
@@ -99,8 +122,8 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
                   </li>
                 </ul>
                 <Button
-                  variant={current || !plan.available ? "outline" : "default"}
-                  className="mt-auto h-10 w-full rounded-xl"
+                  variant={current ? "white" : plan.available && !action.disabled ? "default" : "secondary"}
+                  className="mt-auto w-full"
                   disabled={action.disabled}
                   onClick={() => setChoosing(plan)}
                 >

@@ -1,4 +1,5 @@
-import type { CandidateWorkspace } from "@/types/workspace";
+import type { PaginatedResponse } from "@/types/response";
+import type { CandidateWorkspace, HireStatus } from "@/types/workspace";
 import type { CandidateProfileStatus } from "./auth";
 import type { Availability, CvFileMeta, JobType, LanguageLevel, WorkMode } from "./candidate";
 
@@ -110,6 +111,16 @@ export interface UnlockedListItem {
   status: CandidateProfileStatus;
   unlocked_at: string;
   unlocked_by: string | null;
+  unlocked_by_you: boolean;
+  thread_id: string | null;
+  hire_status: HireStatus | null;
+  shortlists: number;
+}
+
+export type UnlockedScope = "all" | "me";
+
+export interface UnlockedListResponse extends PaginatedResponse<UnlockedListItem> {
+  counts: { all: number; mine: number };
 }
 
 export interface UnlockedCv {

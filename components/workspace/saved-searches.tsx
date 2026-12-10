@@ -13,6 +13,7 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
@@ -47,7 +48,7 @@ export const SaveSearchButton = function ({ query }: { query: PoolQuery }) {
 
   return (
     <>
-      <Button variant="outline" size="sm" className="rounded-lg" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <BookmarkPlus /> Save search
       </Button>
       <AppDialog
@@ -76,7 +77,7 @@ export const SaveSearchButton = function ({ query }: { query: PoolQuery }) {
               {chips.map((chip) => (
                 <span
                   key={chip.key}
-                  className="bg-page text-ink-2 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                  className="bg-brand-50 text-brand-700 rounded-full px-2.5 py-0.5 text-xs font-semibold"
                 >
                   {chip.label}
                 </span>
@@ -109,7 +110,7 @@ const AlertToggle = function ({ search }: { search: SavedSearch }) {
       <span
         className={cn(
           "relative h-5 w-9 rounded-full transition-colors",
-          search.alerts_enabled ? "bg-primary" : "bg-slate-300",
+          search.alerts_enabled ? "bg-primary" : "bg-faint/45",
         )}
       >
         <motion.span
@@ -148,9 +149,12 @@ const SearchCard = function ({ search }: { search: SavedSearch }) {
   };
 
   return (
-    <div className="flex h-full flex-col gap-3 rounded-2xl border bg-white p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+    <div className="ease-smooth hover:shadow-card flex h-full flex-col gap-3.5 rounded-[18px] border bg-white p-5 shadow-xs transition-shadow duration-300">
+      <div className="flex items-start gap-3">
+        <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-[12px]">
+          <Search className="size-4.5" />
+        </span>
+        <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-bold">{search.name}</p>
           <p className="text-muted-foreground text-xs">Saved {formatDate(search.created_at)}</p>
         </div>
@@ -159,7 +163,7 @@ const SearchCard = function ({ search }: { search: SavedSearch }) {
             initial={{ scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={SPRING}
-            className="bg-brand-50 text-brand-700 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold"
+            className="bg-primary shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold text-white"
           >
             {search.new_count} new
           </motion.span>
@@ -168,7 +172,7 @@ const SearchCard = function ({ search }: { search: SavedSearch }) {
       <div className="flex flex-wrap gap-1.5">
         {chips.length ? (
           chips.map((chip) => (
-            <span key={chip.key} className="bg-page text-ink-2 rounded-full border px-2.5 py-0.5 text-xs font-medium">
+            <span key={chip.key} className="bg-line-2 text-ink-2 rounded-[7px] px-2.25 py-0.75 text-xs font-semibold">
               {chip.label}
             </span>
           ))
@@ -176,13 +180,13 @@ const SearchCard = function ({ search }: { search: SavedSearch }) {
           <span className="text-muted-foreground text-xs">Every live profile</span>
         )}
       </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+      <div className="border-line-2 -mx-5 mt-auto flex flex-wrap items-center justify-between gap-3 border-t px-5 pt-3">
         <AlertToggle search={search} />
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
           <Button variant="ghost" size="icon-sm" aria-label={`Delete ${search.name}`} onClick={() => setDeleting(true)}>
             <Trash2 />
           </Button>
-          <Button size="sm" className="rounded-lg" onClick={open}>
+          <Button size="sm" variant={search.new_count ? "default" : "secondary"} onClick={open}>
             <Search /> {search.new_count ? "See new matches" : "Run search"}
           </Button>
         </div>
@@ -209,25 +213,29 @@ export const SavedSearches = function () {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Saved searches</h1>
-        <p className="text-muted-foreground mt-1">
-          Yours alone. We count new matches as profiles go live, and email you a digest each morning.
-        </p>
-      </div>
+      <PageHeader
+        title="Saved searches"
+        description="Yours alone. We count new matches as profiles go live, and email you a digest each morning."
+      >
+        <Button asChild>
+          <Link href="/dashboard/search">
+            <Search /> New search
+          </Link>
+        </Button>
+      </PageHeader>
       {!searches ? (
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4">
           {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-44 rounded-2xl" />
+            <Skeleton key={index} className="h-48 rounded-[18px]" />
           ))}
         </div>
       ) : searches.length === 0 ? (
         <EmptyState
-          art={<SavedSearchArt className="size-28" />}
+          art={<SavedSearchArt className="h-24 w-32" />}
           title="No saved searches yet"
           description="Run a search with the filters you need, then choose “Save search”. We'll tell you when someone new matches."
           action={
-            <Button asChild className="rounded-xl">
+            <Button asChild>
               <Link href="/dashboard/search">Search talent</Link>
             </Button>
           }
@@ -235,7 +243,7 @@ export const SavedSearches = function () {
       ) : (
         <Stagger
           step={0.05}
-          className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4"
+          className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-4"
         >
           {searches.map((search) => (
             <StaggerItem key={search.id}>
