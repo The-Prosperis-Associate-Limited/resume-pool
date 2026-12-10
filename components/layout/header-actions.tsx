@@ -4,30 +4,49 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useViewerRole } from "@/hooks/use-viewer-role";
+import { cn } from "@/lib/utils";
 import type { UserRole } from "@/types/auth";
 
 const HOME: Record<UserRole, string> = { CANDIDATE: "/candidate", CLIENT: "/dashboard", ADMIN: "/admin" };
 
-export const HeaderActions = function () {
-  const role = useViewerRole();
+const CTA = {
+  browse: { href: "/pool", label: "Browse talent" },
+  hire: { href: "/auth/signup?role=client", label: "Hire talent" },
+} as const;
 
-  if (role === undefined) return <Skeleton className="h-9 w-40 rounded-lg" />;
+interface Props {
+  cta?: keyof typeof CTA;
+  stacked?: boolean;
+  onNavigate?: () => void;
+}
+
+export const HeaderActions = function ({ cta = "browse", stacked, onNavigate }: Props) {
+  const role = useViewerRole();
+  const wide = cn(stacked && "flex-1");
+
+  if (role === undefined) return <Skeleton className="h-10 w-44 rounded-[11px]" />;
 
   if (role) {
     return (
-      <Button asChild size="sm" className="rounded-lg">
-        <Link href={HOME[role]}>My account</Link>
+      <Button asChild className={wide}>
+        <Link href={HOME[role]} onClick={onNavigate}>
+          My account
+        </Link>
       </Button>
     );
   }
 
   return (
     <>
-      <Button asChild variant="ghost" size="sm" className="rounded-lg">
-        <Link href="/auth/signin">Sign in</Link>
+      <Button asChild variant={stacked ? "outline" : "ghost"} className={wide}>
+        <Link href="/auth/signin" onClick={onNavigate}>
+          Sign in
+        </Link>
       </Button>
-      <Button asChild size="sm" className="rounded-lg">
-        <Link href="/auth/signup?role=client">Hire talent</Link>
+      <Button asChild className={wide}>
+        <Link href={CTA[cta].href} onClick={onNavigate}>
+          {CTA[cta].label}
+        </Link>
       </Button>
     </>
   );

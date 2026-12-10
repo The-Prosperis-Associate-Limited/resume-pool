@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,7 +65,7 @@ export const AppInput = function ({
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : undefined}
           className={cn(
-            "placeholder:text-faint focus-visible:border-brand-600 focus-visible:ring-brand-600/15 h-11 rounded-[10px] bg-white px-3.5 text-[15px] shadow-none focus-visible:ring-4",
+            "placeholder:text-faint focus-visible:border-brand-600 focus-visible:ring-brand-600/15 h-11 rounded-[11px] bg-white px-3.5 text-[15px] shadow-none focus-visible:ring-4",
             Icon && "pl-10",
             isPassword && "pr-11",
             className,
@@ -85,7 +85,8 @@ export const AppInput = function ({
       </div>
       {hint && !error && <div className="text-muted-foreground text-xs">{hint}</div>}
       {error && (
-        <p id={`${inputId}-error`} className="text-destructive text-xs">
+        <p id={`${inputId}-error`} className="text-destructive flex items-center gap-1.5 text-[12.5px] font-semibold">
+          <CircleAlert className="size-3.5 shrink-0" />
           {error}
         </p>
       )}

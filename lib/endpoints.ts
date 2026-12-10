@@ -3,6 +3,11 @@ export type GoogleState = "candidate" | "client" | "signin";
 export const API_ENDPOINTS = {
   health: "/",
 
+  public: {
+    stats: "/public/stats",
+    plans: "/public/plans",
+  },
+
   auth: {
     signup: "/auth/create-user",
     changeSignupEmail: "/auth/change-signup-email",
@@ -136,6 +141,7 @@ export const API_ENDPOINTS = {
     refundSubscription: (reference: string) => `/admin/subscriptions/${reference}/refund`,
     insights: "/admin/insights",
     counts: "/admin/insights/counts",
+    search: (q: string) => `/admin/search?q=${encodeURIComponent(q)}`,
     reports: "/admin/reports",
     report: (id: string) => `/admin/reports/${id}`,
     resolveReport: (id: string) => `/admin/reports/${id}/resolve`,

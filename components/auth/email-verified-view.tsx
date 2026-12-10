@@ -28,7 +28,7 @@ export const EmailVerifiedView = function () {
             : "Your account is ready. Sign in to build your profile and upload your CV. It takes about 10 minutes."
         }
       />
-      <Button asChild className="h-12 w-full rounded-xl text-[15px] font-semibold">
+      <Button asChild size="lg" className="w-full">
         <Link href={signedIn ? home : `/auth/signin?callbackUrl=${encodeURIComponent(home)}`}>
           {signedIn ? (isClient ? "Open your workspace" : "Build my profile") : "Sign in"} <ArrowRight />
         </Link>

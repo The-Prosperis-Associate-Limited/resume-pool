@@ -61,7 +61,6 @@ const HireRequest = function ({ hire }: { hire: PendingHire }) {
         description="Your profile leaves the pool and is marked hired. You can come back and look again whenever you like."
         confirmLabel="Confirm"
         icon={PartyPopper}
-        iconClassName="text-primary"
         onConfirm={() => confirm.mutate()}
         isLoading={confirm.isPending}
       />
@@ -72,7 +71,6 @@ const HireRequest = function ({ hire }: { hire: PendingHire }) {
         description="Your profile stays in the pool exactly as it is."
         confirmLabel="Not hired"
         icon={X}
-        iconClassName="text-primary"
         onConfirm={() => decline.mutate()}
         isLoading={decline.isPending}
       />

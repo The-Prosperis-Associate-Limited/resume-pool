@@ -11,6 +11,10 @@
   --font-mono: var(--font-geist-mono);
   --color-page: var(--page);
   --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-500: var(--brand-500);
   --color-brand-600: var(--brand-600);
   --color-brand-700: var(--brand-700);
   --color-brand-900: var(--brand-900);
@@ -18,8 +22,30 @@
   --color-art-glow: var(--art-glow);
   --color-art-mint: var(--art-mint);
   --color-art-muted: var(--art-muted);
+  --color-ink: var(--foreground);
   --color-ink-2: var(--ink-2);
   --color-faint: var(--faint);
+  --color-line-2: var(--line-2);
+  --color-success: var(--success);
+  --color-success-50: var(--success-50);
+  --color-warn: var(--warn);
+  --color-warn-50: var(--warn-50);
+  --color-danger: var(--destructive);
+  --color-danger-50: var(--danger-50);
+  --color-info: var(--info);
+  --color-info-50: var(--info-50);
+  --color-violet: var(--violet);
+  --color-violet-50: var(--violet-50);
+  --color-rose: var(--rose);
+  --color-rose-50: var(--rose-50);
+  --color-highlight-50: var(--highlight-50);
+  --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 6px -2px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.16);
+  --shadow-float: 0 30px 80px -24px rgb(15 23 42 / 0.35);
+  --shadow-brand:
+    inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(15 118 110 / 0.35), 0 6px 16px -6px rgb(15 118 110 / 0.55);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -74,18 +100,22 @@
   --muted-foreground: #64748b;
   --accent: #effcf8;
   --accent-foreground: #115e59;
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #dc2626;
   --border: #e6e8ec;
   --input: #e6e8ec;
   --ring: #0d9488;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: #0f766e;
+  --chart-2: #f59e0b;
+  --chart-3: #2563eb;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
   --radius: 0.75rem;
   --page: #f6f7f9;
   --brand-50: #effcf8;
+  --brand-100: #d5f5ec;
+  --brand-200: #99f6e4;
+  --brand-300: #5eead4;
+  --brand-500: #14b8a6;
   --brand-600: #0d9488;
   --brand-700: #115e59;
   --brand-900: #0a2f2c;
@@ -95,6 +125,19 @@
   --art-muted: #b8e8df;
   --ink-2: #334155;
   --faint: #94a3b8;
+  --line-2: #f0f2f5;
+  --success: #15803d;
+  --success-50: #ecfdf3;
+  --warn: #b45309;
+  --warn-50: #fffbeb;
+  --danger-50: #fef2f2;
+  --info: #2563eb;
+  --info-50: #eff6ff;
+  --violet: #7c3aed;
+  --violet-50: #f5f3ff;
+  --rose: #e11d48;
+  --rose-50: #fff1f2;
+  --highlight-50: #fff8eb;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: #0f766e;
@@ -144,29 +187,97 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
+  }
+  ::selection {
+    background: var(--brand-100);
   }
   html {
     @apply font-sans;
   }
 }
 
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer components {
+  .quota-card {
+    background: radial-gradient(140% 120% at 100% 0%, var(--brand-500) 0%, var(--brand-700) 48%, var(--brand-900) 100%);
+  }
+  .quota-card::before,
+  .dot-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.14) 1px, transparent 0) 0 0 / 14px 14px;
+    mask-image: linear-gradient(200deg, #000, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-bg {
+    background:
+      radial-gradient(800px 420px at 85% 10%, color-mix(in srgb, var(--brand-500) 16%, transparent), transparent 65%),
+      radial-gradient(600px 300px at 5% 0%, color-mix(in srgb, var(--highlight) 8%, transparent), transparent 70%);
+  }
+  .hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--primary) 10%, transparent) 1px,
+        transparent 0
+      )
+      0 0 / 22px 22px;
+    mask-image: radial-gradient(600px 400px at 80% 30%, #000, transparent 75%);
+    pointer-events: none;
+  }
+  .band-bg {
+    background:
+      radial-gradient(700px 300px at 50% -10%, color-mix(in srgb, var(--brand-300) 35%, transparent), transparent 65%),
+      linear-gradient(160deg, var(--brand-700), var(--brand-900));
+  }
+  .surface-glow {
+    background:
+      radial-gradient(600px 240px at 85% -40px, color-mix(in srgb, var(--brand-500) 10%, transparent), transparent 70%),
+      radial-gradient(500px 200px at 15% -60px, color-mix(in srgb, var(--highlight) 5%, transparent), transparent 70%);
+  }
   .auth-art {
     background:
-      radial-gradient(700px 400px at 100% 0%, color-mix(in srgb, var(--art-glow) 28%, transparent), transparent 60%),
-      radial-gradient(500px 300px at 0% 100%, color-mix(in srgb, var(--highlight) 18%, transparent), transparent 60%),
-      linear-gradient(160deg, var(--brand-700), var(--brand-900) 70%);
+      radial-gradient(700px 380px at 100% 0%, color-mix(in srgb, var(--art-glow) 30%, transparent), transparent 60%),
+      radial-gradient(500px 300px at 0% 100%, color-mix(in srgb, var(--highlight) 12%, transparent), transparent 70%),
+      linear-gradient(150deg, var(--brand-700), var(--brand-900) 70%);
   }
   .auth-art::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-    background-size: 40px 40px;
-    mask-image: radial-gradient(ellipse at 60% 40%, #000, transparent 70%);
+    background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.1) 1px, transparent 0) 0 0 / 20px 20px;
+    mask-image: linear-gradient(200deg, #000, transparent 70%);
     pointer-events: none;
   }
 }

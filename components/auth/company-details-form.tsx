@@ -51,7 +51,7 @@ export const CompanyDetailsForm = function () {
     <AuthShell
       art="company"
       topRight={
-        <Button variant="ghost" size="sm" className="rounded-lg" onClick={signOut} isLoading={isSigningOut}>
+        <Button variant="ghost" size="sm" onClick={signOut} isLoading={isSigningOut}>
           Sign out
         </Button>
       }
@@ -62,7 +62,7 @@ export const CompanyDetailsForm = function () {
         lead={
           user ? (
             <>
-              Signed in as <b className="text-foreground break-all">{user.email}</b>. Add your company to start
+              Signed in as <b className="text-foreground break-words">{user.email}</b>. Add your company to start
               browsing.
             </>
           ) : (
@@ -98,7 +98,7 @@ export const CompanyDetailsForm = function () {
             autoComplete="tel"
           />
         </div>
-        <Button type="submit" isLoading={isPending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+        <Button type="submit" isLoading={isPending} size="lg" className="w-full">
           Continue to the pool
         </Button>
       </form>

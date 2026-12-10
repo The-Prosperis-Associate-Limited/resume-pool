@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LockKeyhole, Mail } from "lucide-react";
+import { motion, useAnimationControls } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +16,7 @@ import { useSubmitData } from "@/hooks/use-submit-data";
 import { authRedirectError } from "@/lib/auth-messages";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { errorCode, useHandleErrors } from "@/lib/handle-errors";
+import { shake } from "@/lib/motion";
 import { signinSchema, type SigninValues } from "@/schemas/auth";
 import { useAuthFlow } from "@/store/auth-flow";
 import type { AuthSession } from "@/types/auth";
@@ -46,7 +48,7 @@ const GoogleReturn = function ({ token }: { token: string }) {
       {error ? (
         <>
           <p className="font-semibold">That Google sign-in link has expired.</p>
-          <Button asChild variant="outline" className="rounded-xl">
+          <Button asChild variant="outline">
             <Link href="/auth/signin">Try again</Link>
           </Button>
         </>
@@ -83,6 +85,7 @@ export const SigninForm = function ({ surface }: Props) {
     defaultValues: { email: "", password: "", remember: true },
   });
 
+  const formControls = useAnimationControls();
   const { mutate: signin, isPending } = useSubmitData<Omit<SigninValues, "remember">, APIResponse<AuthSession>>({
     url: API_ENDPOINTS.auth.signin,
     skipAuth: true,
@@ -97,6 +100,7 @@ export const SigninForm = function ({ surface }: Props) {
         router.push("/auth/verify-email");
         return;
       }
+      formControls.start(shake);
 
       setLocked(code === "ACCOUNT_LOCKED");
       handleErrors(error);
@@ -151,7 +155,8 @@ export const SigninForm = function ({ surface }: Props) {
               </>
             )}
 
-            <form
+            <motion.form
+              animate={formControls}
               onSubmit={handleSubmit(({ email, password }) => signin({ email, password }))}
               className="grid gap-4"
               noValidate
@@ -190,7 +195,7 @@ export const SigninForm = function ({ surface }: Props) {
                 type="checkbox"
                 label="Keep me signed in on this device"
               />
-              <Button type="submit" isLoading={isPending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+              <Button type="submit" isLoading={isPending} size="lg" className="w-full">
                 Sign in
               </Button>
               {!isAdmin && (
@@ -206,7 +211,7 @@ export const SigninForm = function ({ surface }: Props) {
                   </Link>
                 </p>
               )}
-            </form>
+            </motion.form>
           </div>
         </>
       )}

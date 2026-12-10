@@ -25,8 +25,8 @@ import { UnlockCard } from "./unlock-card";
 
 const Section = function ({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b px-5 py-5.5 last:border-b-0 sm:px-6">
-      <h3 className="mb-3.5 text-[15px] font-bold">{title}</h3>
+    <section className="border-line-2 border-b px-5 py-5.5 last:border-b-0 sm:px-6.5">
+      <h3 className="text-faint mb-3.5 text-xs font-bold tracking-[0.08em] uppercase">{title}</h3>
       {children}
     </section>
   );
@@ -49,7 +49,7 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
   const preview = data?.data;
 
   const backLink = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit rounded-lg">
+    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
       <Link href={back}>
         <ArrowLeft /> Back to results
       </Link>
@@ -60,13 +60,13 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
     return (
       <div className="grid gap-4">
         {backLink}
-        <div className="grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-14 text-center">
+        <div className="grid justify-items-center gap-3 rounded-[18px] border border-dashed border-slate-300/80 bg-white px-6 py-14 text-center">
           <PoolSearchArt className="size-28" />
           <p className="text-lg font-bold">This profile isn&apos;t in the pool</p>
           <p className="text-muted-foreground max-w-sm text-sm">
             The candidate may have paused their profile, been hired, or be updating it for review.
           </p>
-          <Button asChild className="mt-2 rounded-xl">
+          <Button asChild className="mt-2">
             <Link href={basePath}>Browse the pool</Link>
           </Button>
         </div>
@@ -79,8 +79,8 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
       <div className="grid gap-4">
         {backLink}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Skeleton className="h-96 rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-96 rounded-[22px]" />
+          <Skeleton className="h-80 rounded-[22px]" />
         </div>
       </div>
     );
@@ -102,15 +102,19 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
       {backLink}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Stagger step={0.07} className="grid min-w-0 gap-5">
-          <StaggerItem className="overflow-hidden rounded-2xl border bg-white">
-            <div className="flex items-start gap-4 p-5 sm:p-6.5">
+          <StaggerItem className="overflow-hidden rounded-[22px] border bg-white shadow-sm">
+            <div className="from-brand-50 relative flex items-start gap-4 overflow-hidden bg-linear-to-br to-white to-55% p-5 sm:p-6.5">
+              <span
+                aria-hidden
+                className="absolute -top-15 -right-15 size-55 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--brand-500)_16%,transparent),transparent_70%)]"
+              />
               <AnonAvatar className="size-14 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                  <h1 className="text-xl font-extrabold tracking-[-0.035em] sm:text-[26px]">
                     {preview.headline ?? preview.target_roles[0]}
                   </h1>
-                  <span className="bg-brand-50 text-brand-700 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                  <span className="text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full bg-white px-2.25 text-[11.5px] font-bold shadow-xs">
                     <ShieldCheck className="size-3.5" /> Reviewed by Prosperis
                   </span>
                 </div>
@@ -121,7 +125,7 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                   {preview.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="bg-page text-ink-2 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                      className="text-ink-2 rounded-full border bg-white px-2.75 py-1 text-xs font-semibold"
                     >
                       {skill}
                     </span>
@@ -129,17 +133,17 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                 </div>
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-px border-t bg-slate-100 sm:grid-cols-4">
+            <dl className="border-line-2 grid grid-cols-2 gap-2.5 border-t p-4 sm:grid-cols-4 sm:px-6.5">
               {facts.map(([label, value]) => (
-                <div key={label} className="bg-white px-5 py-3.5">
-                  <dt className="text-muted-foreground text-xs font-semibold">{label}</dt>
-                  <dd className="text-[14.5px] font-bold">{value}</dd>
+                <div key={label} className="rounded-[14px] border bg-white px-3.5 py-3">
+                  <dt className="text-muted-foreground text-[11.5px] font-semibold">{label}</dt>
+                  <dd className="mt-0.5 text-sm font-bold">{value}</dd>
                 </div>
               ))}
             </dl>
           </StaggerItem>
 
-          <StaggerItem className="overflow-hidden rounded-2xl border bg-white">
+          <StaggerItem className="overflow-hidden rounded-[22px] border bg-white shadow-sm">
             {preview.summary && (
               <Section title="Summary">
                 <p className="text-ink-2 text-sm whitespace-pre-line">{preview.summary}</p>
@@ -152,13 +156,16 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                 <ol className="grid gap-4.5">
                   {preview.roles.map((role, index) => (
                     <li key={index} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3.5">
-                      <span className="bg-page text-muted-foreground grid size-10 place-items-center rounded-xl border">
+                      <span className="text-primary grid size-10 place-items-center rounded-[11px] border bg-white shadow-xs">
                         <Building2 className="size-4" />
                       </span>
                       <div>
                         <p className="text-sm font-bold">{role.title}</p>
                         <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-                          <span aria-hidden className="inline-block h-2.5 w-24 rounded bg-slate-200" />
+                          <span
+                            aria-hidden
+                            className="inline-block h-2.75 w-24 rounded-[5px] bg-[repeating-linear-gradient(90deg,var(--border)_0_6px,var(--line-2)_6px_10px)]"
+                          />
                           <span className="sr-only">Employer hidden until unlocked</span>· {formatDuration(role.months)}
                           {role.is_current && " · current"}
                         </p>

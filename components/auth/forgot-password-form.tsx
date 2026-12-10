@@ -70,7 +70,7 @@ export const ForgotPasswordForm = function () {
       art="reset"
       logoHref={isAdmin ? signinHref : "/"}
       topRight={
-        <Button asChild variant="ghost" size="sm" className="rounded-lg">
+        <Button asChild variant="ghost" size="sm">
           <Link href={signinHref}>
             <ArrowLeft /> Back to sign in
           </Link>
@@ -85,8 +85,8 @@ export const ForgotPasswordForm = function () {
               title="Enter your reset code"
               lead={
                 <>
-                  If <b className="text-foreground break-all">{email}</b> has an account, we&rsquo;ve sent it a 6-digit
-                  code. It expires in 10 minutes.
+                  If <b className="text-foreground break-words">{email}</b> has an account, we&rsquo;ve sent it a
+                  6-digit code. It expires in 10 minutes.
                 </>
               }
             />
@@ -128,7 +128,7 @@ export const ForgotPasswordForm = function () {
                 icon={Mail}
                 autoComplete="email"
               />
-              <Button type="submit" isLoading={isSending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+              <Button type="submit" isLoading={isSending} size="lg" className="w-full">
                 Send reset code
               </Button>
               {!isAdmin && (

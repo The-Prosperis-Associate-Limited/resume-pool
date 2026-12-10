@@ -11,7 +11,7 @@ import { ShortlistPicker } from "@/components/workspace/shortlist-picker";
 import { useBillingSummary } from "@/hooks/use-billing-summary";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { useViewerRole } from "@/hooks/use-viewer-role";
-import { formatDateTime } from "@/lib/billing";
+import { formatDateTime, resetLabel } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { UnlockResult } from "@/types/billing";
 import type { APIResponse } from "@/types/response";
@@ -44,7 +44,7 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
 
   if (unlocked) {
     return (
-      <Button asChild className="mt-4 h-11 w-full rounded-xl">
+      <Button asChild size="lg" className="mt-4 w-full">
         <Link href={fullCv}>
           Open the full CV <ArrowRight />
         </Link>
@@ -52,14 +52,14 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
     );
   }
 
-  if (!summary) return <Skeleton className="mt-4 h-11 rounded-xl" />;
+  if (!summary) return <Skeleton className="mt-4 h-12 rounded-[13px]" />;
 
   const quota = summary.quota;
 
   if (!quota) {
     return (
       <>
-        <Button asChild className="mt-4 h-11 w-full rounded-xl">
+        <Button asChild size="lg" className="mt-4 w-full">
           <Link href="/dashboard/billing">
             {summary.company_verified ? "Choose a plan to unlock" : "Verify your company to unlock"}
           </Link>
@@ -76,7 +76,7 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
   if (quota.left === 0) {
     return (
       <>
-        <Button className="mt-4 h-11 w-full rounded-xl" disabled>
+        <Button size="lg" className="mt-4 w-full" disabled>
           <Lock /> No unlocks left today
         </Button>
         <p className="text-muted-foreground mt-2 text-center text-xs">
@@ -91,7 +91,7 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
 
   return (
     <>
-      <Button className="mt-4 h-11 w-full rounded-xl" onClick={() => setConfirming(true)}>
+      <Button size="lg" className="mt-4 w-full" onClick={() => setConfirming(true)}>
         <Unlock /> Unlock CV · 1 unlock
       </Button>
       <p className="text-muted-foreground mt-2 text-center text-xs">
@@ -114,7 +114,7 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
           onClick: () => unlock.mutate({ public_ref: publicRef }),
         }}
       >
-        <dl className="bg-page grid grid-cols-3 gap-3 rounded-xl border p-3.5 text-center">
+        <dl className="bg-page grid grid-cols-3 gap-3 rounded-[14px] border p-3.5 text-center">
           <div>
             <dt className="text-muted-foreground text-xs font-semibold">Unlocks left now</dt>
             <dd className="text-lg font-extrabold tabular-nums">{quota.left}</dd>
@@ -125,7 +125,7 @@ const ClientAction = function ({ publicRef, headline, unlocked }: Props) {
           </div>
           <div>
             <dt className="text-muted-foreground text-xs font-semibold">Resets</dt>
-            <dd className="text-sm font-bold">Midnight</dd>
+            <dd className="text-sm font-bold">{resetLabel(quota.resets_at)}</dd>
           </div>
         </dl>
       </AppDialog>
@@ -137,10 +137,15 @@ export const UnlockCard = function ({ publicRef, headline, unlocked }: Props) {
   const role = useViewerRole();
 
   return (
-    <aside id="unlock" className="scroll-mt-6 overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-6">
-      <div className="from-brand-700 to-brand-900 bg-gradient-to-br p-5.5 text-white">
-        <p className="flex items-center gap-2 font-bold">
-          {unlocked ? <CheckCircle2 className="size-4.5" /> : <Lock className="size-4.5" />}
+    <aside
+      id="unlock"
+      className="scroll-mt-24 overflow-hidden rounded-[22px] border bg-white shadow-sm lg:sticky lg:top-24"
+    >
+      <div className="band-bg dot-grid relative p-5.5 text-white *:relative">
+        <span className="mb-3.5 grid size-12 place-items-center rounded-2xl border border-white/20 bg-white/12">
+          {unlocked ? <CheckCircle2 className="size-5.5" /> : <Lock className="size-5.5" />}
+        </span>
+        <p className="flex items-center gap-2 text-base font-bold">
           {unlocked ? "You've unlocked this CV" : "Contact details locked"}
         </p>
         <p className="mt-1.5 text-[13.5px] text-teal-100/80">
@@ -153,19 +158,25 @@ export const UnlockCard = function ({ publicRef, headline, unlocked }: Props) {
         {!unlocked && (
           <ul>
             {LOCKED_ROWS.map(({ icon: Icon, label, width }) => (
-              <li key={label} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-                <span className="bg-page text-muted-foreground grid size-8.5 shrink-0 place-items-center rounded-lg">
+              <li
+                key={label}
+                className="border-line-2 flex items-center gap-3 border-b border-dashed py-3 last:border-b-0"
+              >
+                <span className="bg-brand-50 text-primary grid size-8.5 shrink-0 place-items-center rounded-[10px]">
                   <Icon className="size-4" />
                 </span>
                 <span className="sr-only">{label} hidden</span>
-                <span aria-hidden className={`h-3 rounded bg-slate-200 ${width}`} />
+                <span
+                  aria-hidden
+                  className={`h-2.75 rounded-[5px] bg-[repeating-linear-gradient(90deg,var(--border)_0_6px,var(--line-2)_6px_10px)] ${width}`}
+                />
               </li>
             ))}
           </ul>
         )}
 
         {role === undefined ? (
-          <Skeleton className="mt-4 h-11 rounded-xl" />
+          <Skeleton className="mt-4 h-12 rounded-[13px]" />
         ) : role === "CLIENT" ? (
           <>
             <ClientAction publicRef={publicRef} headline={headline} unlocked={unlocked} />
@@ -173,7 +184,7 @@ export const UnlockCard = function ({ publicRef, headline, unlocked }: Props) {
           </>
         ) : role === null ? (
           <>
-            <Button asChild className="mt-4 h-11 w-full rounded-xl">
+            <Button asChild size="lg" className="mt-4 w-full">
               <Link href="/auth/signup?role=client">Create a company account to unlock</Link>
             </Button>
             <p className="text-muted-foreground mt-2 text-center text-xs">
@@ -187,7 +198,7 @@ export const UnlockCard = function ({ publicRef, headline, unlocked }: Props) {
             </p>
           </>
         ) : (
-          <p className="bg-page text-muted-foreground mt-4 rounded-xl p-3 text-center text-[13px]">
+          <p className="bg-page text-muted-foreground mt-4 rounded-[14px] p-3 text-center text-[13px]">
             Only company accounts can unlock CVs.
           </p>
         )}

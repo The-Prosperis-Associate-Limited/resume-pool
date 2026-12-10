@@ -69,9 +69,9 @@ export const PoolSearch = function () {
           event.preventDefault();
           update({ q: keywords });
         }}
-        className="flex gap-2"
+        className="shadow-card focus-within:border-brand-600 focus-within:ring-brand-600/15 flex gap-2 rounded-[18px] border bg-white p-2 transition-[border-color,box-shadow] focus-within:ring-4"
       >
-        <label className="focus-within:border-primary flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl border bg-white px-4 shadow-xs">
+        <label className="flex h-11.5 min-w-0 flex-1 items-center gap-2.5 px-3">
           <Search className="text-faint size-4.5 shrink-0" />
           <input
             value={keywords}
@@ -79,7 +79,7 @@ export const PoolSearch = function () {
             placeholder="Search roles, skills or keywords"
             aria-label="Search roles, skills or keywords"
             maxLength={100}
-            className="min-w-0 flex-1 bg-transparent outline-none"
+            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-[15px] outline-none"
           />
           {keywords && (
             <button
@@ -92,13 +92,13 @@ export const PoolSearch = function () {
             </button>
           )}
         </label>
-        <Button type="submit" className="h-12 rounded-xl px-5">
+        <Button type="submit" size="lg" className="h-11.5 rounded-[12px]">
           Search
         </Button>
       </form>
 
       <div className="grid items-start gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="hidden overflow-hidden rounded-2xl border bg-white xl:sticky xl:top-6 xl:block">
+        <aside className="hidden overflow-hidden rounded-[18px] border bg-white shadow-sm xl:sticky xl:top-24 xl:block">
           {filters}
         </aside>
 
@@ -116,7 +116,7 @@ export const PoolSearch = function () {
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {pathname.startsWith("/dashboard") && <SaveSearchButton query={query} />}
-              <Button variant="outline" size="sm" className="rounded-lg xl:hidden" onClick={() => setFiltersOpen(true)}>
+              <Button variant="outline" size="sm" className="xl:hidden" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontal /> Filters{chips.length ? ` (${chips.length})` : ""}
               </Button>
               <label className="text-muted-foreground flex items-center gap-2 text-sm">
@@ -124,7 +124,7 @@ export const PoolSearch = function () {
                 <select
                   value={sort}
                   onChange={(event) => update({ sort: event.target.value as PoolSort })}
-                  className="text-foreground h-9 rounded-lg border bg-white px-2 text-sm font-semibold"
+                  className="text-foreground focus-visible:border-brand-600 h-8 rounded-[9px] border bg-white px-2 text-[13px] font-semibold outline-none"
                 >
                   {(Object.keys(SORT_LABELS) as PoolSort[])
                     .filter((key) => key !== "match" || ranked)
@@ -152,7 +152,7 @@ export const PoolSearch = function () {
                     type="button"
                     onClick={() => update(chip.clear)}
                     aria-label={`Remove filter ${chip.label}`}
-                    className="border-primary bg-brand-50 text-brand-700 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                    className="border-brand-200 bg-brand-50 text-brand-700 inline-flex h-7 items-center gap-1.5 rounded-full border px-2.75 text-xs font-semibold"
                   >
                     {chip.label} <X className="size-3" />
                   </motion.button>
@@ -169,28 +169,28 @@ export const PoolSearch = function () {
           )}
 
           {results.isError ? (
-            <div className="rounded-2xl border bg-white p-8 text-center text-sm">
+            <div className="rounded-[18px] border bg-white p-8 text-center text-sm">
               <p className="font-semibold">The search couldn&apos;t load.</p>
               <p className="text-muted-foreground mt-1">{errorMessage(results.error as Error)}</p>
-              <Button variant="outline" className="mt-4 rounded-lg" onClick={() => results.refetch()}>
+              <Button variant="outline" className="mt-4" onClick={() => results.refetch()}>
                 Try again
               </Button>
             </div>
           ) : !first ? (
             <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
               {Array.from({ length: 6 }, (_, index) => (
-                <Skeleton key={index} className="h-64 rounded-2xl" />
+                <Skeleton key={index} className="h-64 rounded-[18px]" />
               ))}
             </div>
           ) : candidates.length === 0 ? (
-            <div className="grid justify-items-center gap-3 rounded-2xl border bg-white px-6 py-14 text-center">
+            <div className="grid justify-items-center gap-3 rounded-[18px] border border-dashed border-slate-300/80 bg-white px-6 py-14 text-center">
               <PoolSearchArt className="size-28" />
               <p className="text-lg font-bold">No one matches all of that</p>
               <p className="text-muted-foreground max-w-sm text-sm">
                 Try fewer filters or a broader keyword. New profiles join the pool every day after review.
               </p>
               {!!chips.length && (
-                <Button variant="outline" className="mt-2 rounded-lg" onClick={() => update({ ...EMPTY_QUERY })}>
+                <Button variant="outline" className="mt-2" onClick={() => update({ ...EMPTY_QUERY })}>
                   Clear all filters
                 </Button>
               )}
@@ -212,7 +212,6 @@ export const PoolSearch = function () {
                 <div className="mt-6 flex justify-center">
                   <Button
                     variant="outline"
-                    className="rounded-xl"
                     isLoading={results.isFetchingNextPage}
                     onClick={() => results.fetchNextPage()}
                   >

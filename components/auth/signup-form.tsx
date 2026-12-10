@@ -210,7 +210,7 @@ const RoleForm = function ({ role }: { role: SignupRole }) {
         label={<TermsLabel />}
       />
 
-      <Button type="submit" isLoading={isPending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+      <Button type="submit" isLoading={isPending} size="lg" className="w-full">
         Create account <ArrowRight />
       </Button>
     </form>
@@ -242,8 +242,8 @@ export const SignupForm = function () {
       <div className="grid gap-4">
         {noAccount && (
           <Notice tone="warning">
-            No CVplace account uses that Google address yet. Pick how you&rsquo;ll use CVplace, then sign up
-            with Google.
+            No CVplace account uses that Google address yet. Pick how you&rsquo;ll use CVplace, then sign up with
+            Google.
           </Notice>
         )}
         <RolePicker value={role} onChange={setRole} />

@@ -60,12 +60,7 @@ export const CodeStep = function ({
         invalid={failures > 0 && code.length === 0}
       />
 
-      <Button
-        type="submit"
-        isLoading={isVerifying}
-        disabled={code.length !== 6}
-        className="mt-4 h-12 w-full rounded-xl text-[15px] font-semibold"
-      >
+      <Button type="submit" isLoading={isVerifying} disabled={code.length !== 6} size="lg" className="mt-4 w-full">
         {submitLabel}
       </Button>
 
@@ -104,12 +99,12 @@ export const CodeStep = function ({
           initial="hidden"
           animate="show"
           transition={{ delay: 0.25 }}
-          className="bg-brand-50 border-brand-600/20 mt-4 flex items-start gap-3 rounded-xl border p-3.5"
+          className="bg-brand-50 border-brand-100 mt-4 flex items-start gap-3 rounded-[14px] border p-3.5"
         >
-          <span className="grid size-7.5 shrink-0 place-items-center rounded-full bg-white">
+          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-white shadow-xs">
             <Info className="text-primary size-4" />
           </span>
-          <p className="text-ink-2 text-[13px]">{footnote}</p>
+          <p className="text-ink-2 self-center text-[13px]">{footnote}</p>
         </motion.div>
       )}
     </form>

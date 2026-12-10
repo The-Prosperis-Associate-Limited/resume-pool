@@ -6,14 +6,19 @@ import { fadeUp, stagger } from "@/lib/motion";
 interface RevealProps extends HTMLMotionProps<"div"> {
   variants?: Variants;
   delay?: number;
+  inView?: boolean;
 }
 
-export const Reveal = function ({ variants = fadeUp, delay = 0, transition, ...props }: RevealProps) {
+const VIEWPORT = { once: true, amount: 0.15 } as const;
+
+const play = (inView?: boolean) => (inView ? { whileInView: "show", viewport: VIEWPORT } : { animate: "show" });
+
+export const Reveal = function ({ variants = fadeUp, delay = 0, inView, transition, ...props }: RevealProps) {
   return (
     <motion.div
       variants={variants}
       initial="hidden"
-      animate="show"
+      {...play(inView)}
       exit="exit"
       transition={delay ? { delay, ...transition } : transition}
       {...props}
@@ -24,10 +29,11 @@ export const Reveal = function ({ variants = fadeUp, delay = 0, transition, ...p
 interface StaggerProps extends HTMLMotionProps<"div"> {
   step?: number;
   delay?: number;
+  inView?: boolean;
 }
 
-export const Stagger = function ({ step, delay, ...props }: StaggerProps) {
-  return <motion.div variants={stagger(step, delay)} initial="hidden" animate="show" exit="exit" {...props} />;
+export const Stagger = function ({ step, delay, inView, ...props }: StaggerProps) {
+  return <motion.div variants={stagger(step, delay)} initial="hidden" {...play(inView)} exit="exit" {...props} />;
 };
 
 export const StaggerItem = function ({ variants = fadeUp, ...props }: HTMLMotionProps<"div">) {

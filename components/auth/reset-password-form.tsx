@@ -62,7 +62,7 @@ export const ResetPasswordForm = function () {
               title="Password reset"
               lead="Your new password is saved and every other device has been signed out. Sign in with it now."
             />
-            <Button asChild className="h-12 w-full rounded-xl text-[15px] font-semibold">
+            <Button asChild size="lg" className="w-full">
               <Link href={signinHref}>Sign in</Link>
             </Button>
           </>
@@ -78,7 +78,7 @@ export const ResetPasswordForm = function () {
                 <Notice tone="warning">
                   This reset link has expired or has already been used. Reset links last 10 minutes and work once.
                 </Notice>
-                <Button asChild className="h-12 w-full rounded-xl text-[15px] font-semibold">
+                <Button asChild size="lg" className="w-full">
                   <Link href={forgotHref}>Get a new code</Link>
                 </Button>
               </div>
@@ -105,11 +105,7 @@ export const ResetPasswordForm = function () {
                   label="Repeat new password"
                   autoComplete="new-password"
                 />
-                <Button
-                  type="submit"
-                  isLoading={isPending}
-                  className="h-12 w-full rounded-xl text-[15px] font-semibold"
-                >
+                <Button type="submit" isLoading={isPending} size="lg" className="w-full">
                   Reset password
                 </Button>
               </form>

@@ -114,7 +114,6 @@ const MemberRow = function ({ member, canManage }: { member: TeamMember; canMana
             description="They'll manage the team and billing, and you become a member. Only they can hand ownership back."
             confirmLabel="Make owner"
             icon={Crown}
-            iconClassName="text-primary"
             onConfirm={() => promote.mutate()}
             isLoading={promote.isPending}
           />
@@ -129,7 +128,7 @@ const MemberRow = function ({ member, canManage }: { member: TeamMember; canMana
             confirmLabel="Remove"
             confirmVariant="destructive"
             icon={UserMinus}
-            iconClassName="text-destructive"
+            tone="danger"
             onConfirm={() => remove.mutate()}
             isLoading={remove.isPending}
           />
@@ -169,7 +168,6 @@ const InviteRow = function ({ invite }: { invite: TeamInvite }) {
         description={`The link sent to ${invite.email} stops working and the seat is freed.`}
         confirmLabel="Withdraw"
         icon={X}
-        iconClassName="text-primary"
         onConfirm={() => revoke.mutate()}
         isLoading={revoke.isPending}
       />

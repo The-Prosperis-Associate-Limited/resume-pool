@@ -9,8 +9,7 @@ export const errorMessage = (error: AxiosError<APIErrorBody> | Error) => {
 
   if (data?.errors?.length) return data.errors.map((e) => e.message).join("\n");
   if (data?.message) return data.message;
-  if ("response" in error && !error.response)
-    return "We couldn't reach CVplace. Check your connection and try again.";
+  if ("response" in error && !error.response) return "We couldn't reach CVplace. Check your connection and try again.";
   if (error.message) return error.message;
   return "An unexpected error occurred. Please try again later.";
 };

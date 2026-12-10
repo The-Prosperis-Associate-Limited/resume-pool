@@ -1,34 +1,35 @@
-import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from "lucide-react";
+import { AlertTriangle, Check, Info, Loader2, X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { toast } from "sonner";
 
 type ToastType = "error" | "success" | "warning" | "info" | "loading";
 
-const toastConfig: Record<ToastType, { icon: ReactNode; style: CSSProperties }> = {
-  success: {
-    icon: <CheckCircle2 className="h-5 w-5 text-emerald-600" />,
-    style: { background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46" },
-  },
-  error: {
-    icon: <XCircle className="h-5 w-5 text-red-600" />,
-    style: { background: "#FEF2F2", border: "1px solid #FECACA", color: "#991B1B" },
-  },
-  warning: {
-    icon: <AlertTriangle className="h-5 w-5 text-amber-600" />,
-    style: { background: "#FFFBEB", border: "1px solid #FDE68A", color: "#92400E" },
-  },
-  info: {
-    icon: <Info className="h-5 w-5 text-sky-600" />,
-    style: { background: "#F0F9FF", border: "1px solid #BAE6FD", color: "#075985" },
-  },
-  loading: {
-    icon: <Loader2 className="h-5 w-5 animate-spin text-gray-500" />,
-    style: { background: "#F9FAFB", border: "1px solid #E5E7EB", color: "#374151" },
-  },
+const STYLE: CSSProperties = {
+  background: "var(--foreground)",
+  border: "0",
+  color: "white",
+  borderRadius: "14px",
+  boxShadow: "var(--shadow-float)",
+  fontWeight: 600,
+  fontSize: "13.5px",
+  gap: "10px",
+};
+
+const dot = (background: string, child: ReactNode) => (
+  <span className="grid size-5.5 shrink-0 place-items-center rounded-full text-white" style={{ background }}>
+    {child}
+  </span>
+);
+
+const ICONS: Record<ToastType, ReactNode> = {
+  success: dot("var(--brand-500)", <Check className="size-3" strokeWidth={3.5} />),
+  error: dot("var(--destructive)", <X className="size-3" strokeWidth={3.5} />),
+  warning: dot("var(--highlight)", <AlertTriangle className="size-3" strokeWidth={3} />),
+  info: dot("var(--info)", <Info className="size-3" strokeWidth={3} />),
+  loading: <Loader2 className="text-brand-300 size-5 animate-spin" />,
 };
 
 export const showToast = (type: ToastType, message: string) => {
   toast.dismiss();
-  const { icon, style } = toastConfig[type];
-  toast[type](message, { icon, style });
+  toast[type](message, { icon: ICONS[type], style: STYLE });
 };

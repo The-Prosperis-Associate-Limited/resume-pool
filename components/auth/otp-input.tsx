@@ -79,10 +79,10 @@ export const OtpInput = function ({ value, onChange, onComplete, length = 6, dis
             if (event.key === "ArrowRight" && index < length - 1) refs.current[index + 1]?.focus();
           }}
           className={cn(
-            "text-foreground h-13.5 w-11 rounded-xl border-[1.5px] text-center text-[22px] font-bold transition-colors outline-none sm:h-16 sm:w-14 sm:text-[26px]",
-            "focus:border-brand-600 focus:ring-brand-600/15 focus:ring-4",
-            digit ? "bg-brand-50 border-brand-600/40" : "border-border bg-white",
-            invalid && "border-destructive",
+            "text-foreground h-13 w-11 rounded-[12px] border-[1.5px] text-center text-xl font-extrabold transition-[background-color,border-color,box-shadow] outline-none sm:h-15 sm:w-14 sm:rounded-[14px] sm:text-2xl",
+            "focus:border-brand-600 focus:ring-brand-600/15 focus:bg-white focus:ring-4",
+            digit ? "border-brand-200 bg-white" : "border-border bg-page",
+            invalid && "bg-danger-50 text-destructive border-red-300",
           )}
         />
       ))}

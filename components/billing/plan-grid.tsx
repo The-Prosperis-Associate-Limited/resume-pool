@@ -127,7 +127,6 @@ export const PlanGrid = function ({ plans, currentCode, openCode, canChoose, blo
         }
         confirmLabel="Continue to payment"
         icon={Unlock}
-        iconClassName="text-primary"
         isLoading={subscribe.isPending}
         onConfirm={() => choosing && subscribe.mutate({ plan_code: choosing.code })}
       />

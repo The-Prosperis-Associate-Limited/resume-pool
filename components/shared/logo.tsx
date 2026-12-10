@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils";
 interface Props {
   href?: string;
   tone?: "light" | "dark";
+  sub?: string;
   className?: string;
 }
 
-export const Logo = function ({ href = "/", tone = "light", className }: Props) {
+export const Logo = function ({ href = "/", tone = "light", sub = "by Prosperis", className }: Props) {
   const dark = tone === "dark";
 
   return (
@@ -25,11 +26,11 @@ export const Logo = function ({ href = "/", tone = "light", className }: Props) 
         </span>
         <small
           className={cn(
-            "mt-1 block text-[11px] font-semibold tracking-wide",
+            "mt-1 block max-w-40 truncate text-[11px] font-semibold tracking-wide",
             dark ? "text-art-muted" : "text-muted-foreground",
           )}
         >
-          by Prosperis
+          {sub}
         </small>
       </span>
     </Link>

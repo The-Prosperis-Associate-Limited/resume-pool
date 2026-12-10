@@ -47,3 +47,15 @@ export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; box: string;
 };
 
 export const unlocksLeftLabel = (left: number) => `${left} unlock${left === 1 ? "" : "s"} left today`;
+
+export const resetLabel = (iso: string) => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Africa/Lagos",
+  }).formatToParts(new Date(iso));
+  const hour = parts.find((part) => part.type === "hour")?.value;
+  const minute = parts.find((part) => part.type === "minute")?.value;
+  return hour === "00" && minute === "00" ? "Midnight" : `${hour}:${minute}`;
+};

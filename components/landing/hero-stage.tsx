@@ -1,142 +1,159 @@
 "use client";
 
-import { Briefcase, CircleCheck, Lock, MapPin, ShieldCheck, Unlock, Wallet } from "lucide-react";
-import { motion } from "motion/react";
+import { CircleCheck, LockOpen, MapPin, Search } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
-import { EASE_OUT } from "@/lib/motion";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { fadeIn, SOFT_SPRING, SPRING } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import type { PublicPool } from "@/types/public";
 
-const bob = (distance: number, duration: number, delay = 0) => ({
-  animate: { y: [0, -distance, 0] },
-  transition: { duration, repeat: Infinity, ease: "easeInOut" as const, delay },
+// A sample search, drawn the way the pool shows one: anonymised rows that only name a candidate once unlocked.
+const ROWS = [
+  { role: "Senior Accountant", meta: "7 yrs · Ikeja · ₦450k–550k", name: "Adaeze Okafor" },
+  { role: "Financial Accountant", meta: "4 yrs · Lekki · ₦300k–380k", name: "Chinedu Eze" },
+  { role: "Accounts Officer", meta: "3 yrs · Yaba · ₦220k–280k", name: "Bisi Lawal" },
+];
+const ALLOWANCE = 25;
+const START_LEFT = 8;
+const STEP_MS = 2400;
+
+const bob = (delay: number) => ({
+  animate: { y: [0, -8, 0] },
+  transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const, delay },
 });
 
-const enter = (delay: number) => ({
-  initial: { opacity: 0, y: 18, scale: 0.97 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  transition: { duration: 0.6, ease: EASE_OUT, delay },
-});
-
-const CHECKS = ["Real person, verified email", "Profile matches the CV", "Not a duplicate"];
-
-// A sample preview, drawn the way the pool shows one: no name, no employer, contact locked.
 export const HeroStage = function ({ pool }: { pool: PublicPool | null }) {
-  const peak = Math.max(1, ...(pool?.trend.map((d) => d.count) ?? [1]));
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const phase = step % (ROWS.length + 1);
+  const unlocked = reduce ? 1 : phase;
+  const left = START_LEFT - unlocked;
+
+  useEffect(() => {
+    if (reduce) return;
+    const timer = setInterval(() => setStep((value) => value + 1), STEP_MS);
+    return () => clearInterval(timer);
+  }, [reduce]);
 
   return (
-    <div aria-hidden className="relative mx-auto h-[420px] w-full max-w-[480px] sm:h-[480px] lg:max-w-none">
+    <div aria-hidden className="relative mx-auto h-110 w-full max-w-140 sm:h-142.5">
       <motion.div
-        {...enter(0.1)}
-        className="absolute top-12 left-0 w-full rounded-2xl border bg-white p-5 shadow-[0_24px_60px_-20px_rgb(15_23_42/0.25)] sm:left-8 sm:w-[380px]"
+        {...bob(0)}
+        className="shadow-float absolute top-0 -right-1 z-20 flex items-center gap-2.5 rounded-2xl border bg-white px-3.5 py-3 sm:-right-2.5"
       >
-        <div className="flex items-center justify-between">
-          <span className="bg-brand-50 text-brand-700 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold">
-            <ShieldCheck className="size-3.5" /> Reviewed
-          </span>
-          <span className="text-faint text-xs font-semibold">RP-20417</span>
+        <span className="bg-success-50 text-success grid size-9 place-items-center rounded-[11px]">
+          <CircleCheck className="size-4" />
+        </span>
+        <div>
+          <p className="text-xs font-bold">Approved by Prosperis</p>
+          <p className="text-muted-foreground text-[11px] font-semibold">Every CV, before it goes live</p>
         </div>
-        <div className="mt-4 flex items-center gap-3">
-          <AnonAvatar className="size-11" />
-          <div>
-            <p className="text-lg font-bold">Senior Accountant</p>
-            <p className="text-muted-foreground text-sm">ICAN chartered · FMCG and retail</p>
-          </div>
-        </div>
-        <div className="text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] [&_span]:inline-flex [&_span]:items-center [&_span]:gap-1 [&_svg]:size-3.5">
-          <span>
-            <Briefcase /> 7 yrs
-          </span>
-          <span>
-            <MapPin /> Lagos
-          </span>
-          <span>
-            <Wallet /> ₦450k–600k/mo
+      </motion.div>
+
+      <div className="absolute inset-x-0 top-6.5 bottom-10 overflow-hidden rounded-[22px] border bg-white shadow-[0_50px_100px_-40px_rgb(10_47_44/0.45),0_1px_2px_rgb(15_23_42/0.05)] sm:top-5 sm:bottom-14 sm:left-7.5">
+        <div className="border-line-2 flex items-center gap-1.5 border-b bg-slate-50/60 px-4 py-3">
+          {[0, 1, 2].map((dot) => (
+            <i key={dot} className="size-2.25 rounded-full bg-slate-200" />
+          ))}
+          <span className="bg-line-2 text-faint ml-3 flex h-6 flex-1 items-center rounded-[7px] px-2.5 text-[11px] font-semibold">
+            cvplace.ng/pool
           </span>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {["IFRS", "Sage 300", "Tax filing", "Excel"].map((skill) => (
-            <span key={skill} className="bg-muted text-ink-2 rounded-md px-2 py-0.5 text-xs font-semibold">
-              {skill}
-            </span>
+        <div className="flex gap-2 p-4">
+          <span className="flex h-9.5 flex-1 items-center gap-2 rounded-[11px] border px-3 text-[13px] font-semibold">
+            <Search className="text-faint size-3.5" /> Accountant
+          </span>
+          <span className="hidden h-9.5 flex-[0.7] items-center gap-2 rounded-[11px] border px-3 text-[13px] font-semibold sm:flex">
+            <MapPin className="text-faint size-3.5" /> Lagos
+          </span>
+        </div>
+        <p className="text-muted-foreground px-4 pb-2.5 text-xs font-semibold">
+          {pool ? `${pool.live.toLocaleString("en-NG")} reviewed profiles` : "Reviewed profiles"} · best match first
+        </p>
+        <div className="grid gap-2.5 px-4">
+          {ROWS.map((row, i) => {
+            const done = i < unlocked;
+            const hot = !reduce && i === phase - 1;
+            return (
+              <motion.div
+                key={row.role}
+                animate={{ scale: hot ? 1.015 : 1 }}
+                transition={SPRING}
+                className={cn(
+                  "flex items-center gap-3 rounded-[14px] border p-3 transition-colors duration-500",
+                  hot && "border-brand-200 bg-brand-50 shadow-[0_10px_24px_-14px_rgb(15_118_110/0.6)]",
+                )}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={done ? "named" : "anon"}
+                    variants={fadeIn}
+                    initial="hidden"
+                    animate="show"
+                    exit="exit"
+                  >
+                    {done ? <InitialsAvatar name={row.name} /> : <AnonAvatar className="size-9.5" />}
+                  </motion.span>
+                </AnimatePresence>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-bold">{row.role}</p>
+                  <p className="text-muted-foreground truncate text-[11.5px]">{row.meta}</p>
+                  <p className="mt-1 h-4 text-[11.5px]">
+                    {done ? (
+                      <b>{row.name}</b>
+                    ) : (
+                      <i className="inline-block h-2.25 w-17.5 rounded-[5px] bg-[repeating-linear-gradient(90deg,var(--border)_0_6px,var(--line-2)_6px_10px)]" />
+                    )}
+                  </p>
+                </div>
+                <span
+                  className={cn(
+                    "inline-flex h-7 shrink-0 items-center gap-1.25 rounded-lg px-2.5 text-[11.5px] font-bold transition-colors duration-300",
+                    done ? "bg-success-50 text-success" : "bg-primary text-white",
+                  )}
+                >
+                  {done ? <CircleCheck className="size-3.5" /> : <LockOpen className="size-3.5" />}
+                  {done ? "Unlocked" : "Unlock"}
+                </span>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      <motion.div
+        {...bob(-3)}
+        className="quota-card shadow-float absolute bottom-0 -left-1 z-20 w-52 rounded-2xl p-3.5 text-white *:relative sm:-left-4.5 sm:w-57.5"
+      >
+        <p className="text-brand-200 flex justify-between text-[11px] font-bold">
+          <span>Silver plan</span>
+          <span className="font-medium">Resets at midnight</span>
+        </p>
+        <p className="mt-2 flex items-baseline gap-1.5">
+          <motion.b
+            key={left}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SOFT_SPRING}
+            className="text-2xl leading-none font-extrabold tracking-[-0.04em]"
+          >
+            {left}
+          </motion.b>
+          <span className="text-xs text-teal-50/80">of {ALLOWANCE} unlocks left today</span>
+        </p>
+        <div className="mt-2.5 grid grid-cols-25 gap-0.5">
+          {Array.from({ length: ALLOWANCE }, (_, i) => (
+            <i
+              key={i}
+              className={cn(
+                "h-1.5 rounded-[3px] transition-colors duration-500",
+                i < left ? "bg-white" : "bg-white/20",
+              )}
+            />
           ))}
         </div>
-        <div className="bg-page mt-4 rounded-xl border border-dashed p-3.5">
-          <div className="flex items-center justify-between text-sm font-bold">
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="size-3.5" /> Name, contact and full CV
-            </span>
-            <span className="text-muted-foreground text-xs font-medium">1 unlock</span>
-          </div>
-          <div className="mt-2.5 grid gap-1.5">
-            {["70%", "52%", "62%"].map((width) => (
-              <i key={width} className="block h-2 rounded bg-slate-200" style={{ width }} />
-            ))}
-          </div>
-        </div>
-      </motion.div>
-
-      <motion.div {...enter(0.35)} className="absolute top-0 right-0 hidden sm:block">
-        <motion.div
-          {...bob(8, 5)}
-          className="flex w-[260px] items-center gap-3 rounded-2xl border bg-white p-3 shadow-[0_18px_40px_-18px_rgb(15_23_42/0.3)]"
-        >
-          <span className="bg-brand-50 text-primary grid size-9 place-items-center rounded-xl">
-            <Unlock className="size-4" />
-          </span>
-          <div>
-            <p className="text-sm font-bold">CV unlocked</p>
-            <p className="text-muted-foreground text-xs">Product Designer · Abuja</p>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      <motion.div {...enter(0.5)} className="absolute bottom-6 left-0 z-10">
-        <motion.div
-          {...bob(7, 6, 0.8)}
-          className="w-[280px] rounded-2xl border bg-white p-4 shadow-[0_18px_40px_-18px_rgb(15_23_42/0.3)]"
-        >
-          <p className="text-muted-foreground mb-2.5 text-[11px] font-bold tracking-[0.08em] uppercase">
-            Review checklist
-          </p>
-          <ul className="grid gap-2 text-sm">
-            {CHECKS.map((check) => (
-              <li key={check} className="flex items-center gap-2">
-                <CircleCheck className="size-4 text-emerald-600" /> {check}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      </motion.div>
-
-      <motion.div
-        {...enter(0.65)}
-        className="bg-brand-900 absolute right-2 bottom-0 hidden w-[230px] rounded-2xl p-4 text-white shadow-xl sm:block"
-      >
-        {pool ? (
-          <>
-            <p className="text-art-mint text-xs">New profiles this week</p>
-            <p className="text-3xl font-extrabold tracking-tight tabular-nums">+{pool.new_this_week}</p>
-            <div className="mt-2.5 flex h-11 items-end gap-1">
-              {pool.trend.map((day, i) => (
-                <motion.i
-                  key={day.day}
-                  initial={{ height: 0 }}
-                  animate={{ height: `${Math.max(8, (day.count / peak) * 100)}%` }}
-                  transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.9 + i * 0.05 }}
-                  className={
-                    i === pool.trend.length - 1 ? "bg-art-glow flex-1 rounded-t" : "bg-art-glow/35 flex-1 rounded-t"
-                  }
-                />
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="text-art-mint text-xs">Unlocks reset</p>
-            <p className="text-3xl font-extrabold tracking-tight">Every day</p>
-            <p className="text-art-muted mt-1.5 text-xs">Reopening a CV you unlocked is always free.</p>
-          </>
-        )}
       </motion.div>
     </div>
   );

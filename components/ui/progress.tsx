@@ -8,12 +8,12 @@ function Progress({ className, value, ...props }: React.ComponentProps<typeof Pr
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      className={cn("bg-muted relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full", className)}
+      className={cn("bg-line-2 relative flex h-2 w-full items-center overflow-x-hidden rounded-full", className)}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="bg-primary size-full flex-1 transition-all"
+        className="from-brand-500 to-primary ease-smooth size-full flex-1 rounded-full bg-linear-to-r transition-transform duration-1000"
         style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>

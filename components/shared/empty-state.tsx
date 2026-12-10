@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
+import { fadeUp } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -15,9 +16,12 @@ interface Props {
 
 export const EmptyState = function ({ icon: Icon, art, title, description, action, className }: Props) {
   return (
-    <div
+    <motion.div
+      variants={fadeUp}
+      initial="hidden"
+      animate="show"
       className={cn(
-        "grid place-items-center gap-3 rounded-2xl border border-dashed bg-white px-6 py-14 text-center",
+        "grid place-items-center gap-3.5 rounded-[18px] border border-dashed border-slate-300/80 bg-white px-6 py-14 text-center",
         className,
       )}
     >
@@ -27,16 +31,16 @@ export const EmptyState = function ({ icon: Icon, art, title, description, actio
         </motion.div>
       ) : (
         Icon && (
-          <span className="bg-brand-50 text-primary grid size-12 place-items-center rounded-full">
-            <Icon className="size-5.5" />
+          <span className="bg-brand-50 text-primary grid size-14 place-items-center rounded-[18px] shadow-[inset_0_0_0_1px_var(--brand-100)]">
+            <Icon className="size-6" />
           </span>
         )
       )}
       <div>
-        <p className="font-bold">{title}</p>
-        {description && <p className="text-muted-foreground mx-auto mt-1 max-w-md text-sm">{description}</p>}
+        <p className="text-[15px] font-bold tracking-tight">{title}</p>
+        {description && <p className="text-muted-foreground mx-auto mt-1 max-w-md text-[13px]">{description}</p>}
       </div>
       {action}
-    </div>
+    </motion.div>
   );
 };

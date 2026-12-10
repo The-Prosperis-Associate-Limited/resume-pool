@@ -67,7 +67,7 @@ export const CompanyVerificationCard = function ({ companyName }: { companyName:
               {sentTo ? (
                 <div className="grid gap-3">
                   <p className="text-sm">
-                    Enter the code we sent to <b className="break-all">{sentTo}</b>.
+                    Enter the code we sent to <b className="break-words">{sentTo}</b>.
                   </p>
                   <CodeStep
                     codeSentAt={sentAt}

@@ -154,7 +154,6 @@ const HireAction = function ({ publicRef, firstName, status, workspace, roleHint
           description={`${firstName} will no longer be asked to confirm it.`}
           confirmLabel="Withdraw"
           icon={Undo2}
-          iconClassName="text-primary"
           onConfirm={() => withdraw.mutate()}
           isLoading={withdraw.isPending}
         />

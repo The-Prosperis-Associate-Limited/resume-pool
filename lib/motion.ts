@@ -39,3 +39,11 @@ export const stagger = (step = 0.06, delayChildren = 0): Variants => ({
 });
 
 export const shake = { x: [0, -10, 9, -6, 5, -2, 0], transition: { duration: 0.42, ease: "easeInOut" as const } };
+
+export const DRAW: Transition = { duration: 1.6, delay: 0.2, ease: EASE_OUT };
+
+export const DRAW_FILL: Transition = { duration: 0.9, delay: 0.7, ease: "easeOut" };
+
+export const GROW: Transition = { duration: 0.9, ease: EASE_OUT };
+
+export const COUNT_UP_MS = 1200;

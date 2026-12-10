@@ -55,7 +55,7 @@ const AcceptForm = function ({ token, invite }: { token: string; invite: InviteL
 
   return (
     <form onSubmit={handleSubmit((values) => accept.mutate(values))} className="grid gap-4" noValidate>
-      <div className="bg-page rounded-xl border px-3.5 py-3 text-sm">
+      <div className="bg-page rounded-[14px] border px-3.5 py-3 text-sm">
         <p className="text-muted-foreground text-xs font-semibold">Your work email</p>
         <p className="truncate font-bold">{invite.email}</p>
       </div>
@@ -99,7 +99,7 @@ const AcceptForm = function ({ token, invite }: { token: string; invite: InviteL
         type="checkbox"
         label={<TermsLabel />}
       />
-      <Button type="submit" isLoading={accept.isPending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+      <Button type="submit" isLoading={accept.isPending} size="lg" className="w-full">
         Join {invite.company_name} <ArrowRight />
       </Button>
     </form>
@@ -124,7 +124,7 @@ export const InviteAcceptForm = function ({ token }: { token: string }) {
           <p className="text-muted-foreground">
             Invite links work once and for 7 days. Ask whoever invited you to send a new one.
           </p>
-          <Button asChild variant="outline" className="mt-2 rounded-xl">
+          <Button asChild variant="outline" className="mt-2">
             <Link href="/auth/signin">Go to sign in</Link>
           </Button>
         </div>
@@ -132,7 +132,7 @@ export const InviteAcceptForm = function ({ token }: { token: string }) {
         <div className="grid gap-4">
           <Skeleton className="h-10 w-3/4" />
           <Skeleton className="h-5 w-full" />
-          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-[18px]" />
         </div>
       ) : (
         <>

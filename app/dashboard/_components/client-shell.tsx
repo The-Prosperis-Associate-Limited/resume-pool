@@ -12,15 +12,20 @@ import {
   Settings,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { QuotaCard } from "@/components/billing/quota-card";
 import { SurfaceShell, type NavSection } from "@/components/layout/surface-shell";
+import { Button } from "@/components/ui/button";
+import { useClientCommands } from "@/hooks/use-client-commands";
 import { useLiveMessages } from "@/hooks/use-live-messages";
 import { useNotificationCount } from "@/hooks/use-notification-count";
+import { useSession } from "@/hooks/use-session";
 import { useWorkspaceSummary } from "@/hooks/use-workspace-summary";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 
 export const ClientShell = function ({ children }: { children: React.ReactNode }) {
   const summary = useWorkspaceSummary();
+  const { user } = useSession();
   useLiveMessages({ prefix: API_ENDPOINTS.client.messages, extraKeys: [API_ENDPOINTS.client.workspaceSummary] });
   const notifications = useNotificationCount([API_ENDPOINTS.client.workspaceSummary]);
 
@@ -35,6 +40,7 @@ export const ClientShell = function ({ children }: { children: React.ReactNode }
           href: "/dashboard/saved-searches",
           icon: SearchCheck,
           count: summary?.saved_search_new,
+          countTone: "new",
         },
         { label: "Shortlists", href: "/dashboard/shortlists", icon: Bookmark, count: summary?.shortlists },
         { label: "Unlocked CVs", href: "/dashboard/unlocked", icon: FileLock2, count: summary?.unlocked },
@@ -56,7 +62,18 @@ export const ClientShell = function ({ children }: { children: React.ReactNode }
     <SurfaceShell
       sections={sections}
       home="/dashboard"
+      brandSub={user?.client_account?.company?.name ?? "by Prosperis"}
+      searchPlaceholder="Search talent, saved searches or pages"
+      useCommands={useClientCommands}
+      notifications={{ href: "/dashboard/notifications", count: notifications }}
       sidebarExtra={(onNavigate) => <QuotaCard onNavigate={onNavigate} />}
+      topbarAction={
+        <Button asChild>
+          <Link href="/dashboard/search">
+            <Search /> Search talent
+          </Link>
+        </Button>
+      }
     >
       {children}
     </SurfaceShell>

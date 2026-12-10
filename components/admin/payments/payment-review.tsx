@@ -159,7 +159,6 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
         }
         confirmLabel="Confirm payment"
         icon={BadgeCheck}
-        iconClassName="text-primary"
         isLoading={confirm.isPending}
         onConfirm={() => confirm.mutate(undefined)}
       />

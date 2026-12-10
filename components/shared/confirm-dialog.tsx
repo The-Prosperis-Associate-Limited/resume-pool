@@ -12,18 +12,28 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+type Tone = "brand" | "danger" | "warning" | "neutral";
+
+const TONES: Record<Tone, string> = {
+  brand: "bg-brand-50 text-primary",
+  danger: "bg-rose-50 text-rose",
+  warning: "bg-highlight-50 text-warn",
+  neutral: "bg-line-2 text-ink-2",
+};
+
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
   isLoading?: boolean;
   icon?: LucideIcon;
-  iconClassName?: string;
-  confirmVariant?: "default" | "destructive";
+  tone?: Tone;
+  confirmVariant?: "default" | "destructive" | "dark";
+  children?: React.ReactNode;
 }
 
 export const ConfirmDialog = function ({
@@ -36,32 +46,38 @@ export const ConfirmDialog = function ({
   onConfirm,
   isLoading = false,
   icon: Icon,
-  iconClassName,
+  tone,
   confirmVariant = "default",
+  children,
 }: Props) {
+  const iconTone = tone ?? (confirmVariant === "destructive" ? "danger" : "brand");
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !isLoading && onOpenChange(open)}>
-      <DialogContent className="rounded-2xl sm:max-w-md">
-        <DialogHeader className="items-center text-center sm:text-center">
+      <DialogContent className="gap-0 sm:max-w-[460px]" showCloseButton={false}>
+        <DialogHeader className="flex-row items-start gap-3.5 text-left">
           {Icon && (
-            <div className="bg-muted mb-2 grid size-14 place-items-center rounded-full">
-              <Icon className={cn("size-7", iconClassName)} />
-            </div>
+            <span className={cn("grid size-11 shrink-0 place-items-center rounded-[13px]", TONES[iconTone])}>
+              <Icon className="size-5" />
+            </span>
           )}
-          <DialogTitle className="text-lg">{title}</DialogTitle>
-          {description && <DialogDescription className="text-sm">{description}</DialogDescription>}
+          <div className="grid min-w-0 gap-1.5 pt-0.5">
+            <DialogTitle>{title}</DialogTitle>
+            {description && <DialogDescription className="text-[13.5px]">{description}</DialogDescription>}
+          </div>
         </DialogHeader>
 
-        <DialogFooter className="mt-2 flex-row justify-center gap-3 sm:justify-center">
-          <Button
-            variant="outline"
-            className="h-10 flex-1 rounded-xl"
-            onClick={() => onOpenChange(false)}
-            disabled={isLoading}
-          >
+        {children && <div className="mt-5">{children}</div>}
+
+        <DialogFooter className="mt-6 gap-2.5">
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
             {cancelLabel}
           </Button>
-          <Button variant={confirmVariant} className="h-10 flex-1 rounded-xl" onClick={onConfirm} isLoading={isLoading}>
+          <Button
+            variant={confirmVariant === "destructive" ? "danger" : confirmVariant}
+            onClick={onConfirm}
+            isLoading={isLoading}
+          >
             {confirmLabel}
           </Button>
         </DialogFooter>

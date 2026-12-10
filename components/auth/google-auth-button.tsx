@@ -27,7 +27,8 @@ export const GoogleAuthButton = function ({ state, label }: Props) {
     <Button
       type="button"
       variant="outline"
-      className="h-12 w-full gap-2.5 rounded-xl text-[15px] font-semibold shadow-xs"
+      size="lg"
+      className="w-full gap-2.5"
       onClick={() => {
         window.location.href = googleAuthUrl(API_ENDPOINTS.auth.google(state));
       }}

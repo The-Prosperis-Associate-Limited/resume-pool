@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CtaBand } from "@/components/landing/cta-band";
+import { Faq } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -29,6 +30,7 @@ export default async function Home() {
         <HowItWorks reviewHours={stats?.review_target_hours ?? 48} />
         <Features />
         <Pricing plans={plans} />
+        <Faq />
         <CtaBand />
       </main>
       <SiteFooter />

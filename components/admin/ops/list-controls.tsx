@@ -22,25 +22,7 @@ export const Pill = function ({ style, className }: { style: PillStyle; classNam
   );
 };
 
-export const PageHeader = function ({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: React.ReactNode;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-        {description && <p className="text-muted-foreground mt-1">{description}</p>}
-      </div>
-      {children}
-    </div>
-  );
-};
+export { PageHeader } from "@/components/shared/page-header";
 
 export const BackLink = function ({ href, label }: { href: string; label: string }) {
   return (

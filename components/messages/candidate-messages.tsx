@@ -68,7 +68,7 @@ const ThreadActions = function ({ thread }: { thread: CandidateThread }) {
         confirmLabel={thread.blocked ? "Unblock" : "Block"}
         confirmVariant={thread.blocked ? "default" : "destructive"}
         icon={Ban}
-        iconClassName={thread.blocked ? "text-primary" : "text-destructive"}
+        tone={thread.blocked ? "brand" : "danger"}
         onConfirm={() => block.mutate()}
         isLoading={block.isPending}
       />

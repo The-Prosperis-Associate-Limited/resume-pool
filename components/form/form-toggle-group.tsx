@@ -61,8 +61,8 @@ export function FormToggleGroup<TFieldValues extends FieldValues>({
                     className={cn(
                       "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors",
                       on
-                        ? "border-primary bg-brand-50 text-brand-700"
-                        : "text-ink-2 hover:border-brand-600/50 bg-white",
+                        ? "border-brand-200 bg-brand-50 text-brand-700 font-semibold"
+                        : "text-ink-2 bg-white hover:border-slate-300",
                     )}
                   >
                     <motion.span

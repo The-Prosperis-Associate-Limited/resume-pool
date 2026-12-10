@@ -99,7 +99,6 @@ const Entry = function ({ shortlistId, entry }: { shortlistId: string; entry: Sh
         description="They come off this shortlist for your whole team. You can add them back at any time."
         confirmLabel="Remove"
         icon={X}
-        iconClassName="text-primary"
         onConfirm={() => remove.mutate()}
         isLoading={remove.isPending}
       />

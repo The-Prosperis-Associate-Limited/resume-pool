@@ -110,7 +110,7 @@ const ListCard = function ({ list }: { list: Shortlist }) {
         confirmLabel="Delete"
         confirmVariant="destructive"
         icon={Trash2}
-        iconClassName="text-destructive"
+        tone="danger"
         onConfirm={() => remove.mutate()}
         isLoading={remove.isPending}
       />

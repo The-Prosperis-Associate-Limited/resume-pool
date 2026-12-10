@@ -73,8 +73,8 @@ const Chip = function ({ label, on, onToggle }: { label: string; on: boolean; on
       aria-pressed={on}
       onClick={onToggle}
       className={cn(
-        "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
-        on ? "border-primary bg-brand-50 text-brand-700" : "text-ink-2 hover:bg-muted bg-white",
+        "h-7 rounded-full border px-2.75 text-xs font-semibold transition-colors",
+        on ? "border-brand-200 bg-brand-50 text-brand-700" : "text-ink-2 bg-white hover:border-slate-300",
       )}
     >
       {label}
@@ -113,7 +113,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
             onChange({ location });
           }}
         >
-          <label className="bg-page focus-within:border-primary flex h-10 items-center gap-2 rounded-xl border px-3">
+          <label className="focus-within:border-brand-600 focus-within:ring-brand-600/15 flex h-10 items-center gap-2 rounded-[11px] border bg-white px-3 transition-[border-color,box-shadow] focus-within:ring-4">
             <MapPin className="text-faint size-4" />
             <input
               value={location}
@@ -140,7 +140,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
         <div
           role="radiogroup"
           aria-label="Years of experience"
-          className="bg-page grid grid-cols-3 gap-1 rounded-xl border p-1"
+          className="bg-line-2 grid grid-cols-3 gap-0.5 rounded-[11px] p-[3px]"
         >
           {EXPERIENCE_BANDS.map((band) => (
             <button
@@ -150,7 +150,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
               aria-checked={query.exp === band.key}
               onClick={() => onChange({ exp: query.exp === band.key ? "" : band.key })}
               className={cn(
-                "relative rounded-lg py-1.5 text-[12.5px] font-semibold",
+                "relative h-7 rounded-[8px] text-[12.5px] font-semibold transition-colors",
                 query.exp === band.key ? "text-foreground" : "text-muted-foreground",
               )}
             >
@@ -158,7 +158,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
                 <motion.span
                   layoutId="exp-band"
                   transition={SPRING}
-                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                  className="absolute inset-0 rounded-[8px] bg-white shadow-sm"
                 />
               )}
               <span className="relative">{band.label}</span>
@@ -234,7 +234,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
             event.preventDefault();
             addSkill();
           }}
-          className="bg-page focus-within:border-primary flex h-10 items-center gap-2 rounded-xl border pr-1 pl-3"
+          className="focus-within:border-brand-600 focus-within:ring-brand-600/15 flex h-10 items-center gap-2 rounded-[11px] border bg-white pr-1 pl-3 transition-[border-color,box-shadow] focus-within:ring-4"
         >
           <input
             value={skill}
@@ -259,7 +259,7 @@ export const PoolFilters = function ({ query, facets, onChange }: Props) {
                 key={name}
                 type="button"
                 onClick={() => onChange({ skills: query.skills.filter((entry) => entry !== name) })}
-                className="border-primary bg-brand-50 text-brand-700 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold"
+                className="border-brand-200 bg-brand-50 text-brand-700 inline-flex h-7 items-center gap-1.5 rounded-full border px-2.75 text-xs font-semibold"
               >
                 {name} <X className="size-3" />
               </button>

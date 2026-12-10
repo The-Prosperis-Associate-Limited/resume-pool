@@ -19,11 +19,7 @@ interface Props {
 
 export const RolePicker = function ({ value, onChange }: Props) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="How you'll use CVplace"
-      className="mb-1 grid gap-2.5 min-[420px]:grid-cols-2"
-    >
+    <div role="radiogroup" aria-label="How you'll use CVplace" className="mb-1 grid gap-2.5 min-[420px]:grid-cols-2">
       {OPTIONS.map(({ value: option, art: Art, title, sub }) => {
         const selected = value === option;
 
@@ -34,7 +30,7 @@ export const RolePicker = function ({ value, onChange }: Props) {
             whileTap={{ scale: 0.98 }}
             transition={SPRING}
             className={cn(
-              "has-focus-visible:ring-brand-600/15 relative flex cursor-pointer gap-3 rounded-xl border-[1.5px] p-3.5 transition-colors has-focus-visible:ring-4",
+              "has-focus-visible:ring-brand-600/15 relative flex cursor-pointer gap-3 rounded-2xl border-[1.5px] p-3.5 transition-colors has-focus-visible:ring-4",
               selected ? "border-transparent" : "border-border hover:border-brand-600/40",
             )}
           >
@@ -42,8 +38,8 @@ export const RolePicker = function ({ value, onChange }: Props) {
               <motion.span
                 layoutId="role-picker-active"
                 transition={SPRING}
-                style={{ borderRadius: 12 }}
-                className="border-primary bg-brand-50 absolute -inset-[1.5px] border-[1.5px]"
+                style={{ borderRadius: 16 }}
+                className="bg-brand-50 absolute -inset-[1.5px] shadow-[inset_0_0_0_2px_var(--primary)]"
               />
             )}
             <input

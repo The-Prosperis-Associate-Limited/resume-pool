@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { useViewerRole } from "@/hooks/use-viewer-role";
 import type { PublicPlan } from "@/types/public";
 
-export const PlanCta = function ({ plan }: { plan: PublicPlan }) {
+export const PlanCta = function ({ plan, dark }: { plan: PublicPlan; dark?: boolean }) {
   const role = useViewerRole();
 
   if (!plan.available) {
     return (
-      <Button variant="outline" disabled className="mt-auto h-11 w-full rounded-xl">
+      <Button variant={dark ? "glass" : "outline"} disabled className="mt-auto w-full">
         Price coming soon
       </Button>
     );
@@ -19,11 +19,7 @@ export const PlanCta = function ({ plan }: { plan: PublicPlan }) {
   const href = role === "CLIENT" ? "/dashboard/billing" : "/auth/signup?role=client";
 
   return (
-    <Button
-      asChild
-      variant="outline"
-      className="hover:border-primary hover:text-primary mt-auto h-11 w-full rounded-xl"
-    >
+    <Button asChild variant={dark ? "white" : "outline"} className="mt-auto w-full">
       <Link href={href}>Choose {plan.name}</Link>
     </Button>
   );

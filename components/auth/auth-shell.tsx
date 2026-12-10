@@ -32,13 +32,13 @@ export const AuthShell = function ({ children, art, topRight, logoHref = "/" }: 
           initial="hidden"
           animate="show"
           transition={{ delay: 0.05 }}
-          className="mx-auto my-auto w-full max-w-[420px] py-10"
+          className="mx-auto my-auto w-full max-w-105 py-10 [&_[data-slot=input]]:h-12 [&_[data-slot=input]]:rounded-[13px] [&_select]:h-12 [&_select]:rounded-[13px]"
         >
           {children}
         </motion.main>
 
-        <p className="text-muted-foreground text-center text-[13px]">
-          © {new Date().getFullYear()} Prosperis ·{" "}
+        <p className="text-faint text-center text-xs">
+          © {new Date().getFullYear()} Prosperis Associates ·{" "}
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>{" "}
@@ -67,11 +67,14 @@ export const AuthHeading = function ({ title, lead, icon }: HeadingProps) {
           {icon}
         </motion.div>
       )}
-      <motion.h1 variants={fadeUp} className="text-[30px] leading-tight font-extrabold tracking-tight">
+      <motion.h1
+        variants={fadeUp}
+        className="text-[26px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[32px]"
+      >
         {title}
       </motion.h1>
       {lead && (
-        <motion.p variants={fadeUp} className="text-muted-foreground mt-2">
+        <motion.p variants={fadeUp} className="text-muted-foreground mt-2 text-[15px]">
           {lead}
         </motion.p>
       )}

@@ -2,19 +2,17 @@
 
 import { useParams } from "next/navigation";
 import { Suspense } from "react";
+import { PageHeader } from "@/components/shared/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PoolPreview } from "./pool-preview";
 import { PoolSearch } from "./pool-search";
 
-const Loading = () => <Skeleton className="h-[60vh] rounded-2xl" />;
+const Loading = () => <Skeleton className="h-[60vh] rounded-[18px]" />;
 
 export const PoolSearchPage = function ({ title, lead }: { title: string; lead: string }) {
   return (
     <div className="grid gap-5">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-        <p className="text-muted-foreground mt-1">{lead}</p>
-      </div>
+      <PageHeader title={title} description={lead} />
       <Suspense fallback={<Loading />}>
         <PoolSearch />
       </Suspense>

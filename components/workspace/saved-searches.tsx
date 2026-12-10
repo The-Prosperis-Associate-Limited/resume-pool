@@ -195,7 +195,7 @@ const SearchCard = function ({ search }: { search: SavedSearch }) {
         confirmLabel="Delete"
         confirmVariant="destructive"
         icon={Trash2}
-        iconClassName="text-destructive"
+        tone="danger"
         onConfirm={() => remove.mutate()}
         isLoading={remove.isPending}
       />

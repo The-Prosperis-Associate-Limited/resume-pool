@@ -2,6 +2,7 @@
 
 import { Bell, LayoutDashboard, LockOpen, MessagesSquare, Settings } from "lucide-react";
 import { SurfaceShell, type NavSection } from "@/components/layout/surface-shell";
+import { useCandidateCommands } from "@/hooks/use-candidate-commands";
 import { useGetData } from "@/hooks/use-get-data";
 import { useLiveMessages } from "@/hooks/use-live-messages";
 import { useNotificationCount } from "@/hooks/use-notification-count";
@@ -42,7 +43,14 @@ export default function CandidateLayout({ children }: { children: React.ReactNod
   ];
 
   return (
-    <SurfaceShell sections={sections} home="/candidate">
+    <SurfaceShell
+      sections={sections}
+      home="/candidate"
+      brandSub="Candidate"
+      searchPlaceholder="Jump to a page or action"
+      useCommands={useCandidateCommands}
+      notifications={{ href: "/candidate/notifications", count: notifications }}
+    >
       {children}
     </SurfaceShell>
   );

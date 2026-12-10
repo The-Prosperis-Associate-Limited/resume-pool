@@ -24,6 +24,7 @@ const COLUMNS = [
     links: [
       { href: "/privacy", label: "Privacy Policy" },
       { href: "/terms", label: "Terms of Service" },
+      { href: "/privacy#rights", label: "Your data rights" },
     ],
   },
 ];
@@ -38,23 +39,34 @@ export const SiteFooter = async function () {
   const year = await currentYear();
 
   return (
-    <footer className="text-muted-foreground border-t py-12 text-sm">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div>
-          <Logo href="/" />
-          <p className="mt-4 max-w-[300px]">A Prosperis Associates product. Lagos, Nigeria.</p>
-          <p className="mt-4 text-xs">&copy; {year} Prosperis Associates</p>
-        </div>
-        {COLUMNS.map((column) => (
-          <div key={column.title}>
-            <h2 className="text-foreground mb-3 font-bold">{column.title}</h2>
-            {column.links.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-foreground block py-1 transition-colors">
-                {link.label}
-              </Link>
-            ))}
+    <footer className="text-muted-foreground pt-16 pb-10 text-sm">
+      <div className="mx-auto max-w-300 px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <Logo href="/" />
+            <p className="mt-3.5 max-w-75 text-[13px]">
+              Reviewed CVs, anonymised until unlocked. A Prosperis Associates product. Lagos, Nigeria.
+            </p>
           </div>
-        ))}
+          {COLUMNS.map((column) => (
+            <div key={column.title}>
+              <h2 className="text-faint mb-3.5 text-xs font-bold tracking-[0.09em] uppercase">{column.title}</h2>
+              {column.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-ink-2 hover:text-primary block py-1 text-sm transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="mt-12 flex flex-wrap justify-between gap-3 border-t pt-5.5 text-[12.5px]">
+          <span>&copy; {year} Prosperis Associates</span>
+          <span>Made in Lagos</span>
+        </div>
       </div>
     </footer>
   );

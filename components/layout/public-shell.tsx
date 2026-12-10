@@ -1,20 +1,13 @@
 "use client";
 
-import { HeaderActions } from "@/components/layout/header-actions";
-import { Logo } from "@/components/shared/logo";
+import { LandingHeader } from "@/components/landing/landing-header";
 
 export const PublicShell = function ({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-page min-h-dvh">
-      <header className="sticky top-0 z-20 border-b bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Logo href="/" />
-          <nav className="flex items-center gap-1.5">
-            <HeaderActions />
-          </nav>
-        </div>
-      </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+    <div className="bg-page relative min-h-dvh">
+      <div aria-hidden className="surface-glow pointer-events-none absolute inset-x-0 top-0 h-85" />
+      <LandingHeader sections={false} cta="hire" wide />
+      <main className="relative mx-auto max-w-340 px-4 pt-4 pb-12 sm:px-6 lg:pt-6">{children}</main>
     </div>
   );
 };

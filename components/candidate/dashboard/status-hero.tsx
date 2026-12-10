@@ -71,7 +71,6 @@ const ConfirmAction = function ({
         description={config.description}
         confirmLabel={config.confirmLabel}
         icon={Icon}
-        iconClassName="text-primary"
         onConfirm={() => mutation.mutate()}
         isLoading={mutation.isPending}
       />

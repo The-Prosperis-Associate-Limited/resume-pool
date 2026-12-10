@@ -47,23 +47,17 @@ export const AppDialog = function ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-md">
-        <DialogHeader className="border-b px-5 py-4 pr-12">
-          <DialogTitle className="text-[15px] font-bold">{title}</DialogTitle>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[480px]">
+        <DialogHeader className="border-line-2 border-b px-6 pt-5.5 pr-14 pb-4.5">
+          <DialogTitle className="text-[17px]">{title}</DialogTitle>
           {description && <DialogDescription className="text-[13px]">{description}</DialogDescription>}
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
         {primaryAction && (
-          <DialogFooter className="bg-page border-t px-5 py-3.5">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={() => onOpenChange(false)}
-              className="h-10 rounded-xl px-5"
-            >
+          <DialogFooter className="border-line-2 gap-2.5 border-t bg-slate-50/60 px-6 py-4">
+            <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>
             <Button
@@ -72,8 +66,7 @@ export const AppDialog = function ({
               onClick={primaryAction.onClick}
               isLoading={primaryAction.isLoading}
               disabled={primaryAction.disabled}
-              variant={primaryAction.variant}
-              className="h-10 rounded-xl px-5"
+              variant={primaryAction.variant === "destructive" ? "danger" : primaryAction.variant}
             >
               {primaryAction.label}
             </Button>

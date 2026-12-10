@@ -52,7 +52,7 @@ const AskForEmail = function ({ onSent }: { onSent: (email: string) => void }) {
         icon={Mail}
         autoComplete="email"
       />
-      <Button type="submit" isLoading={isPending} className="h-12 w-full rounded-xl text-[15px] font-semibold">
+      <Button type="submit" isLoading={isPending} size="lg" className="w-full">
         Send me a code
       </Button>
     </form>
@@ -62,7 +62,7 @@ const AskForEmail = function ({ onSent }: { onSent: (email: string) => void }) {
 export const VerifyEmailForm = function () {
   const hydrated = useHydrated();
   const linkError = authRedirectError(useSearchParams().get("error"));
-  const { pendingEmail, codeSentAt, startVerification, markCodeSent } = useAuthFlow();
+  const { pendingEmail, pendingRole, codeSentAt, startVerification, markCodeSent } = useAuthFlow();
   const [changingEmail, setChangingEmail] = useState(false);
   const [failures, setFailures] = useState(0);
   const handleErrors = useHandleErrors();
@@ -95,9 +95,9 @@ export const VerifyEmailForm = function () {
 
   return (
     <AuthShell
-      art="verify"
+      art={hydrated && pendingRole === "CLIENT" ? "verify-client" : "verify"}
       topRight={
-        <Button asChild variant="ghost" size="sm" className="rounded-lg">
+        <Button asChild variant="ghost" size="sm">
           <Link href="/auth/signup">
             <ArrowLeft /> Back
           </Link>
@@ -110,7 +110,8 @@ export const VerifyEmailForm = function () {
         lead={
           email ? (
             <>
-              We sent a 6-digit code to <b className="text-foreground break-all">{email}</b>. It expires in 10 minutes.
+              We sent a 6-digit code to <b className="text-foreground break-words">{email}</b>. It expires in 10
+              minutes.
             </>
           ) : (
             "Enter the email you signed up with and we'll send you a fresh 6-digit code."
@@ -152,7 +153,7 @@ export const VerifyEmailForm = function () {
                 isOpen={changingEmail}
                 onOpenChange={setChangingEmail}
                 currentEmail={email}
-                onChanged={(next) => startVerification(next)}
+                onChanged={(next) => startVerification(next, pendingRole)}
               />
             </>
           ) : (

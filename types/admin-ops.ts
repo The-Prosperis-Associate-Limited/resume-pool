@@ -239,9 +239,17 @@ export interface RevenueMonth {
 
 export interface AdminCounts {
   reviews_waiting: number;
+  reviews_overdue: number;
   reports_open: number;
   payments_pending: number;
   abuse_open: number;
+  review_turnaround: { median_hours: number | null; decided: number; days: number; target_hours: number };
+}
+
+export interface AdminSearchResult {
+  candidates: { public_ref: string; name: string | null; headline: string | null; status: CandidateProfileStatus }[];
+  companies: { id: string; name: string; verified: boolean; suspended: boolean }[];
+  subscriptions: { reference: string; company_name: string; status: SubscriptionStatus }[];
 }
 
 export interface AccountErasureItem {
