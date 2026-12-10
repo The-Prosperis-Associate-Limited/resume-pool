@@ -263,7 +263,7 @@ export const ReportDetail = function ({ id }: { id: string }) {
                           : "bg-brand-50 justify-self-end",
                       )}
                     >
-                      <p className="text-faint text-[11px] font-semibold">
+                      <p className="text-subtle text-[11px] font-semibold">
                         {message.side === "COMPANY" ? (message.sender ?? report.company?.name) : "Candidate"} ·{" "}
                         {formatDateTime(message.sent_at)}
                       </p>
@@ -285,7 +285,7 @@ export const ReportDetail = function ({ id }: { id: string }) {
                       {entry.reporter?.company ? ` · ${entry.reporter.company.name}` : ""}
                     </Link>
                     <span className="flex shrink-0 items-center gap-2">
-                      <span className="text-faint text-xs">{formatRelative(entry.created_at)}</span>
+                      <span className="text-subtle text-xs">{formatRelative(entry.created_at)}</span>
                       <StatusBadge kind="custom" style={REPORT_STATUS[entry.status]} />
                     </span>
                   </li>

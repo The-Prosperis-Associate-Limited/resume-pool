@@ -13,7 +13,7 @@ export const CtaBand = function () {
         <h2 className="text-[28px] leading-tight font-extrabold tracking-[-0.04em] sm:text-[44px]">
           Your next hire is already in the pool.
         </h2>
-        <p className="mx-auto mt-3.5 max-w-130 text-teal-50/80 sm:text-base">
+        <p className="text-brand-50/80 mx-auto mt-3.5 max-w-130 sm:text-base">
           Start searching now. You only pay when you&rsquo;re ready to call someone.
         </p>
         <div className="mt-7.5 flex flex-wrap justify-center gap-3">

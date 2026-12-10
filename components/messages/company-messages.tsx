@@ -1,13 +1,16 @@
 "use client";
 
-import { FileText, MessagesSquare } from "lucide-react";
+import { CalendarClock, FileText, Hash, LockOpen, MessagesSquare, Users } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { MessagingSurface } from "@/lib/messaging";
-import type { AnyThread, CompanyThread } from "@/types/messaging";
+import { formatDate } from "@/lib/billing";
+import type { AnyThread, CompanyThread, ThreadUnlock } from "@/types/messaging";
 import { MessagesWorkspace } from "./messages-workspace";
+import { DetailsFacts, DetailsHead, DetailsSection } from "./thread-details";
 
 const COMPANY_SURFACE: MessagingSurface = {
   side: "COMPANY",
@@ -15,6 +18,8 @@ const COMPANY_SURFACE: MessagingSurface = {
   prefix: API_ENDPOINTS.client.messages,
   listUrl: API_ENDPOINTS.client.messagesPage,
   threadUrl: API_ENDPOINTS.client.thread,
+  unreadUrl: API_ENDPOINTS.client.messagesUnread,
+  details: (thread, unlock) => <CandidateDetails thread={thread as CompanyThread} unlock={unlock} />,
   sendUrl: API_ENDPOINTS.client.threadMessages,
   extraKeys: [API_ENDPOINTS.client.workspaceSummary],
   counterpart: (thread) => {
@@ -26,6 +31,45 @@ const COMPANY_SURFACE: MessagingSurface = {
       kind: "person",
     };
   },
+};
+
+const CandidateDetails = function ({ thread, unlock }: { thread: CompanyThread; unlock: ThreadUnlock | null }) {
+  const { candidate } = thread;
+  const counterpart = COMPANY_SURFACE.counterpart(thread);
+
+  return (
+    <div className="pb-5">
+      <DetailsHead
+        counterpart={{ ...counterpart, sub: candidate.headline }}
+        badge={<StatusBadge status={candidate.status} />}
+      />
+      <DetailsFacts
+        facts={[
+          { icon: Hash, label: "CV reference", value: candidate.public_ref },
+          ...(unlock
+            ? [
+                {
+                  icon: LockOpen,
+                  label: "Unlocked",
+                  value: `${formatDate(unlock.unlocked_at)}${unlock.unlocked_by ? ` by ${unlock.unlocked_by}` : ""}`,
+                },
+              ]
+            : []),
+          { icon: CalendarClock, label: "Conversation started", value: formatDate(thread.started_at) },
+        ]}
+      />
+      <DetailsSection>
+        <Button asChild className="w-full">
+          <Link href={`/dashboard/unlocked/${candidate.public_ref}`}>
+            <FileText /> Open CV and contact details
+          </Link>
+        </Button>
+        <p className="text-muted-foreground flex gap-2 px-1 pt-1 text-xs">
+          <Users className="mt-px size-3.5 shrink-0" /> Everyone on your team sees this conversation and can reply.
+        </p>
+      </DetailsSection>
+    </div>
+  );
 };
 
 const firstName = (thread: CompanyThread) => thread.candidate.name?.split(" ")[0] ?? "the candidate";
@@ -64,6 +108,8 @@ export const CompanyMessages = function ({ threadId }: { threadId: string | null
       idle={{
         title: "Pick a conversation",
         description: "Or open an unlocked CV and message the candidate. Their phone and email are on the CV too.",
+        safety:
+          "Keep it about the role. Candidates can block a company or report a conversation, and our team reads every report.",
       }}
       emptyList={
         <EmptyState

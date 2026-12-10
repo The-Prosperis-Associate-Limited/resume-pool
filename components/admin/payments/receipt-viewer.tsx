@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Download, FileWarning } from "lucide-react";
 import { useEffect, useMemo } from "react";
+import { PdfPages } from "@/components/shared/pdf-pages";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import api from "@/lib/api";
@@ -44,7 +45,7 @@ export const ReceiptViewer = function ({
   return (
     <div className="grid gap-2">
       {mimeType === "application/pdf" ? (
-        <iframe src={objectUrl} title={fileName} className="bg-page h-[560px] w-full rounded-xl border" />
+        <PdfPages data={file.data as Blob} title={fileName} className="h-[560px] rounded-xl border" />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- an object url from an authenticated download
         <img

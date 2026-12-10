@@ -45,8 +45,14 @@ export interface ChatMessage {
   sent_at: string;
 }
 
+export interface ThreadUnlock {
+  unlocked_at: string;
+  unlocked_by?: string | null;
+}
+
 export interface ThreadPage<T extends AnyThread> {
   thread: T;
+  unlock: ThreadUnlock | null;
   messages: ChatMessage[];
   has_more: boolean;
 }

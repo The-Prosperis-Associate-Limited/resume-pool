@@ -101,7 +101,7 @@ export const LandingHeader = function ({ sections = true, cta = "browse", wide }
                   onClick={() => setMenuOpen(false)}
                   className="border-line-2 flex items-center justify-between border-b px-1 py-3.5 font-semibold"
                 >
-                  {link.label} <ChevronRight className="text-faint size-4" />
+                  {link.label} <ChevronRight className="text-subtle size-4" />
                 </a>
               ))}
             </nav>

@@ -68,7 +68,7 @@ export const UnlockDialog = function ({ isOpen, onOpenChange, publicRef, title, 
           <dt className="text-muted-foreground text-xs font-semibold">Left now</dt>
           <dd className="text-[30px] leading-tight font-extrabold tracking-[-0.04em] tabular-nums">{quota.left}</dd>
         </div>
-        <ArrowRight className="text-faint size-5" />
+        <ArrowRight className="text-subtle size-5" />
         <div>
           <dt className="text-muted-foreground text-xs font-semibold">After</dt>
           <dd className="text-primary text-[30px] leading-tight font-extrabold tracking-[-0.04em] tabular-nums">

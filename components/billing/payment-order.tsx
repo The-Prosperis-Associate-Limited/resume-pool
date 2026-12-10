@@ -194,7 +194,7 @@ export const PaymentOrder = function ({ order, account }: { order: Subscription;
                   onChange={(event) => setNote(event.target.value)}
                   maxLength={500}
                   placeholder="e.g. Paid from our GTBank account on Friday"
-                  className="focus:border-primary focus:ring-primary/12 placeholder:text-faint h-10.5 rounded-[12px] border bg-white px-3 shadow-xs transition-shadow outline-none focus:ring-4"
+                  className="focus:border-primary focus:ring-primary/12 placeholder:text-subtle h-10.5 rounded-[12px] border bg-white px-3 shadow-xs transition-shadow outline-none focus:ring-4"
                 />
               </label>
             </>

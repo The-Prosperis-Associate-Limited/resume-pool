@@ -1,6 +1,6 @@
 "use client";
 
-import { FileWarning, MessageSquareWarning } from "lucide-react";
+import { FileWarning, MessageSquareWarning, Flag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -86,6 +86,7 @@ export const ReportsList = function () {
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
         <EmptyState
+          icon={Flag}
           title={status === "OPEN" ? "No open reports" : "Nothing matches"}
           description={
             status === "OPEN" ? "When a client or candidate reports something, it lands here." : "Try another filter."
@@ -117,7 +118,7 @@ export const ReportsList = function () {
                       </div>
                       <div className="flex flex-col items-end gap-1">
                         <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
-                        <span className="text-faint text-[11px]">{formatRelative(report.created_at)}</span>
+                        <span className="text-subtle text-[11px]">{formatRelative(report.created_at)}</span>
                       </div>
                     </Link>
                   </StaggerItem>

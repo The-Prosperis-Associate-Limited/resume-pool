@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ interface Props {
   primaryAction?: PrimaryAction;
   cancelLabel?: string;
   isSubmitting?: boolean;
+  size?: "default" | "document";
 }
 
 export const AppDialog = function ({
@@ -39,6 +41,7 @@ export const AppDialog = function ({
   primaryAction,
   cancelLabel = "Cancel",
   isSubmitting,
+  size = "default",
 }: Props) {
   const handleOpenChange = (open: boolean) => {
     if (!open && isSubmitting) return;
@@ -47,16 +50,23 @@ export const AppDialog = function ({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[480px]">
+      <DialogContent
+        className={cn(
+          "flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0",
+          size === "document" ? "sm:max-w-4xl" : "sm:max-w-[480px]",
+        )}
+      >
         <DialogHeader className="border-line-2 border-b px-6 pt-5.5 pr-14 pb-4.5">
           <DialogTitle className="text-[17px]">{title}</DialogTitle>
           {description && <DialogDescription className="text-[13px]">{description}</DialogDescription>}
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto", size === "document" ? "p-3 sm:p-4" : "px-6 py-5")}>
+          {children}
+        </div>
 
         {primaryAction && (
-          <DialogFooter className="border-line-2 gap-2.5 border-t bg-slate-50/60 px-6 py-4">
+          <DialogFooter className="border-line-2 bg-page/60 gap-2.5 border-t px-6 py-4">
             <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>

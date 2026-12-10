@@ -26,7 +26,7 @@ const FEATURES = [
     art: FreshArt,
     title: "A pool that stays fresh",
     body: "Hired and inactive profiles leave the pool, so you're not calling people who've moved on.",
-    className: "band-bg lg:col-span-7 border-0 text-white [&_p]:text-teal-50/75",
+    className: "band-bg lg:col-span-7 border-0 text-white [&_p]:text-brand-50/75",
   },
 ];
 

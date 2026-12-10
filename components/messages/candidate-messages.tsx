@@ -1,6 +1,7 @@
 "use client";
 
-import { Ban, Flag, MessagesSquare } from "lucide-react";
+import { BadgeCheck, Ban, CalendarClock, Flag, LockOpen, MessagesSquare } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -9,8 +10,10 @@ import { ReportDialog } from "@/components/workspace/report-dialog";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { MessagingSurface } from "@/lib/messaging";
-import type { AnyThread, CandidateThread } from "@/types/messaging";
+import { formatDate } from "@/lib/billing";
+import type { AnyThread, CandidateThread, ThreadUnlock } from "@/types/messaging";
 import { MessagesWorkspace } from "./messages-workspace";
+import { DetailsFacts, DetailsHead, DetailsSection, SafetyNote } from "./thread-details";
 
 const CANDIDATE_SURFACE: MessagingSurface = {
   side: "CANDIDATE",
@@ -18,6 +21,8 @@ const CANDIDATE_SURFACE: MessagingSurface = {
   prefix: API_ENDPOINTS.candidate.messages,
   listUrl: API_ENDPOINTS.candidate.messagesPage,
   threadUrl: API_ENDPOINTS.candidate.thread,
+  unreadUrl: API_ENDPOINTS.candidate.messagesUnread,
+  details: (thread, unlock) => <CompanyDetails thread={thread as CandidateThread} unlock={unlock} />,
   sendUrl: API_ENDPOINTS.candidate.threadMessages,
   counterpart: (thread) => {
     const { company } = thread as CandidateThread;
@@ -37,7 +42,7 @@ const THREAD_REPORT_REASONS = [
   { value: "OTHER", label: "Something else", hint: "Tell us what happened." },
 ];
 
-const ThreadActions = function ({ thread }: { thread: CandidateThread }) {
+const ThreadActions = function ({ thread, stacked }: { thread: CandidateThread; stacked?: boolean }) {
   const [blocking, setBlocking] = useState(false);
   const [reporting, setReporting] = useState(false);
   const block = useSubmitData<void>({
@@ -50,12 +55,29 @@ const ThreadActions = function ({ thread }: { thread: CandidateThread }) {
 
   return (
     <>
-      <Button variant="ghost" size="sm" className="rounded-lg" onClick={() => setReporting(true)}>
-        <Flag /> <span className="hidden sm:inline">Report</span>
-      </Button>
-      <Button variant="ghost" size="sm" className="rounded-lg" onClick={() => setBlocking(true)}>
-        <Ban /> <span className="hidden sm:inline">{thread.blocked ? "Unblock" : "Block"}</span>
-      </Button>
+      {stacked ? (
+        <>
+          <Button variant="outline" className="w-full" onClick={() => setReporting(true)}>
+            <Flag /> Report this conversation
+          </Button>
+          <Button
+            variant={thread.blocked ? "outline" : "destructive"}
+            className="w-full"
+            onClick={() => setBlocking(true)}
+          >
+            <Ban /> {thread.blocked ? "Unblock" : "Block"} {thread.company.name}
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button variant="ghost" size="sm" onClick={() => setReporting(true)}>
+            <Flag /> <span className="hidden sm:inline">Report</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setBlocking(true)}>
+            <Ban /> <span className="hidden sm:inline">{thread.blocked ? "Unblock" : "Block"}</span>
+          </Button>
+        </>
+      )}
       <ConfirmDialog
         isOpen={blocking}
         onOpenChange={setBlocking}
@@ -84,6 +106,41 @@ const ThreadActions = function ({ thread }: { thread: CandidateThread }) {
   );
 };
 
+const CompanyDetails = function ({ thread, unlock }: { thread: CandidateThread; unlock: ThreadUnlock | null }) {
+  const counterpart = CANDIDATE_SURFACE.counterpart(thread);
+
+  return (
+    <div className="pb-5">
+      <DetailsHead
+        counterpart={{ ...counterpart, sub: null }}
+        badge={
+          thread.company.domain ? (
+            <span className="bg-brand-50 text-brand-700 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-bold">
+              <BadgeCheck className="size-3.5" /> Verified · {thread.company.domain}
+            </span>
+          ) : null
+        }
+      />
+      <DetailsFacts
+        facts={[
+          ...(unlock ? [{ icon: LockOpen, label: "Unlocked your CV", value: formatDate(unlock.unlocked_at) }] : []),
+          { icon: CalendarClock, label: "Conversation started", value: formatDate(thread.started_at) },
+        ]}
+      />
+      <SafetyNote>
+        CVplace never asks you to pay for a job. Don&apos;t send money, bank details or ID numbers in messages. If a
+        company asks, report the conversation.
+      </SafetyNote>
+      <DetailsSection>
+        <ThreadActions thread={thread} stacked />
+        <Button asChild variant="ghost" className="w-full">
+          <Link href="/candidate/unlocks">Everyone who unlocked you</Link>
+        </Button>
+      </DetailsSection>
+    </div>
+  );
+};
+
 const closedNotice = (raw: AnyThread) => {
   const thread = raw as CandidateThread;
   switch (thread.state.reason) {
@@ -108,6 +165,7 @@ export const CandidateMessages = function ({ threadId }: { threadId: string | nu
       idle={{
         title: "Pick a conversation",
         description: "You can reply, block a company or report a conversation at any time.",
+        safety: "CVplace never asks you to pay for a job. Report any company that asks for money or bank details.",
       }}
       emptyList={
         <EmptyState

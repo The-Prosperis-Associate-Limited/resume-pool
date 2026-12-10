@@ -43,7 +43,7 @@ export const LegalPage = function ({ title, lead, updated, sections, sibling }: 
         <div className="mx-auto grid max-w-300 grid-cols-[minmax(0,1fr)] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav aria-label="On this page" className="hidden lg:block">
             <div className="sticky top-24">
-              <p className="text-faint mb-2.5 px-2.5 text-[11px] font-bold tracking-widest uppercase">On this page</p>
+              <p className="text-subtle mb-2.5 px-2.5 text-[11px] font-bold tracking-widest uppercase">On this page</p>
               <LegalToc sections={sections.map(({ id, title: label }) => ({ id, title: label }))} />
             </div>
           </nav>
@@ -51,7 +51,7 @@ export const LegalPage = function ({ title, lead, updated, sections, sibling }: 
           <Reveal className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[22px] border bg-white p-6 shadow-sm sm:p-9">
             <div
               role="note"
-              className="bg-warn-50 flex items-start gap-3 rounded-[14px] border border-amber-200/70 p-3.5 text-[13px] text-amber-950"
+              className="bg-warn-50 border-warn-100/70 text-warn flex items-start gap-3 rounded-[14px] border p-3.5 text-[13px]"
             >
               <span className="text-warn grid size-8 shrink-0 place-items-center rounded-[10px] bg-white shadow-xs">
                 <FileWarning className="size-4" />

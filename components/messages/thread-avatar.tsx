@@ -1,36 +1,14 @@
-import { Building2 } from "lucide-react";
-import { initialsOf, type Counterpart } from "@/lib/messaging";
-import { cn } from "@/lib/utils";
+import { CompanyTile, InitialsAvatar } from "@/components/shared/initials-avatar";
+import type { Counterpart } from "@/lib/messaging";
 
 interface Props {
   counterpart: Counterpart;
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
-export const ThreadAvatar = function ({ counterpart, className }: Props) {
-  if (counterpart.photoUrl) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary url, not a static asset
-      <img src={counterpart.photoUrl} alt="" className={cn("size-11 shrink-0 rounded-full object-cover", className)} />
-    );
-  }
+export const ThreadAvatar = function ({ counterpart, size = "md", className }: Props) {
+  if (counterpart.kind === "company") return <CompanyTile name={counterpart.name} size={size} className={className} />;
 
-  if (counterpart.kind === "company") {
-    return (
-      <span className={cn("bg-brand-50 text-primary grid size-11 shrink-0 place-items-center rounded-xl", className)}>
-        <Building2 className="size-5" />
-      </span>
-    );
-  }
-
-  return (
-    <span
-      className={cn(
-        "bg-primary grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white",
-        className,
-      )}
-    >
-      {initialsOf(counterpart.name)}
-    </span>
-  );
+  return <InitialsAvatar name={counterpart.name} src={counterpart.photoUrl} size={size} round className={className} />;
 };

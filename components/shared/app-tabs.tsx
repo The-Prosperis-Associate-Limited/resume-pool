@@ -35,7 +35,7 @@ const FOCUS = "focus-visible:border-transparent focus-visible:ring-0 focus-visib
 const TRIGGER = {
   segmented:
     "text-muted-foreground data-active:text-foreground hover:text-foreground relative h-7 flex-none rounded-[8px] border-0 px-3 text-[12.5px] font-semibold data-active:bg-transparent data-active:shadow-none",
-  dark: "relative h-7 flex-none rounded-[8px] border-0 px-3 text-[12.5px] font-semibold text-slate-400 hover:text-white data-active:bg-transparent data-active:text-white data-active:shadow-none",
+  dark: "relative h-7 flex-none rounded-[8px] border-0 px-3 text-[12.5px] font-semibold text-subtle hover:text-white data-active:bg-transparent data-active:text-white data-active:shadow-none",
   line: "text-muted-foreground data-active:text-foreground hover:text-foreground relative h-auto flex-none rounded-none border-0 px-0 pt-2.5 pb-3 text-[13.5px] font-semibold after:hidden data-active:bg-transparent data-active:shadow-none",
 } as const;
 

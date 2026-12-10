@@ -12,7 +12,7 @@ const PROFILE: Record<CandidateProfileStatus, BadgeStyle> = {
   REJECTED: { label: "Needs changes", box: "bg-danger-50 text-destructive", dot: "bg-current" },
   PAUSED: { label: "Paused", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
   HIRED: { label: "Hired", box: "bg-violet-50 text-violet", dot: "bg-current" },
-  REMOVED: { label: "Removed", box: "bg-line-2 text-faint", dot: "bg-current" },
+  REMOVED: { label: "Removed", box: "bg-line-2 text-subtle", dot: "bg-current" },
 };
 
 type Props = { className?: string } & (

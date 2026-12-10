@@ -118,7 +118,7 @@ export function FormChips<TFieldValues extends FieldValues>({
                   if (draft.trim()) add(draft);
                   field.onBlur();
                 }}
-                className="placeholder:text-faint min-w-32 flex-1 bg-transparent px-1.5 py-1 text-[15px] outline-none"
+                className="placeholder:text-subtle min-w-32 flex-1 bg-transparent px-1.5 py-1 text-[15px] outline-none"
               />
             </div>
             {!!open.length && values.length < max && (

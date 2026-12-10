@@ -114,7 +114,7 @@ export const PoolResultCard = function ({ candidate, href, selected, onSelect, o
         {candidate.match !== null && <MatchRing value={candidate.match} />}
       </div>
 
-      <ul className="text-muted-foreground [&_svg]:text-faint mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] font-medium [&_li]:inline-flex [&_li]:items-center [&_li]:gap-1.5 [&_svg]:size-3.5">
+      <ul className="text-muted-foreground [&_svg]:text-subtle mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] font-medium [&_li]:inline-flex [&_li]:items-center [&_li]:gap-1.5 [&_svg]:size-3.5">
         <li>
           <Briefcase /> {candidate.roles.length ? formatYears(candidate.months_experience) : "New to work"}
         </li>

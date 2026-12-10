@@ -21,7 +21,7 @@ export const Logo = function ({ href = "/", tone = "light", sub = "by Prosperis"
       <BrandMark />
       <span className="leading-none">
         <span className="block text-[20px] tracking-[-0.03em]">
-          <span className={cn("font-extrabold", dark ? "text-art-glow" : "text-[#0f766e]")}>CV</span>
+          <span className={cn("font-extrabold", dark ? "text-art-glow" : "text-primary")}>CV</span>
           <span className={cn("font-bold", dark ? "text-white" : "text-foreground")}>place</span>
         </span>
         <small

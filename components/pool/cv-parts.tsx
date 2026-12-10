@@ -58,7 +58,7 @@ export const CvTopBar = function ({ back, current, previous, next, actions }: To
           <ChevronLeft className="size-4 sm:hidden" />
           {back.label}
         </Link>
-        <span className="text-faint hidden sm:inline">/</span>
+        <span className="text-subtle hidden sm:inline">/</span>
         <b className="hidden truncate sm:inline">{current}</b>
       </nav>
       {previous && (
@@ -108,7 +108,7 @@ export const CvHero = function ({ children }: { children: React.ReactNode }) {
 export const CvSection = function ({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-line-2 border-b px-5 py-5.5 last:border-b-0 sm:px-6.5">
-      <h3 className="text-faint mb-3.5 text-xs font-bold tracking-[0.08em] uppercase">{title}</h3>
+      <h3 className="text-subtle mb-3.5 text-xs font-bold tracking-[0.08em] uppercase">{title}</h3>
       {children}
     </section>
   );
@@ -182,7 +182,7 @@ export const LockedContactCard = function ({ publicRef, title, onUnlocked }: Unl
             key={label}
             className="border-line-2 flex items-center gap-3 border-b border-dashed py-2.75 last:border-b-0"
           >
-            <span className="bg-line-2 text-faint grid size-8.5 shrink-0 place-items-center rounded-[10px]">
+            <span className="bg-line-2 text-subtle grid size-8.5 shrink-0 place-items-center rounded-[10px]">
               <Icon className="size-4" />
             </span>
             <span aria-hidden className={`preview-redacted h-2.75 flex-1 rounded-[5px] ${width}`} />

@@ -192,7 +192,7 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                           <span className="sr-only">Employer hidden until unlocked</span>
                         </p>
                         {entry.achievements && (
-                          <ul className="text-ink-2 marker:text-faint mt-2 list-disc pl-4.5 text-[13.5px]">
+                          <ul className="text-ink-2 marker:text-subtle mt-2 list-disc pl-4.5 text-[13.5px]">
                             {bullets(entry.achievements).map((line, lineIndex) => (
                               <li key={lineIndex} className="my-0.5">
                                 {line}

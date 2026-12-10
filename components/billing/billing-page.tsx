@@ -208,7 +208,7 @@ const SeatsLink = function () {
           {seats ? `${seats.used} of ${seats.limit} in use` : "Loading…"}
         </span>
       </span>
-      <ArrowRight className="text-faint size-4 transition-transform group-hover:translate-x-0.5" />
+      <ArrowRight className="text-subtle size-4 transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 };

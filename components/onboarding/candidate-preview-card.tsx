@@ -42,7 +42,7 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
         <AnonAvatar className="size-11" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-bold">
-            {preview.headline || preview.target_roles[0] || <span className="text-faint">Your headline</span>}
+            {preview.headline || preview.target_roles[0] || <span className="text-subtle">Your headline</span>}
           </p>
           <p className="text-muted-foreground truncate text-xs">{meta || "Experience and location appear here"}</p>
         </div>
@@ -51,7 +51,7 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
 
       <p className="text-ink-2 mt-3 truncate text-[13px]">
         {[preview.certifications[0]?.name, preview.qualifications[0]?.qualification].filter(Boolean).join(" · ") || (
-          <span className="text-faint">Qualifications appear here</span>
+          <span className="text-subtle">Qualifications appear here</span>
         )}
       </p>
 
@@ -63,7 +63,7 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
             </span>
           ))
         ) : (
-          <span className="bg-line-2 text-faint rounded-[7px] px-2.25 py-0.75 text-xs font-semibold">Your skills</span>
+          <span className="bg-line-2 text-subtle rounded-[7px] px-2.25 py-0.75 text-xs font-semibold">Your skills</span>
         )}
         {extra > 0 && (
           <span className="bg-line-2 text-muted-foreground rounded-[7px] px-2.25 py-0.75 text-xs font-semibold">
@@ -77,7 +77,7 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
         <i className="preview-redacted block h-2.75 w-[72%] rounded-[5px]" />
       </div>
 
-      <ul className="text-ink-2 [&_svg]:text-faint mt-3.5 grid gap-1.5 text-[12.5px] [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-3.5 [&_svg]:shrink-0">
+      <ul className="text-ink-2 [&_svg]:text-subtle mt-3.5 grid gap-1.5 text-[12.5px] [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-3.5 [&_svg]:shrink-0">
         <li>
           <Wallet />
           {preview.salary

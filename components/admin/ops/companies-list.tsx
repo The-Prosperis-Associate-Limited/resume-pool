@@ -50,7 +50,7 @@ export const CompaniesList = function () {
       {!data ? (
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
-        <EmptyState title="No companies match" description="Try another filter or search." />
+        <EmptyState icon={Building2} title="No companies match" description="Try another filter or search." />
       ) : (
         <>
           <ListCard>

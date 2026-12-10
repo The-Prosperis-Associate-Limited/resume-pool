@@ -40,7 +40,7 @@ interface ActionsProps {
 
 export const StepActions = function ({ backHref, formId, label, isLoading, disabled, note, onClick }: ActionsProps) {
   return (
-    <div className="border-line-2 -mx-5 mt-8 -mb-5 flex flex-col-reverse gap-3 rounded-b-[18px] border-t bg-slate-50/60 px-5 py-4 sm:-mx-8 sm:-mb-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <div className="border-line-2 bg-page/60 -mx-5 mt-8 -mb-5 flex flex-col-reverse gap-3 rounded-b-[18px] border-t px-5 py-4 sm:-mx-8 sm:-mb-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
       {backHref ? (
         <Button asChild variant="outline" size="lg">
           <Link href={backHref}>

@@ -43,7 +43,7 @@ export const AppSheet = function ({
         <div className={cn("min-h-0 flex-1 overflow-y-auto", bodyClassName)}>{children}</div>
 
         {sheetFooter && (
-          <SheetFooter className="border-line-2 border-t bg-slate-50/60 px-6 py-4">{sheetFooter}</SheetFooter>
+          <SheetFooter className="border-line-2 bg-page/60 border-t px-6 py-4">{sheetFooter}</SheetFooter>
         )}
       </SheetContent>
     </Sheet>

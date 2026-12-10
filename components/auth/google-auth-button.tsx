@@ -41,7 +41,7 @@ export const GoogleAuthButton = function ({ state, label }: Props) {
 
 export const OrDivider = function ({ label = "or" }: { label?: string }) {
   return (
-    <div className="text-faint before:bg-border after:bg-border flex items-center gap-3 text-xs font-semibold tracking-wider uppercase before:h-px before:flex-1 after:h-px after:flex-1">
+    <div className="text-subtle before:bg-border after:bg-border flex items-center gap-3 text-xs font-semibold tracking-wider uppercase before:h-px before:flex-1 after:h-px after:flex-1">
       {label}
     </div>
   );

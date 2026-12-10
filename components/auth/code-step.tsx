@@ -76,7 +76,7 @@ export const CodeStep = function ({
               transition={{ duration: 0.18, ease: EASE_OUT }}
             >
               {remaining > 0 ? (
-                <span className="text-faint tabular-nums">Resend code in {formatCountdown(remaining)}</span>
+                <span className="text-subtle tabular-nums">Resend code in {formatCountdown(remaining)}</span>
               ) : (
                 <button
                   type="button"

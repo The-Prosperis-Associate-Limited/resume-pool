@@ -24,7 +24,7 @@ const LOCKED = [
 ];
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-faint text-[11px] font-bold tracking-[0.08em] uppercase">{children}</p>
+  <p className="text-subtle text-[11px] font-bold tracking-[0.08em] uppercase">{children}</p>
 );
 
 interface Props {
@@ -152,7 +152,7 @@ const Body = function ({ candidate, href, onUnlocked }: Props) {
           <ul className="mt-2 grid gap-1.5">
             {LOCKED.map(({ icon: Icon, label }) => (
               <li key={label} className="bg-page flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-[13px]">
-                <Icon className="text-faint size-4" />
+                <Icon className="text-subtle size-4" />
                 <span className="w-15 font-semibold">{label}</span>
                 <span aria-hidden className="preview-redacted h-2.5 flex-1 rounded-[5px]" />
                 <span className="sr-only">hidden until unlocked</span>

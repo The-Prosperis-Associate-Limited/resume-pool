@@ -35,7 +35,7 @@ export const Block = function ({
   return (
     <div className={cn("border-line-2 border-b px-4 py-4 sm:px-5", className)}>
       {title && (
-        <h4 className="text-faint mb-3 flex items-center justify-between gap-2 text-[11px] font-bold tracking-[0.09em] uppercase">
+        <h4 className="text-subtle mb-3 flex items-center justify-between gap-2 text-[11px] font-bold tracking-[0.09em] uppercase">
           <span>{title}</span>
           {aside}
         </h4>

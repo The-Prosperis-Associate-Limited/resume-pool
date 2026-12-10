@@ -46,7 +46,7 @@ function MonthYearSelects({ id, name, value, invalid, onChange, onBlur, selectRe
     onChange(safeMonth && nextYear ? `${nextYear}-${safeMonth}` : "");
   };
 
-  const selectClass = (empty: boolean) => cn(FIELD_CLASS, "h-11 appearance-none pr-9", empty && "text-faint");
+  const selectClass = (empty: boolean) => cn(FIELD_CLASS, "h-11 appearance-none pr-9", empty && "text-subtle");
 
   return (
     <div className="grid grid-cols-[1fr_1fr] gap-2">

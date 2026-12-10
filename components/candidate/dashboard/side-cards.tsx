@@ -173,7 +173,7 @@ export const RecentActivity = function () {
                     <b className="font-semibold">{item.title ?? "Update"}</b>
                   </p>
                   <p className="text-muted-foreground line-clamp-2 text-xs">{item.message}</p>
-                  <p className="text-faint mt-0.5 text-[11px]">{relativeTime(item.createdAt)}</p>
+                  <p className="text-subtle mt-0.5 text-[11px]">{relativeTime(item.createdAt)}</p>
                 </div>
               </li>
             );

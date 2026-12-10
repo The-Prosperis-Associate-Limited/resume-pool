@@ -173,12 +173,12 @@ const SigninMiddle = function () {
         variants={fadeUp}
         className="max-w-110 rounded-[18px] border border-white/12 bg-white/7 p-5 backdrop-blur-md"
       >
-        <blockquote className="text-[14.5px] leading-relaxed text-teal-50">
+        <blockquote className="text-brand-50 text-[14.5px] leading-relaxed">
           &ldquo;We filled two finance roles in a week. The CVs were what the previews said they&rsquo;d be, and every
           number we called picked up.&rdquo;
         </blockquote>
         <figcaption className="mt-3.5 flex items-center gap-2.5 text-[12.5px]">
-          <span className="grid size-7.5 place-items-center rounded-full bg-linear-to-br from-indigo-400 to-indigo-700 text-[11px] font-bold">
+          <span className="from-info/60 to-info grid size-7.5 place-items-center rounded-full bg-linear-to-br text-[11px] font-bold">
             TB
           </span>
           <span>

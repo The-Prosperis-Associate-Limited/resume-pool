@@ -104,21 +104,21 @@ export const PoolSearch = function () {
         className="shadow-card focus-within:border-brand-600 focus-within:ring-brand-600/15 flex items-center gap-2 rounded-[18px] border bg-white p-2 transition-[border-color,box-shadow] focus-within:ring-4"
       >
         <label className="flex h-11.5 min-w-0 flex-1 items-center gap-2.5 px-3">
-          <Search className="text-faint size-4.5 shrink-0" />
+          <Search className="text-subtle size-4.5 shrink-0" />
           <input
             value={keywords}
             onChange={(event) => setKeywords(event.target.value)}
             placeholder="Search roles, skills or keywords"
             aria-label="Search roles, skills or keywords"
             maxLength={100}
-            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+            className="placeholder:text-subtle min-w-0 flex-1 bg-transparent text-[15px] outline-none"
           />
           {keywords && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => update({ q: "" })}
-              className="text-faint hover:text-foreground"
+              className="text-subtle hover:text-foreground"
             >
               <X className="size-4" />
             </button>
@@ -126,14 +126,14 @@ export const PoolSearch = function () {
         </label>
         <span aria-hidden className="bg-border hidden h-7 w-px md:block" />
         <label className="hidden h-11.5 w-50 shrink items-center gap-2.5 px-3 md:flex">
-          <MapPin className="text-faint size-4.5 shrink-0" />
+          <MapPin className="text-subtle size-4.5 shrink-0" />
           <input
             value={place}
             onChange={(event) => setPlace(event.target.value)}
             placeholder="State or city"
             aria-label="Location"
             maxLength={60}
-            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+            className="placeholder:text-subtle min-w-0 flex-1 bg-transparent text-[15px] outline-none"
           />
         </label>
         <Button type="submit" size="lg" className="h-11.5">

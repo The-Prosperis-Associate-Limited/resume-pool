@@ -59,11 +59,16 @@ export interface CandidateDashboard {
   next_check_at: string | null;
 }
 
+export type UnlockFilter = "ALL" | "MESSAGED" | "SHORTLISTED" | "WAITING";
+
 export interface UnlocksPage {
   data: CompanyUnlock[];
   total: number;
   page: number;
   totalPages: number;
+  counts: Record<UnlockFilter, number>;
+  summary: { total: number; last_30_days: number; viewed_cv: number; shortlisted: number; messaged: number };
+  weekly: { week_start: string; unlocks: number }[];
 }
 
 export interface AppNotification {
@@ -83,4 +88,17 @@ export interface NotificationsPage {
   page: number;
   totalPages: number;
   unread: number;
+  by_type: Partial<Record<NotificationType, { total: number; unread: number }>>;
 }
+
+export type NotificationType =
+  | "ACCOUNT"
+  | "ANNOUNCEMENT"
+  | "PROFILE"
+  | "BILLING"
+  | "UNLOCK"
+  | "MESSAGE"
+  | "HIRE"
+  | "TEAM"
+  | "REPORT"
+  | "ABUSE";

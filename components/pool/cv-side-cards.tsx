@@ -80,7 +80,7 @@ const NoteItem = function ({ note }: { note: CandidateNote }) {
       <div className="flex items-center gap-2">
         <InitialsAvatar name={note.author ?? "?"} src={note.author_photo_url} size="xs" round />
         <b className="text-xs">{author}</b>
-        <span className="text-faint text-[11px]">{relativeTime(note.created_at)}</span>
+        <span className="text-subtle text-[11px]">{relativeTime(note.created_at)}</span>
         {note.can_delete && (
           <Button
             variant="ghost"

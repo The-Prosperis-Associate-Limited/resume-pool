@@ -9,7 +9,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-brand-700",
-        secondary: "bg-line-2 text-ink-2 [a]:hover:bg-slate-200",
+        secondary: "bg-line-2 text-ink-2 [a]:hover:bg-border",
         brand: "bg-brand-50 text-brand-700",
         success: "bg-success-50 text-success",
         warning: "bg-warn-50 text-warn",

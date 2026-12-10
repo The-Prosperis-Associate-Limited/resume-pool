@@ -45,7 +45,7 @@ export function FormSelect<TFieldValues extends FieldValues>({
               onChange={field.onChange}
               onBlur={field.onBlur}
               aria-invalid={!!error}
-              className={cn(FIELD_CLASS, "h-11 appearance-none pr-10", !field.value && "text-faint")}
+              className={cn(FIELD_CLASS, "h-11 appearance-none pr-10", !field.value && "text-subtle")}
             >
               <option value="" disabled>
                 {placeholder}

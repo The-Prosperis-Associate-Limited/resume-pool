@@ -1,5 +1,6 @@
 "use client";
 
+import { UserSearch } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -58,7 +59,7 @@ export const CandidatesList = function () {
       {!data ? (
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
-        <EmptyState title="No candidates match" description="Try another filter or search." />
+        <EmptyState icon={UserSearch} title="No candidates match" description="Try another filter or search." />
       ) : (
         <>
           <ListCard>
@@ -78,7 +79,7 @@ export const CandidatesList = function () {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">
                         {candidate.name ?? candidate.email}{" "}
-                        <span className="text-faint font-mono text-xs font-normal">{candidate.public_ref}</span>
+                        <span className="text-subtle font-mono text-xs font-normal">{candidate.public_ref}</span>
                       </p>
                       <p className="text-muted-foreground truncate text-xs">
                         {[candidate.headline, candidate.location].filter(Boolean).join(" · ") || candidate.email} ·{" "}

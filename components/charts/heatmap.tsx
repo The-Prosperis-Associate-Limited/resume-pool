@@ -18,7 +18,7 @@ export const Heatmap = function ({ rows, columns, values, ariaLabel, format }: P
     <div
       role="img"
       aria-label={ariaLabel}
-      className="text-faint grid items-center gap-1 text-[10.5px] font-semibold"
+      className="text-subtle grid items-center gap-1 text-[10.5px] font-semibold"
       style={{ gridTemplateColumns: `26px repeat(${columns.length}, minmax(0, 1fr))` }}
     >
       {rows.map((row, ri) => (

@@ -81,7 +81,7 @@ export const ChangePassword = function ({ inCard = false }: { inCard?: boolean }
       <div
         className={cn(
           "flex",
-          inCard && "border-line-2 -mx-5 mt-2 -mb-5 justify-end rounded-b-[18px] border-t bg-slate-50/60 px-5 py-3.5",
+          inCard && "border-line-2 bg-page/60 -mx-5 mt-2 -mb-5 justify-end rounded-b-[18px] border-t px-5 py-3.5",
         )}
       >
         <Button type="submit" isLoading={update.isPending}>

@@ -71,7 +71,8 @@ export const API_ENDPOINTS = {
     hire: (ref: string) => `/client/hires/${encodeURIComponent(ref)}`,
     reports: "/client/reports",
     messages: "/client/messages",
-    messagesPage: (page: number) => `/client/messages?page=${page}&limit=30`,
+    messagesPage: (page: number, q = "", unread = false) =>
+      `/client/messages?page=${page}&limit=30${q ? `&q=${encodeURIComponent(q)}` : ""}${unread ? "&unread=1" : ""}`,
     messagesUnread: "/client/messages/unread",
     thread: (id: string) => `/client/messages/${id}`,
     threadMessages: (id: string) => `/client/messages/${id}/messages`,
@@ -97,12 +98,15 @@ export const API_ENDPOINTS = {
     photo: "/candidate/onboarding/photo",
     cv: "/candidate/onboarding/cv",
     buildCv: "/candidate/onboarding/cv/build",
+    cvFile: "/candidate/onboarding/cv/file",
+    cvHtml: "/candidate/onboarding/cv/html",
     submit: "/candidate/onboarding/submit",
     hires: "/candidate/hires",
     confirmHire: (id: string) => `/candidate/hires/${id}/confirm`,
     declineHire: (id: string) => `/candidate/hires/${id}/decline`,
     messages: "/candidate/messages",
-    messagesPage: (page: number) => `/candidate/messages?page=${page}&limit=30`,
+    messagesPage: (page: number, q = "", unread = false) =>
+      `/candidate/messages?page=${page}&limit=30${q ? `&q=${encodeURIComponent(q)}` : ""}${unread ? "&unread=1" : ""}`,
     messagesUnread: "/candidate/messages/unread",
     thread: (id: string) => `/candidate/messages/${id}`,
     threadMessages: (id: string) => `/candidate/messages/${id}/messages`,
@@ -111,7 +115,7 @@ export const API_ENDPOINTS = {
     unblockThread: (id: string) => `/candidate/messages/${id}/unblock`,
     reportThread: (id: string) => `/candidate/messages/${id}/report`,
     dashboard: "/candidate/dashboard",
-    unlocks: (page: number) => `/candidate/dashboard/unlocks?page=${page}&limit=20`,
+    unlocks: (page: number, filter = "ALL") => `/candidate/dashboard/unlocks?page=${page}&limit=20&filter=${filter}`,
     pause: "/candidate/profile/pause",
     unpause: "/candidate/profile/unpause",
     hired: "/candidate/profile/hired",
@@ -122,10 +126,12 @@ export const API_ENDPOINTS = {
   },
 
   notifications: {
-    list: (page: number) => `/notifications?page=${page}&limit=20`,
+    list: (page: number, status = "", type = "") =>
+      `/notifications?page=${page}&limit=20${status ? `&status=${status}` : ""}${type ? `&type=${type}` : ""}`,
     prefix: "/notifications",
     unreadCount: "/notifications/unread-count",
     readAll: "/notifications/read-all",
+    preferences: "/notifications/preferences",
     read: (id: string) => `/notifications/${id}/read`,
   },
 

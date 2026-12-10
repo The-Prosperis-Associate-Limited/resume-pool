@@ -58,14 +58,14 @@ export const AppInput = function ({
         </div>
       )}
       <div className="relative flex items-center">
-        {Icon && <Icon className="text-faint pointer-events-none absolute left-3.25 size-4.5" />}
+        {Icon && <Icon className="text-subtle pointer-events-none absolute left-3.25 size-4.5" />}
         <Input
           id={inputId}
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : undefined}
           className={cn(
-            "placeholder:text-faint focus-visible:border-brand-600 focus-visible:ring-brand-600/15 h-11 rounded-[11px] bg-white px-3.5 text-[15px] shadow-none focus-visible:ring-4",
+            "placeholder:text-subtle focus-visible:border-brand-600 focus-visible:ring-brand-600/15 h-11 rounded-[11px] bg-white px-3.5 text-[15px] shadow-none focus-visible:ring-4",
             Icon && "pl-10",
             isPassword && "pr-11",
             className,

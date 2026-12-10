@@ -1,6 +1,6 @@
 "use client";
 
-import { Gauge } from "lucide-react";
+import { Gauge, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -45,7 +45,7 @@ export const FlagRow = function ({ flag, onReview }: { flag: AbuseFlag; onReview
         </p>
       </div>
       <div className="col-span-2 flex items-center justify-end gap-2 sm:col-span-1">
-        <span className="text-faint text-[11px]">{formatRelative(flag.updated_at)}</span>
+        <span className="text-subtle text-[11px]">{formatRelative(flag.updated_at)}</span>
         <StatusBadge kind="custom" style={FLAG_STATUS[flag.status]} />
         {onReview && flag.status === "OPEN" && (
           <Button size="sm" variant="outline" className="rounded-lg" onClick={() => onReview(flag)}>
@@ -104,6 +104,7 @@ export const AbuseList = function () {
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
         <EmptyState
+          icon={ShieldCheck}
           title={status === "OPEN" ? "Nothing unusual" : "Nothing here"}
           description={
             status === "OPEN"

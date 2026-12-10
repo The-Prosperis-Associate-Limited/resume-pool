@@ -77,7 +77,7 @@ export const Pagination = function ({ page, totalPages, onPageChange, total, nou
                 <span className="relative">{item}</span>
               </button>
             ) : (
-              <span key={item} className="text-faint px-1">
+              <span key={item} className="text-subtle px-1">
                 …
               </span>
             ),

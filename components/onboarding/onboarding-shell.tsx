@@ -168,7 +168,7 @@ export const OnboardingShell = function ({ children }: Props) {
                   {now && <CurrentPill />}
                   <span
                     className={cn(
-                      "text-faint relative z-1 grid size-7 shrink-0 place-items-center rounded-full border-2 bg-white text-xs font-bold transition-colors",
+                      "text-subtle relative z-1 grid size-7 shrink-0 place-items-center rounded-full border-2 bg-white text-xs font-bold transition-colors",
                       done && !now && !flagged && "border-primary bg-primary text-white",
                       flagged && "border-warn bg-warn-50 text-warn",
                       now &&
@@ -187,7 +187,7 @@ export const OnboardingShell = function ({ children }: Props) {
                     >
                       {entry.label}
                     </span>
-                    {summary && <small className="text-faint block truncate text-xs">{summary}</small>}
+                    {summary && <small className="text-subtle block truncate text-xs">{summary}</small>}
                   </span>
                 </>
               );
@@ -239,7 +239,7 @@ export const OnboardingShell = function ({ children }: Props) {
                   </Link>
                 ) : (
                   <span className="flex items-center gap-3 text-sm">
-                    <span className="text-faint grid size-7 place-items-center rounded-full border-2 bg-white">
+                    <span className="text-subtle grid size-7 place-items-center rounded-full border-2 bg-white">
                       <Check className="size-3.5" strokeWidth={3} />
                     </span>
                     Review &amp; submit

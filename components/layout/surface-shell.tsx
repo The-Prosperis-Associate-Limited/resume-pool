@@ -88,7 +88,7 @@ const UserChip = function ({ tone, onSignOut }: { tone: "light" | "dark"; onSign
       <InitialsAvatar name={name} src={user.profile_pic} size="sm" round />
       <div className="min-w-0 flex-1">
         <p className={cn("truncate text-[13px] font-bold", dark && "text-white")}>{name}</p>
-        <p className={cn("truncate text-xs", dark ? "text-slate-500" : "text-muted-foreground")}>{describe(user)}</p>
+        <p className={cn("truncate text-xs", dark ? "text-white/45" : "text-muted-foreground")}>{describe(user)}</p>
       </div>
       <Button
         variant="ghost"
@@ -96,7 +96,7 @@ const UserChip = function ({ tone, onSignOut }: { tone: "light" | "dark"; onSign
         aria-label="Sign out"
         title="Sign out"
         onClick={onSignOut}
-        className={cn(dark && "text-slate-400 hover:bg-white/6 hover:text-white")}
+        className={cn(dark && "text-white/60 hover:bg-white/6 hover:text-white")}
       >
         <LogOut />
       </Button>
@@ -111,11 +111,11 @@ const CountChip = function ({ item, active, dark }: { item: NavItem; active: boo
     item.countTone === "new"
       ? "bg-brand-100 text-brand-700 rounded-md px-1.5 text-[10px] tracking-[0.03em]"
       : item.countTone === "hot"
-        ? "bg-highlight text-amber-950"
+        ? "bg-highlight text-foreground"
         : dark
           ? active
             ? "bg-brand-500 text-brand-900"
-            : "bg-white/8 text-slate-300"
+            : "bg-white/8 text-white/75"
           : active
             ? "bg-primary text-white"
             : "bg-line-2 text-ink-2";
@@ -162,7 +162,7 @@ const Sidebar = function ({
               className={cn(
                 "px-2.5 pb-1.5 text-[10.5px] font-bold tracking-widest uppercase",
                 sectionIndex ? "pt-4" : "pt-0",
-                dark ? "text-slate-600" : "text-faint",
+                dark ? "text-white/35" : "text-subtle",
               )}
             >
               {section.label}
@@ -183,7 +183,7 @@ const Sidebar = function ({
                         ? "font-bold text-white"
                         : "text-brand-700 font-bold"
                       : dark
-                        ? "font-medium text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                        ? "font-medium text-white/60 hover:bg-white/5 hover:text-white/88"
                         : "text-ink-2 hover:bg-line-2 font-medium",
                   )}
                 >
@@ -202,7 +202,7 @@ const Sidebar = function ({
                   <Icon
                     className={cn(
                       "relative size-4.5",
-                      active ? (dark ? "text-brand-300" : "text-primary") : dark ? "text-slate-500" : "text-faint",
+                      active ? (dark ? "text-brand-300" : "text-primary") : dark ? "text-white/45" : "text-subtle",
                     )}
                   />
                   <span className="relative flex-1 truncate">{item.label}</span>
@@ -220,7 +220,7 @@ const Sidebar = function ({
     <div
       className={cn(
         "flex h-full scrollbar-none flex-col overflow-y-auto px-3.5 pt-4.5 pb-3.5",
-        dark ? "bg-ink text-slate-300" : "bg-white",
+        dark ? "bg-ink text-white/75" : "bg-white",
       )}
     >
       <Logo href={home} tone={tone} sub={brandSub} className="px-2 pb-5" />
@@ -330,7 +330,7 @@ export const SurfaceShell = function ({
           <button
             type="button"
             onClick={() => setCommandsOpen(true)}
-            className="text-faint focus-visible:border-brand-600 focus-visible:ring-brand-600/15 flex h-10 max-w-115 min-w-0 flex-1 items-center gap-2.5 rounded-[11px] border bg-white/80 px-3.5 text-left text-sm transition-[border-color,box-shadow] hover:border-slate-300 focus-visible:ring-4 focus-visible:outline-none"
+            className="text-subtle focus-visible:border-brand-600 focus-visible:ring-brand-600/15 hover:border-line-strong flex h-10 max-w-115 min-w-0 flex-1 items-center gap-2.5 rounded-[11px] border bg-white/80 px-3.5 text-left text-sm transition-[border-color,box-shadow] focus-visible:ring-4 focus-visible:outline-none"
           >
             <Search className="size-4.5 shrink-0" />
             <span className="truncate">{searchPlaceholder}</span>

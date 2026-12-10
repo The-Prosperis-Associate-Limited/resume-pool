@@ -127,7 +127,7 @@ export const AreaChart = function ({ series, labels, height = 220, format = comp
           }
         />
       </div>
-      <div className="text-faint relative mt-2 h-4 text-[11px] font-semibold">
+      <div className="text-subtle relative mt-2 h-4 text-[11px] font-semibold">
         {labels.map((label, i) =>
           (i % step === 0 && n - 1 - i >= step * 0.75) || i === n - 1 ? (
             <span

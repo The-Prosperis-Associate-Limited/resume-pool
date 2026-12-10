@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search, Receipt } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -61,7 +61,7 @@ export const SubscriptionList = function () {
           </p>
         </div>
         <label className="focus-within:border-primary flex h-10 w-full items-center gap-2 rounded-xl border bg-white px-3 sm:w-72">
-          <Search className="text-faint size-4" />
+          <Search className="text-subtle size-4" />
           <input
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
@@ -94,7 +94,7 @@ export const SubscriptionList = function () {
       {!data ? (
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
-        <EmptyState title="Nothing matches" description="Try another status or search." />
+        <EmptyState icon={Receipt} title="Nothing matches" description="Try another status or search." />
       ) : (
         <>
           <ListCard>

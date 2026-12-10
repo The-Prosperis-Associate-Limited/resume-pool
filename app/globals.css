@@ -40,6 +40,16 @@
   --color-rose: var(--rose);
   --color-rose-50: var(--rose-50);
   --color-highlight-50: var(--highlight-50);
+  --color-line-strong: var(--line-strong);
+  --color-subtle: var(--subtle);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand-950: var(--brand-950);
+  --color-danger-700: var(--danger-700);
+  --color-danger-100: var(--danger-100);
+  --color-warn-100: var(--warn-100);
+  --color-success-100: var(--success-100);
+  --color-info-100: var(--info-100);
+  --color-sunk: var(--sunk);
   --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 6px -2px rgb(15 23 42 / 0.06);
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -12px rgb(15 23 42 / 0.16);
@@ -98,10 +108,10 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: #64748b;
+  --muted-foreground: #4f5d72;
   --accent: #effcf8;
   --accent-foreground: #115e59;
-  --destructive: #dc2626;
+  --destructive: #c81e1e;
   --border: #e6e8ec;
   --input: #e6e8ec;
   --ring: #0d9488;
@@ -127,6 +137,7 @@
   --art-live: #4ade80;
   --ink-2: #334155;
   --faint: #94a3b8;
+  --subtle: #627083;
   --line-2: #f0f2f5;
   --success: #15803d;
   --success-50: #ecfdf3;
@@ -140,6 +151,15 @@
   --rose: #e11d48;
   --rose-50: #fff1f2;
   --highlight-50: #fff8eb;
+  --line-strong: #cbd5e1;
+  --ink-soft: #1e293b;
+  --brand-950: #061f1d;
+  --danger-700: #b91c1c;
+  --danger-100: #fecaca;
+  --warn-100: #fde68a;
+  --success-100: #bbf7d0;
+  --info-100: #dbeafe;
+  --sunk: #eceff3;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: #0f766e;
@@ -187,6 +207,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  :where(a, button, summary, [role="button"], [role="tab"], [role="option"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -314,5 +338,16 @@
     background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.1) 1px, transparent 0) 0 0 / 20px 20px;
     mask-image: linear-gradient(200deg, #000, transparent 70%);
     pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

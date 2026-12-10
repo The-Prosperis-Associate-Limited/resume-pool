@@ -20,8 +20,8 @@ export const RolesStrip = function ({ pool }: { pool: PublicPool | null }) {
     : FALLBACK.map((label) => ({ label, count: null }));
 
   return (
-    <div className="border-line-2 overflow-hidden border-y bg-slate-50/60 py-4.5">
-      <p className="text-faint mb-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase">
+    <div className="border-line-2 bg-page/60 overflow-hidden border-y py-4.5">
+      <p className="text-subtle mb-3.5 text-center text-xs font-bold tracking-[0.08em] uppercase">
         {live ? "Live in the pool right now" : "Search by role"}
       </p>
       <div className="group/strip flex w-max gap-2.5 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">

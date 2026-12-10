@@ -53,20 +53,20 @@ export const HeroStage = function ({ pool }: { pool: PublicPool | null }) {
       </motion.div>
 
       <div className="absolute inset-x-0 top-6.5 bottom-10 overflow-hidden rounded-[22px] border bg-white shadow-[0_50px_100px_-40px_rgb(10_47_44/0.45),0_1px_2px_rgb(15_23_42/0.05)] sm:top-5 sm:bottom-14 sm:left-7.5">
-        <div className="border-line-2 flex items-center gap-1.5 border-b bg-slate-50/60 px-4 py-3">
+        <div className="border-line-2 bg-page/60 flex items-center gap-1.5 border-b px-4 py-3">
           {[0, 1, 2].map((dot) => (
-            <i key={dot} className="size-2.25 rounded-full bg-slate-200" />
+            <i key={dot} className="bg-border size-2.25 rounded-full" />
           ))}
-          <span className="bg-line-2 text-faint ml-3 flex h-6 flex-1 items-center rounded-[7px] px-2.5 text-[11px] font-semibold">
+          <span className="bg-line-2 text-subtle ml-3 flex h-6 flex-1 items-center rounded-[7px] px-2.5 text-[11px] font-semibold">
             cvplace.ng/pool
           </span>
         </div>
         <div className="flex gap-2 p-4">
           <span className="flex h-9.5 flex-1 items-center gap-2 rounded-[11px] border px-3 text-[13px] font-semibold">
-            <Search className="text-faint size-3.5" /> Accountant
+            <Search className="text-subtle size-3.5" /> Accountant
           </span>
           <span className="hidden h-9.5 flex-[0.7] items-center gap-2 rounded-[11px] border px-3 text-[13px] font-semibold sm:flex">
-            <MapPin className="text-faint size-3.5" /> Lagos
+            <MapPin className="text-subtle size-3.5" /> Lagos
           </span>
         </div>
         <p className="text-muted-foreground px-4 pb-2.5 text-xs font-semibold">
@@ -141,7 +141,7 @@ export const HeroStage = function ({ pool }: { pool: PublicPool | null }) {
           >
             {left}
           </motion.b>
-          <span className="text-xs text-teal-50/80">of {ALLOWANCE} unlocks left today</span>
+          <span className="text-brand-50/80 text-xs">of {ALLOWANCE} unlocks left today</span>
         </p>
         <div className="mt-2.5 grid grid-cols-25 gap-0.5">
           {Array.from({ length: ALLOWANCE }, (_, i) => (

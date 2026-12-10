@@ -76,7 +76,7 @@ export const ReasonDialog = function ({
           {touched && tooShort ? (
             <span className="text-destructive text-xs">At least {minLength} characters</span>
           ) : (
-            <span className="text-faint text-xs">{reason.trim().length}/500</span>
+            <span className="text-subtle text-xs">{reason.trim().length}/500</span>
           )}
         </label>
       </div>

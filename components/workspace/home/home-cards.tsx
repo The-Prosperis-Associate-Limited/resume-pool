@@ -154,7 +154,7 @@ export const SavedAlertsCard = function ({ searches }: { searches: SavedSearch[]
                       +{formatCount(search.new_count)}
                     </span>
                   ) : (
-                    <span className="text-faint text-xs font-semibold">Up to date</span>
+                    <span className="text-subtle text-xs font-semibold">Up to date</span>
                   )}
                 </Link>
               </StaggerItem>
@@ -423,7 +423,7 @@ export const ShortlistFolders = function ({ lists }: { lists: Shortlist[] | unde
                     </span>
                   </span>
                 </span>
-                <span className="text-faint mt-3 block text-xs">Updated {relativeTime(list.updated_at)}</span>
+                <span className="text-subtle mt-3 block text-xs">Updated {relativeTime(list.updated_at)}</span>
               </Link>
             </StaggerItem>
           ))}
@@ -482,7 +482,7 @@ export const MessagesCard = function ({ threads }: { threads: CompanyThread[] | 
                         {thread.unread > 0 && <i className="bg-brand-600 size-1.75 shrink-0 rounded-full" />}
                       </b>
                       {thread.last_message_at && (
-                        <span className="text-faint shrink-0 text-[11px]">{relativeTime(thread.last_message_at)}</span>
+                        <span className="text-subtle shrink-0 text-[11px]">{relativeTime(thread.last_message_at)}</span>
                       )}
                     </span>
                     <span className="text-muted-foreground block truncate text-xs">
@@ -578,7 +578,7 @@ export const TeamActivity = function ({ activity }: { activity: WorkspaceActivit
                   <p className="text-[13px] leading-snug">
                     <ActivityLine item={item} />
                   </p>
-                  <p className="text-faint mt-0.5 text-[11px]">{relativeTime(item.at)}</p>
+                  <p className="text-subtle mt-0.5 text-[11px]">{relativeTime(item.at)}</p>
                 </div>
               </motion.li>
             );

@@ -44,7 +44,7 @@ export const HiredDialog = function ({ isOpen, onOpenChange, name }: Props) {
             Yes, through CVplace
           </Button>
         </div>
-        <p className="text-faint mt-4 text-xs">Everything is kept. Come back to the pool whenever you like.</p>
+        <p className="text-subtle mt-4 text-xs">Everything is kept. Come back to the pool whenever you like.</p>
       </div>
     </AppDialog>
   );

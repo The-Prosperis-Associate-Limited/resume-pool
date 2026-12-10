@@ -194,7 +194,7 @@ export const ReviewDecision = function ({ profileId, detail, readOnly, facts }: 
                   )}
                 >
                   <div className="flex items-center gap-2.5 py-2.5 pr-2.5 pl-3 text-[13px] font-semibold">
-                    <Icon className="text-faint size-4 shrink-0" />
+                    <Icon className="text-subtle size-4 shrink-0" />
                     <span className="min-w-0 flex-1">
                       {label}
                       {auto && (
@@ -212,7 +212,7 @@ export const ReviewDecision = function ({ profileId, detail, readOnly, facts }: 
                         aria-label={`${label}: ${value ? "passes" : "fails"}`}
                         onClick={() => set(key, { value: check.value === value ? null : value })}
                         className={cn(
-                          "text-faint hover:text-ink-2 grid size-7.5 place-items-center rounded-[9px] border bg-white transition-colors disabled:opacity-50",
+                          "text-subtle hover:text-ink-2 grid size-7.5 place-items-center rounded-[9px] border bg-white transition-colors disabled:opacity-50",
                           check.value === value && value && "border-success bg-success text-white hover:text-white",
                           check.value === value &&
                             !value &&

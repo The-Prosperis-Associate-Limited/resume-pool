@@ -10,15 +10,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow-brand hover:bg-brand-700",
-        dark: "bg-ink text-white shadow-[0_6px_16px_-8px_rgb(11_19_36/0.6)] hover:bg-slate-800",
+        dark: "bg-ink text-white shadow-[0_6px_16px_-8px_rgb(11_19_36/0.6)] hover:bg-ink-soft",
         outline:
-          "border-border bg-white text-foreground shadow-xs hover:border-slate-300 hover:bg-slate-50/60 aria-expanded:bg-slate-50",
-        secondary: "bg-line-2 text-ink-2 hover:bg-slate-200/70 aria-expanded:bg-slate-200/70",
+          "border-border bg-white text-foreground shadow-xs hover:border-line-strong hover:bg-page/60 aria-expanded:bg-page",
+        secondary: "bg-line-2 text-ink-2 hover:bg-border/70 aria-expanded:bg-border/70",
         soft: "bg-brand-50 text-brand-700 hover:bg-brand-100",
         ghost: "text-ink-2 hover:bg-line-2 hover:text-foreground aria-expanded:bg-line-2",
-        destructive: "border-red-200 bg-white text-destructive hover:bg-danger-50 focus-visible:ring-destructive/20",
+        destructive: "border-danger-100 bg-white text-destructive hover:bg-danger-50 focus-visible:ring-destructive/20",
         danger:
-          "bg-destructive text-white shadow-[0_6px_16px_-8px_rgb(220_38_38/0.6)] hover:bg-red-700 focus-visible:ring-destructive/25",
+          "bg-destructive text-white shadow-[0_6px_16px_-8px_rgb(220_38_38/0.6)] hover:bg-danger-700 focus-visible:ring-destructive/25",
         glass: "border-white/20 bg-white/12 text-white backdrop-blur-md hover:bg-white/22",
         white: "bg-white text-brand-900 shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] hover:bg-brand-50",
         link: "h-auto! px-0! text-primary underline-offset-4 hover:underline",

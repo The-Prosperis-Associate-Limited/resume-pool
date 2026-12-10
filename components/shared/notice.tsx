@@ -8,10 +8,10 @@ type Tone = "brand" | "info" | "warning" | "danger" | "success";
 
 const TONES: Record<Tone, { box: string; icon: typeof Info; tint: string }> = {
   brand: { box: "bg-brand-50 border-brand-100 text-ink-2", tint: "text-primary", icon: Info },
-  info: { box: "bg-info-50 border-blue-100 text-ink-2", tint: "text-info", icon: Info },
-  warning: { box: "bg-warn-50 border-amber-200/70 text-amber-950", tint: "text-warn", icon: AlertTriangle },
-  danger: { box: "bg-danger-50 border-red-200/70 text-red-950", tint: "text-destructive", icon: AlertTriangle },
-  success: { box: "bg-success-50 border-green-200/70 text-green-950", tint: "text-success", icon: CheckCircle2 },
+  info: { box: "bg-info-50 border-info-100 text-ink-2", tint: "text-info", icon: Info },
+  warning: { box: "bg-warn-50 border-warn-100/70 text-warn", tint: "text-warn", icon: AlertTriangle },
+  danger: { box: "bg-danger-50 border-danger-100/70 text-destructive", tint: "text-destructive", icon: AlertTriangle },
+  success: { box: "bg-success-50 border-success-100/70 text-success", tint: "text-success", icon: CheckCircle2 },
 };
 
 interface Props {

@@ -1,4 +1,4 @@
-import type { AnyThread, MessageSide } from "@/types/messaging";
+import type { AnyThread, MessageSide, ThreadUnlock } from "@/types/messaging";
 
 export interface Counterpart {
   name: string;
@@ -11,12 +11,27 @@ export interface MessagingSurface {
   side: MessageSide;
   basePath: string;
   prefix: string;
-  listUrl: (page: number) => string;
+  listUrl: (page: number, q?: string, unread?: boolean) => string;
   threadUrl: (id: string) => string;
   sendUrl: (id: string) => string;
+  unreadUrl: string;
   counterpart: (thread: AnyThread) => Counterpart;
+  details: (thread: AnyThread, unlock: ThreadUnlock | null) => React.ReactNode;
   extraKeys?: string[];
 }
+
+const GROUP_MS = 5 * 60 * 1000;
+
+export const sameGroup = (
+  a: { side: MessageSide; sender_name: string | null; sent_at: string } | undefined,
+  b: { side: MessageSide; sender_name: string | null; sent_at: string } | undefined,
+) =>
+  !!a &&
+  !!b &&
+  a.side === b.side &&
+  a.sender_name === b.sender_name &&
+  Math.abs(new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime()) < GROUP_MS &&
+  isSameDay(a.sent_at, b.sent_at);
 
 export const initialsOf = (name: string) =>
   name

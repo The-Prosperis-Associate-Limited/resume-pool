@@ -78,7 +78,7 @@ export const StackedBars = function ({ series, labels, height = 190, format = co
         />
       </div>
       <div
-        className="text-faint mt-2 grid text-center text-[11px] font-semibold"
+        className="text-subtle mt-2 grid text-center text-[11px] font-semibold"
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
         {labels.map((label, i) => (

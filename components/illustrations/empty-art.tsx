@@ -340,3 +340,42 @@ export const NotificationsArt = function ({ className }: Props) {
     </Scene>
   );
 };
+
+export const LostPageArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={34} y={30} faded />
+      <g transform="rotate(-8 80 50)">
+        <Card x={58} y={18} w={50} h={66} />
+      </g>
+      <circle cx="104" cy="66" r="15" fill="white" stroke="var(--primary)" strokeWidth="5" />
+      <path d="m115 77 11 11" stroke="var(--primary)" strokeWidth="7" strokeLinecap="round" />
+      <path
+        d="M100 62.5a4 4 0 1 1 5.5 3.7c-1 .4-1.5 1.2-1.5 2.3"
+        stroke="var(--highlight)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <circle cx="104" cy="72" r="1.6" fill="var(--highlight)" />
+      <circle cx="28" cy="22" r="2.5" fill="var(--art-glow)" />
+      <circle cx="136" cy="34" r="3" fill="var(--highlight)" />
+    </Scene>
+  );
+};
+
+export const BrokenPageArt = function ({ className }: Props) {
+  return (
+    <Scene className={className}>
+      <Card x={36} y={22} w={50} h={66} />
+      <g transform="translate(6 4) rotate(10 104 54)">
+        <Card x={80} y={22} w={36} h={66} faded />
+      </g>
+      <path d="m84 20-4 14 6 8-5 12 5 10-4 14" stroke="var(--page)" strokeWidth="5" strokeLinejoin="round" />
+      <circle cx="62" cy="80" r="13" fill="var(--highlight)" />
+      <path d="M62 73v8" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="62" cy="86" r="2" fill="white" />
+      <circle cx="132" cy="24" r="2.5" fill="var(--art-glow)" />
+      <circle cx="24" cy="40" r="3" fill="var(--highlight)" />
+    </Scene>
+  );
+};

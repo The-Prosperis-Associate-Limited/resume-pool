@@ -21,7 +21,7 @@ export const EmptyState = function ({ icon: Icon, art, title, description, actio
       initial="hidden"
       animate="show"
       className={cn(
-        "grid place-items-center gap-3.5 rounded-[18px] border border-dashed border-slate-300/80 bg-white px-6 py-14 text-center",
+        "border-line-strong/80 grid place-items-center gap-3.5 rounded-[18px] border border-dashed bg-white px-6 py-14 text-center",
         className,
       )}
     >

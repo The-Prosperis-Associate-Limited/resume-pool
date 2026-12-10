@@ -91,7 +91,7 @@ const Row = function ({ entry }: { entry: UnlockedListItem }) {
             <FileText /> Open CV
           </Link>
         </Button>
-        <ChevronRight className="text-faint hidden size-4 sm:block" />
+        <ChevronRight className="text-subtle hidden size-4 sm:block" />
       </div>
     </div>
   );
@@ -148,16 +148,16 @@ export const UnlockedList = function () {
           }}
           className="focus-within:border-primary focus-within:ring-primary/12 flex h-10.5 w-full items-center gap-2 rounded-[12px] border bg-white px-3 shadow-xs transition-shadow focus-within:ring-4 sm:w-80"
         >
-          <Search className="text-faint size-4 shrink-0" />
+          <Search className="text-subtle size-4 shrink-0" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Name, role or RP reference"
             aria-label="Search unlocked CVs"
-            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-sm outline-none"
+            className="placeholder:text-subtle min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
           {query && (
-            <button type="button" aria-label="Clear search" onClick={clear} className="text-faint hover:text-ink-2">
+            <button type="button" aria-label="Clear search" onClick={clear} className="text-subtle hover:text-ink-2">
               <X className="size-4" />
             </button>
           )}

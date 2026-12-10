@@ -73,7 +73,7 @@ const NumberField = function ({
           className="min-w-0 flex-1 bg-transparent text-sm tabular-nums outline-none"
         />
       </span>
-      {hint && <span className="text-faint text-xs">{hint}</span>}
+      {hint && <span className="text-subtle text-xs">{hint}</span>}
     </label>
   );
 };
@@ -213,7 +213,7 @@ export const PlansEditor = function () {
                 <li>{plan.discount_percent}% &quot;decrease&quot; (not applied)</li>
                 <li>{plan.trial_days ? `${plan.trial_days}-day trial, ${plan.trial_unlocks} unlocks` : "No trial"}</li>
               </ul>
-              <p className="text-faint border-t pt-3 text-xs">
+              <p className="text-subtle border-t pt-3 text-xs">
                 {plan.active_subscriptions} compan{plan.active_subscriptions === 1 ? "y" : "ies"} on this plan
               </p>
             </StaggerItem>

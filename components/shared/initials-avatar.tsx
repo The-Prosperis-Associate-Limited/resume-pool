@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 
 const GRADIENTS = [
   "from-brand-300 to-primary",
-  "from-amber-400 to-amber-600",
-  "from-indigo-400 to-indigo-700",
-  "from-pink-400 to-pink-700",
-  "from-sky-400 to-sky-700",
-  "from-violet-400 to-violet-700",
+  "from-warn/75 to-warn",
+  "from-info/60 to-info",
+  "from-rose/60 to-rose",
+  "from-faint to-ink-2",
+  "from-violet/60 to-violet",
 ];
 
 const SIZES = {

@@ -246,7 +246,7 @@ export const UnlockedCv = function ({ publicRef }: { publicRef: string }) {
                           {role.location ? ` · ${role.location}` : ""}
                         </p>
                         {role.achievements && (
-                          <ul className="text-ink-2 marker:text-faint mt-2 list-disc pl-4.5 text-[13.5px]">
+                          <ul className="text-ink-2 marker:text-subtle mt-2 list-disc pl-4.5 text-[13.5px]">
                             {bullets(role.achievements).map((line, lineIndex) => (
                               <li key={lineIndex} className="my-0.5">
                                 {line}

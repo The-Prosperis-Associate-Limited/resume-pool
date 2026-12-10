@@ -8,6 +8,7 @@ import { useState } from "react";
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Swap } from "@/components/motion/motion-primitives";
 import { AppDropzone } from "@/components/shared/app-dropzone";
+import { CvDialog } from "@/components/shared/cv-dialog";
 import { AppTabs } from "@/components/shared/app-tabs";
 import { Notice } from "@/components/shared/notice";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export default function CvStepPage() {
   const options = useOnboardingOptions();
   const cv = data?.profile.cv ?? null;
   const [chosen, setChosen] = useState<Mode | null>(null);
+  const [viewing, setViewing] = useState(false);
   const mode: Mode = chosen ?? (cv?.source === "BUILT" ? "build" : "upload");
 
   const upload = useSubmitData<FormData>({ url: API_ENDPOINTS.candidate.cv, onSuccessMessage: "CV uploaded" });
@@ -140,14 +142,23 @@ export default function CvStepPage() {
                   .join(" · ")}
               </p>
             </div>
-            <Button asChild variant="ghost" size="icon-sm" aria-label="Open your CV">
-              <a href={cv.download_url} target="_blank" rel="noreferrer">
-                <Eye />
-              </a>
+            <Button variant="outline" size="sm" onClick={() => setViewing(true)}>
+              <Eye /> View
             </Button>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {cv && (
+        <CvDialog
+          isOpen={viewing}
+          onOpenChange={setViewing}
+          title="Your CV"
+          fileUrl={API_ENDPOINTS.candidate.cvFile}
+          htmlUrl={API_ENDPOINTS.candidate.cvHtml}
+          cv={cv}
+        />
+      )}
 
       <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
         {TIPS.map((tip) => (

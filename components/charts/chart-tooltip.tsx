@@ -18,7 +18,7 @@ export const ChartTooltip = function ({ title, rows, left, top = 0, visible }: P
         visible ? "opacity-100" : "opacity-0",
       )}
     >
-      <p className="mb-0.5 text-[11px] font-semibold text-slate-400">{title}</p>
+      <p className="text-subtle mb-0.5 text-[11px] font-semibold">{title}</p>
       {rows.map((row) => (
         <p key={row.name} className="flex items-center gap-1.5">
           <i className="inline-block size-2 rounded-[3px]" style={{ background: row.color }} />

@@ -37,7 +37,7 @@ export const AuthShell = function ({ children, art, topRight, logoHref = "/" }: 
           {children}
         </motion.main>
 
-        <p className="text-faint text-center text-xs">
+        <p className="text-subtle text-center text-xs">
           © {new Date().getFullYear()} Prosperis Associates ·{" "}
           <Link href="/privacy" className="hover:underline">
             Privacy

@@ -237,7 +237,7 @@ export const TeamManager = function () {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold">
                           {member.name ?? member.email}{" "}
-                          {self && <span className="text-faint text-xs font-normal">(you)</span>}
+                          {self && <span className="text-subtle text-xs font-normal">(you)</span>}
                         </p>
                         <p className="text-muted-foreground truncate text-xs">
                           {ADMIN_ROLE_LABEL[member.role]} · {member.email} ·{" "}

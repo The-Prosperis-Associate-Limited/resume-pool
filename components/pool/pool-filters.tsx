@@ -60,7 +60,7 @@ const FacetCheck = function ({
   return (
     <div className="flex items-center justify-between gap-2 py-1">
       <AppInput type="checkbox" checked={checked} onChange={onToggle} label={label} />
-      <span className="text-faint text-xs tabular-nums">{count ?? 0}</span>
+      <span className="text-subtle text-xs tabular-nums">{count ?? 0}</span>
     </div>
   );
 };
@@ -116,7 +116,7 @@ export const PoolFilters = function ({ query, facets, onChange, locationInputCla
           }}
         >
           <label className="focus-within:border-brand-600 focus-within:ring-brand-600/15 flex h-10 items-center gap-2 rounded-[11px] border bg-white px-3 transition-[border-color,box-shadow] focus-within:ring-4">
-            <MapPin className="text-faint size-4" />
+            <MapPin className="text-subtle size-4" />
             <input
               value={location}
               onChange={(event) => setLocation(event.target.value)}

@@ -2,28 +2,33 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Download, FileWarning } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import { PdfPages } from "@/components/shared/pdf-pages";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import api from "@/lib/api";
 import { errorMessage } from "@/lib/handle-errors";
 import { showToast } from "@/lib/show-toast";
+import { cn } from "@/lib/utils";
 import type { CvFileMeta } from "@/types/candidate";
 import type { APIResponse } from "@/types/response";
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 // DOCX html comes from the candidate's file, so it renders in a sandbox with no scripts and no same-origin access.
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
 const paperHtml = (body: string) =>
-  `<!doctype html><html><head><meta charset="utf-8"><style>body{font:13px/1.6 system-ui,sans-serif;color:#1e293b;max-width:680px;margin:32px auto;padding:0 32px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #e2e8f0;padding:4px 8px}</style></head><body>${body}</body></html>`;
+  `<!doctype html><html><head><meta charset="utf-8"><style>body{font:13px/1.6 system-ui,sans-serif;color:${token("--ink-soft")};max-width:680px;margin:32px auto;padding:0 32px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid ${token("--border")};padding:4px 8px}</style></head><body>${body}</body></html>`;
 
 interface Props {
   fileUrl: string;
   htmlUrl: string;
   cv: CvFileMeta;
+  frameClassName?: string;
 }
 
-export const CvViewer = function ({ fileUrl, htmlUrl, cv }: Props) {
+export const CvViewer = function ({ fileUrl, htmlUrl, cv, frameClassName = "h-[78vh]" }: Props) {
   const isPdf = cv.mime_type === "application/pdf";
   const isDocx = cv.mime_type === DOCX;
   const [downloading, setDownloading] = useState(false);
@@ -42,11 +47,6 @@ export const CvViewer = function ({ fileUrl, htmlUrl, cv }: Props) {
     queryFn: async () => (await api.get<APIResponse<{ html: string }>>(htmlUrl)).data.data.html,
   });
 
-  const pdfUrl = useMemo(
-    () => (pdf.data ? URL.createObjectURL(new Blob([pdf.data], { type: "application/pdf" })) : null),
-    [pdf.data],
-  );
-  useEffect(() => () => void (pdfUrl && URL.revokeObjectURL(pdfUrl)), [pdfUrl]);
 
   const download = async () => {
     setDownloading(true);
@@ -83,12 +83,19 @@ export const CvViewer = function ({ fileUrl, htmlUrl, cv }: Props) {
         </Button>
       </div>
 
-      <div className="overflow-hidden rounded-xl bg-[#eceff3]">
-        {isPdf && pdfUrl && <iframe title="Candidate CV" src={pdfUrl} className="h-[78vh] w-full" />}
+      <div className="bg-sunk overflow-hidden rounded-xl">
+        {isPdf && pdf.data && <PdfPages data={pdf.data} title={cv.file_name} className={frameClassName} />}
         {isDocx && html.data && (
-          <iframe title="Candidate CV" sandbox="" srcDoc={paperHtml(html.data)} className="h-[78vh] w-full bg-white" />
+          <iframe
+            title="Candidate CV"
+            sandbox=""
+            srcDoc={paperHtml(html.data)}
+            className={cn("w-full bg-white", frameClassName)}
+          />
         )}
-        {(isPdf || isDocx) && !failed && !pdfUrl && !html.data && <Skeleton className="h-[78vh] rounded-none" />}
+        {(isPdf || isDocx) && !failed && !pdf.data && !html.data && (
+          <Skeleton className={cn("rounded-none", frameClassName)} />
+        )}
         {(failed || (!isPdf && !isDocx)) && (
           <div className="grid h-60 place-items-center p-6 text-center text-sm">
             <div className="grid justify-items-center gap-2">

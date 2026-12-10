@@ -43,7 +43,7 @@ export const FunnelCard = function ({ funnel }: { funnel: CandidateDashboard["fu
               <span className="tabular-nums">
                 <b>{formatCount(step.value)}</b>
                 {index > 0 && steps[index - 1].value >= step.value && steps[index - 1].value > 0 && (
-                  <span className="text-faint ml-1.5 text-[11.5px]">
+                  <span className="text-subtle ml-1.5 text-[11.5px]">
                     {percent(step.value, steps[index - 1].value)}%
                   </span>
                 )}
@@ -109,7 +109,7 @@ export const HeatmapCard = function ({ heatmap }: { heatmap: CandidateDashboard[
           ariaLabel={`Preview views by weekday and hour over the last ${heatmap.days} days`}
           format={(row, column, value) => `${row} ${column}: ${formatCount(value)} view${value === 1 ? "" : "s"}`}
         />
-        <p className="text-faint mt-3 text-[11.5px]">
+        <p className="text-subtle mt-3 text-[11.5px]">
           {total
             ? `${formatCount(shown)} of ${formatCount(total)} views in the last ${heatmap.days} days fell between 08:00 and 20:00.`
             : `No preview views in the last ${heatmap.days} days yet.`}

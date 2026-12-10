@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
@@ -78,7 +78,7 @@ export const ClientsList = function () {
       {!data ? (
         <Skeleton className="h-72 rounded-2xl" />
       ) : data.data.length === 0 ? (
-        <EmptyState title="No clients match" description="Try another search." />
+        <EmptyState icon={Users} title="No clients match" description="Try another search." />
       ) : (
         <>
           <ListCard>
@@ -90,7 +90,7 @@ export const ClientsList = function () {
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">
                         {client.name ?? client.email}{" "}
-                        <span className="text-faint text-xs font-normal">
+                        <span className="text-subtle text-xs font-normal">
                           {client.company_role === "OWNER" ? "Owner" : "Member"}
                           {client.sign_in === "GOOGLE" ? " · Google" : ""}
                           {client.email_verified ? "" : " · unverified email"}

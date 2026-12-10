@@ -50,7 +50,7 @@ export const SiteFooter = async function () {
           </div>
           {COLUMNS.map((column) => (
             <div key={column.title}>
-              <h2 className="text-faint mb-3.5 text-xs font-bold tracking-[0.09em] uppercase">{column.title}</h2>
+              <h2 className="text-subtle mb-3.5 text-xs font-bold tracking-[0.09em] uppercase">{column.title}</h2>
               {column.links.map((link) => (
                 <Link
                   key={link.href}

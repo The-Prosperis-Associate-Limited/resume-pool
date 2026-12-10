@@ -41,17 +41,19 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                   className={cn(
                     "ease-smooth hover:shadow-card flex h-full flex-col rounded-[22px] border p-6.5 transition-[transform,box-shadow,border-color] duration-400 hover:-translate-y-1.5",
                     dark
-                      ? "from-brand-900 border-0 bg-linear-to-b to-[#061f1d] text-white"
+                      ? "from-brand-900 to-brand-950 border-0 bg-linear-to-b text-white"
                       : "hover:border-brand-100 bg-white",
                   )}
                 >
                   <h3 className="text-[17px] font-bold">{plan.name}</h3>
-                  <p className={cn("mt-1 text-[12.5px]", dark ? "text-teal-200/70" : "text-muted-foreground")}>
+                  <p className={cn("mt-1 text-[12.5px]", dark ? "text-brand-200/70" : "text-muted-foreground")}>
                     {plan.seats === 1 ? "For one recruiter" : `For a team of up to ${plan.seats}`}
                   </p>
                   <p className="mt-5">
                     {plan.price === null ? (
-                      <span className={cn("text-2xl font-extrabold", dark ? "text-teal-100" : "text-muted-foreground")}>
+                      <span
+                        className={cn("text-2xl font-extrabold", dark ? "text-brand-100" : "text-muted-foreground")}
+                      >
                         To be confirmed
                       </span>
                     ) : (
@@ -62,7 +64,7 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                         <span
                           className={cn(
                             "text-[13px] font-semibold",
-                            dark ? "text-teal-200/70" : "text-muted-foreground",
+                            dark ? "text-brand-200/70" : "text-muted-foreground",
                           )}
                         >
                           {" "}

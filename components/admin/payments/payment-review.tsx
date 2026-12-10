@@ -114,7 +114,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
             {pending ? (
               <>
                 <h2 className="text-[15px] font-bold">Does it match the transfer?</h2>
-                <ul className="text-ink-2 marker:text-faint mt-2 list-disc pl-4.5 text-sm">
+                <ul className="text-ink-2 marker:text-subtle mt-2 list-disc pl-4.5 text-sm">
                   <li>{formatNairaFull(subscription.amount)} received in the Prosperis account</li>
                   <li>
                     Narration carries <span className="font-mono text-xs">{subscription.reference}</span>

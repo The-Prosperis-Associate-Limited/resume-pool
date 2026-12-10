@@ -86,12 +86,12 @@ const Results = function ({
   return (
     <div>
       {extra.isFetching && (
-        <Loader2 className="text-faint absolute -top-9.5 right-17 size-4 animate-spin" aria-label="Searching" />
+        <Loader2 className="text-subtle absolute -top-9.5 right-17 size-4 animate-spin" aria-label="Searching" />
       )}
       <div ref={list} role="listbox" className="max-h-[min(420px,60dvh)] overflow-y-auto p-2">
         {groups.map((group) => (
           <div key={group.heading} className="pb-1">
-            <p className="text-faint px-2.5 pt-2 pb-1 text-[11px] font-bold tracking-[0.09em] uppercase">
+            <p className="text-subtle px-2.5 pt-2 pb-1 text-[11px] font-bold tracking-[0.09em] uppercase">
               {group.heading}
             </p>
             {group.items.map((item) => {
@@ -113,7 +113,7 @@ const Results = function ({
                     on ? "bg-brand-50 text-brand-700" : "text-ink-2",
                   )}
                 >
-                  <Icon className={cn("size-4 shrink-0", on ? "text-primary" : "text-faint")} />
+                  <Icon className={cn("size-4 shrink-0", on ? "text-primary" : "text-subtle")} />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.hint && <span className="text-muted-foreground truncate text-xs font-medium">{item.hint}</span>}
                 </button>
@@ -163,7 +163,7 @@ export const CommandMenu = function ({ isOpen, onOpenChange, placeholder, jumpTo
             onChange={(event) => setQuery(event.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="placeholder:text-faint min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+            className="placeholder:text-subtle min-w-0 flex-1 bg-transparent text-[15px] outline-none"
           />
           <kbd className="text-muted-foreground rounded-md border bg-white px-1.5 py-1 text-[11px] font-semibold shadow-[0_1px_0_var(--border)]">
             Esc
@@ -180,7 +180,7 @@ export const CommandMenu = function ({ isOpen, onOpenChange, placeholder, jumpTo
             <Results query={query} jumpTo={jumpTo} useCommands={useCommands} onSelect={select} />
           </motion.div>
         </AnimatePresence>
-        <div className="border-line-2 text-muted-foreground flex items-center justify-between border-t bg-slate-50/60 px-4.5 py-2.5 text-xs">
+        <div className="border-line-2 text-muted-foreground bg-page/60 flex items-center justify-between border-t px-4.5 py-2.5 text-xs">
           <span className="flex items-center gap-1.5">
             <kbd className="rounded border bg-white px-1 font-semibold">↑</kbd>
             <kbd className="rounded border bg-white px-1 font-semibold">↓</kbd> to move

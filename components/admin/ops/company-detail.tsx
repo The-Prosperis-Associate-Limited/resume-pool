@@ -116,7 +116,7 @@ export const CompanyDetail = function ({ id }: { id: string }) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">
                       {member.name ?? member.email}{" "}
-                      <span className="text-faint text-xs font-normal">
+                      <span className="text-subtle text-xs font-normal">
                         {member.role === "OWNER" ? "Owner" : "Member"}
                       </span>
                     </p>

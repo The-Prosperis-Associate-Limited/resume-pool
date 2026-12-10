@@ -82,7 +82,7 @@ export const OtpInput = function ({ value, onChange, onComplete, length = 6, dis
             "text-foreground h-13 w-11 rounded-[12px] border-[1.5px] text-center text-xl font-extrabold transition-[background-color,border-color,box-shadow] outline-none sm:h-15 sm:w-14 sm:rounded-[14px] sm:text-2xl",
             "focus:border-brand-600 focus:ring-brand-600/15 focus:bg-white focus:ring-4",
             digit ? "border-brand-200 bg-white" : "border-border bg-page",
-            invalid && "bg-danger-50 text-destructive border-red-300",
+            invalid && "bg-danger-50 text-destructive border-destructive/50",
           )}
         />
       ))}

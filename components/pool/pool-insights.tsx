@@ -52,7 +52,7 @@ const Histogram = function ({
     <>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-muted-foreground text-xs font-semibold">Salary asks in this search</p>
-        <span className="text-faint text-[11px] font-semibold">
+        <span className="text-subtle text-[11px] font-semibold">
           {formatNaira(histogram.from)} – {formatNaira(histogram.to)}
         </span>
       </div>
