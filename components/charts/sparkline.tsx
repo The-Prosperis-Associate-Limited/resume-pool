@@ -42,6 +42,16 @@ export const Sparkline = function ({ values, color = "var(--chart-1)", className
           <stop stopColor={color} stopOpacity=".22" />
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
+        <clipPath id={`${id}-reveal`}>
+          <motion.rect
+            x={-4}
+            y={-4}
+            height={H + 8}
+            initial={{ width: 0 }}
+            animate={{ width: W + 8 }}
+            transition={DRAW}
+          />
+        </clipPath>
       </defs>
       <motion.path
         d={`${line} L${W},${H} L0,${H} Z`}
@@ -50,16 +60,14 @@ export const Sparkline = function ({ values, color = "var(--chart-1)", className
         animate={{ opacity: 1 }}
         transition={DRAW_FILL}
       />
-      <motion.path
+      <path
         d={line}
         fill="none"
         stroke={color}
         strokeWidth="2"
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={DRAW}
+        clipPath={`url(#${id}-reveal)`}
       />
     </svg>
   );

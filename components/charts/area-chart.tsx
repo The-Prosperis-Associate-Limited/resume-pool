@@ -57,6 +57,18 @@ export const AreaChart = function ({ series, labels, height = 220, format = comp
           style={{ height }}
           className="block w-full overflow-visible"
         >
+          <defs>
+            <clipPath id={`${id}-reveal`}>
+              <motion.rect
+                x={-8}
+                y={-8}
+                height={height + 16}
+                initial={{ width: 0 }}
+                animate={{ width: W + 16 }}
+                transition={DRAW}
+              />
+            </clipPath>
+          </defs>
           <g stroke="var(--line-2)" strokeDasharray="3 5" vectorEffect="non-scaling-stroke">
             {[0.25, 0.5, 0.75, 1].map((f) => (
               <line key={f} x1="0" x2={W} y1={y(max * f)} y2={y(max * f)} vectorEffect="non-scaling-stroke" />
@@ -81,16 +93,14 @@ export const AreaChart = function ({ series, labels, height = 220, format = comp
                     transition={DRAW_FILL}
                   />
                 )}
-                <motion.path
+                <path
                   d={line}
                   fill="none"
                   stroke={s.color}
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={DRAW}
+                  clipPath={`url(#${id}-reveal)`}
                 />
               </g>
             );

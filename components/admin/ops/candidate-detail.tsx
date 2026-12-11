@@ -1,9 +1,26 @@
 "use client";
 
-import { Ban, FileCheck2, PauseCircle, Trash2 } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  Ban,
+  Bookmark,
+  CircleCheck,
+  CircleX,
+  Clock,
+  EyeOff,
+  FileCheck2,
+  History,
+  MessagesSquare,
+  PauseCircle,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AreaChart } from "@/components/charts/area-chart";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -14,13 +31,17 @@ import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { canWrite, REPORT_STATUS } from "@/lib/admin-ops";
 import { formatDate, formatDateTime } from "@/lib/billing";
+import { formatCount, relativeTime } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
+import { SPRING } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import type { AdminCandidateDetail } from "@/types/admin-ops";
+import type { CandidateProfileStatus } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 import { BackLink, COLUMN, DETAIL_GRID, DetailHero, FactRows, Section } from "./list-controls";
 import { ReasonDialog } from "./reason-dialog";
 
-const STATUS_WORD: Record<string, string> = {
+const STATUS_WORD: Record<CandidateProfileStatus, string> = {
   UNSUBMITTED: "Not submitted",
   PENDING: "In review",
   LIVE: "Live",
@@ -28,6 +49,238 @@ const STATUS_WORD: Record<string, string> = {
   PAUSED: "Paused",
   HIRED: "Hired",
   REMOVED: "Removed",
+};
+
+const STATUS_TONE: Partial<Record<CandidateProfileStatus, string>> = {
+  LIVE: "bg-success-50 text-success",
+  REJECTED: "bg-danger-50 text-destructive",
+  REMOVED: "bg-danger-50 text-destructive",
+  HIRED: "bg-violet-50 text-violet",
+  PENDING: "bg-warn-50 text-warn",
+};
+
+const plural = (count: number, word: string, many = `${word}s`) => `${formatCount(count)} ${count === 1 ? word : many}`;
+
+const ActivityCard = function ({ detail }: { detail: AdminCandidateDetail }) {
+  const { activity } = detail;
+  const labels = activity.weekly.map((week) => formatDate(week.week_start, false));
+  return (
+    <Section
+      title={
+        <>
+          <Activity className="text-primary" /> Activity
+        </>
+      }
+      description="Weekly, last 12 weeks"
+    >
+      <dl className="grid grid-cols-3 gap-2">
+        {[
+          ["In search results", activity.totals.appearances],
+          ["Preview views", activity.totals.preview_views],
+          ["Unlocks", activity.totals.unlocks],
+        ].map(([label, value]) => (
+          <div key={label} className="bg-page rounded-[14px] border p-3">
+            <dt className="text-muted-foreground text-[11px] font-semibold">{label}</dt>
+            <dd className="mt-1 text-lg leading-none font-extrabold tabular-nums">{formatCount(Number(value))}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-semibold">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-(--chart-1)" /> Preview views
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2 rounded-full bg-(--chart-4)" /> Unlocks
+        </span>
+        <span className="text-subtle ml-auto font-medium">Totals are all time</span>
+      </div>
+      <AreaChart
+        height={200}
+        labels={labels}
+        series={[
+          {
+            name: "Preview views",
+            color: "var(--chart-1)",
+            values: activity.weekly.map((week) => week.preview_views),
+          },
+          { name: "Unlocks", color: "var(--chart-4)", values: activity.weekly.map((week) => week.unlocks) },
+        ]}
+        ariaLabel="Preview views and unlocks each week over the last 12 weeks"
+      />
+    </Section>
+  );
+};
+
+const ReviewHistory = function ({ detail }: { detail: AdminCandidateDetail }) {
+  if (!detail.reviews.length) return null;
+  return (
+    <Section
+      title={
+        <>
+          <FileCheck2 className="text-primary" /> Reviews
+        </>
+      }
+      description="Every decided review, newest first"
+    >
+      <ul className="grid gap-2.5">
+        {detail.reviews.map((review) => {
+          const approved = review.decision === "APPROVED";
+          return (
+            <li key={review.id} className="bg-page rounded-[14px] border p-3.5">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={cn(
+                    "grid size-7 shrink-0 place-items-center rounded-[9px]",
+                    approved ? "bg-success-50 text-success" : "bg-danger-50 text-destructive",
+                  )}
+                >
+                  {approved ? <CircleCheck className="size-3.5" /> : <CircleX className="size-3.5" />}
+                </span>
+                <p className="min-w-0 flex-1 text-[13px]">
+                  <b>{approved ? "Approved" : "Sent back"}</b>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    by {review.reviewer ?? "an admin"} · {formatDateTime(review.decided_at)}
+                  </span>
+                </p>
+              </div>
+              {!!review.reasons?.length && (
+                <ul className="text-ink-2 mt-2.5 grid gap-1.5 pl-9.5 text-[12.5px]">
+                  {review.reasons.map((reason, index) => (
+                    <li
+                      key={index}
+                      className="before:bg-rose flex gap-2 before:mt-[7px] before:size-1.5 before:shrink-0 before:rounded-full"
+                    >
+                      {reason.message}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+};
+
+const StatusHistory = function ({ detail }: { detail: AdminCandidateDetail }) {
+  return (
+    <Section
+      title={
+        <>
+          <History className="text-primary" /> Status history
+        </>
+      }
+      description="Every status change, newest first"
+    >
+      {detail.events.length === 0 ? (
+        <p className="text-muted-foreground text-[13px]">No status changes yet.</p>
+      ) : (
+        <ol className="before:bg-line-2 relative grid gap-3.5 before:absolute before:top-2 before:bottom-2 before:left-[15px] before:w-px">
+          {detail.events.map((event, index) => (
+            <motion.li
+              key={event.id}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ ...SPRING, delay: 0.05 + Math.min(index, 8) * 0.04 }}
+              className="relative flex gap-3"
+            >
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-[10px] ring-4 ring-white",
+                  STATUS_TONE[event.to] ?? "bg-line-2 text-ink-2",
+                )}
+              >
+                <ArrowRight className="size-3.5" />
+              </span>
+              <div className="min-w-0 pt-0.5">
+                <p className="text-[13px] leading-snug">
+                  {STATUS_WORD[event.from]} → <b>{STATUS_WORD[event.to]}</b>
+                </p>
+                {event.reason && (
+                  <p className="text-muted-foreground mt-0.5 text-xs whitespace-pre-line">{event.reason}</p>
+                )}
+                <p className="text-subtle mt-0.5 text-[11px]">{formatDateTime(event.at)}</p>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
+      )}
+    </Section>
+  );
+};
+
+const FreshnessCard = function ({ detail }: { detail: AdminCandidateDetail }) {
+  const { candidate } = detail;
+  if (candidate.status !== "LIVE" && candidate.status !== "HIRED") return null;
+
+  return (
+    <Section
+      title={
+        <>
+          <Clock className="text-primary" /> Freshness
+        </>
+      }
+    >
+      {candidate.status === "HIRED" ? (
+        <p className="text-[13px]">
+          Hired
+          {candidate.hired_through_cvplace === null
+            ? ". They didn't say where."
+            : candidate.hired_through_cvplace
+              ? " through CVplace."
+              : " somewhere else."}
+        </p>
+      ) : candidate.still_looking_asked_at ? (
+        <Notice tone="warning">
+          Asked {relativeTime(candidate.still_looking_asked_at)} if they&apos;re still looking. Paused automatically on{" "}
+          {formatDate(candidate.pauses_at)} without an answer.
+        </Notice>
+      ) : (
+        <p className="text-[13px]">
+          Active {relativeTime(candidate.last_active_at)}. Next still-looking check{" "}
+          <b>{formatDate(candidate.next_check_at)}</b> if they stay idle.
+        </p>
+      )}
+    </Section>
+  );
+};
+
+const EngagementCard = function ({ detail }: { detail: AdminCandidateDetail }) {
+  const { engagement } = detail;
+  const rows: [typeof Bookmark, string][] = [
+    [
+      Bookmark,
+      engagement.shortlist_entries
+        ? `On ${plural(engagement.shortlist_entries, "shortlist")} at ${plural(engagement.shortlisting_companies, "company", "companies")}`
+        : "Not on any shortlist",
+    ],
+    [
+      MessagesSquare,
+      engagement.threads ? `${plural(engagement.threads, "conversation")} with companies` : "No conversations yet",
+    ],
+    [
+      EyeOff,
+      engagement.hidden_companies
+        ? `Hidden from ${plural(engagement.hidden_companies, "company", "companies")}`
+        : "Not hidden from any company",
+    ],
+  ];
+  return (
+    <Section title="Interest">
+      <ul className="grid gap-2.5">
+        {rows.map(([Icon, text]) => (
+          <li key={text} className="flex items-center gap-2.5 text-[13px]">
+            <span className="bg-brand-50 text-primary grid size-7 shrink-0 place-items-center rounded-[9px]">
+              <Icon className="size-3.5" />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
 };
 
 export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
@@ -76,7 +329,11 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {back}
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-44 rounded-[22px]" />
+        <div className={DETAIL_GRID}>
+          <Skeleton className="h-96 rounded-[18px]" />
+          <Skeleton className="h-80 rounded-[18px]" />
+        </div>
       </div>
     );
   }
@@ -84,6 +341,7 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
   const { candidate } = detail;
   const allowed = canWrite(user, "candidates");
   const removable = candidate.status !== "REMOVED" && candidate.status !== "UNSUBMITTED";
+  const openReports = detail.reports.filter((report) => report.status === "OPEN").length;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
@@ -94,15 +352,29 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
         badge={<StatusBadge status={candidate.status} />}
         sub={[candidate.public_ref, candidate.headline, candidate.location].filter(Boolean).join(" · ")}
         facts={[
-          ["Unlocked by", `${detail.unlocks.total} compan${detail.unlocks.total === 1 ? "y" : "ies"}`],
-          ["Joined", formatDate(candidate.joined_at)],
+          ["Unlocked by", plural(detail.unlocks.total, "company", "companies")],
+          ["Preview views", formatCount(detail.activity.totals.preview_views)],
           ["Live since", candidate.live_since ? formatDate(candidate.live_since) : "–"],
-          ["Last active", candidate.last_active_at ? formatDate(candidate.last_active_at) : "–"],
+          ["Last active", relativeTime(candidate.last_active_at)],
         ]}
       />
 
+      {openReports > 0 && (
+        <Notice tone="danger" title={`${plural(openReports, "open report")} on this CV`}>
+          Decide{" "}
+          <Link
+            href={`/admin/reports/${detail.reports.find((report) => report.status === "OPEN")?.id}`}
+            className="font-semibold underline"
+          >
+            the report
+          </Link>{" "}
+          before pausing or removing from here, so the reporters are told.
+        </Notice>
+      )}
+
       <div className={DETAIL_GRID}>
         <div className={COLUMN}>
+          <ActivityCard detail={detail} />
           <Section title="Details">
             <FactRows
               rows={[
@@ -110,33 +382,14 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
                 ["Phone", candidate.phone_no ?? "–"],
                 ["Location", candidate.location ?? "–"],
                 ["Target roles", candidate.target_roles.join(", ") || "–"],
+                ["Joined", formatDateTime(candidate.joined_at)],
                 ["Submitted", formatDateTime(candidate.submitted_at)],
-                ["Live since", formatDateTime(candidate.live_since)],
                 ["CV", candidate.has_cv ? "Uploaded or built" : "None yet"],
               ]}
             />
           </Section>
-
-          <Section title="History" description="Every status change, newest first">
-            {detail.events.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No status changes yet.</p>
-            ) : (
-              <ol className="before:bg-line-2 relative grid grid-cols-[minmax(0,1fr)] gap-3 pl-5 before:absolute before:inset-y-1.5 before:left-1 before:w-0.5 before:rounded-full">
-                {detail.events.map((event) => (
-                  <li key={event.id} className="relative text-[13px]">
-                    <span className="ring-primary absolute top-1 -left-5 size-2.5 rounded-full bg-white ring-2 ring-inset" />
-                    <p className="font-bold">
-                      {STATUS_WORD[event.from]} → {STATUS_WORD[event.to]}{" "}
-                      <span className="text-muted-foreground text-xs font-normal">· {formatDateTime(event.at)}</span>
-                    </p>
-                    {event.reason && (
-                      <p className="text-muted-foreground text-xs whitespace-pre-line">{event.reason}</p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Section>
+          <ReviewHistory detail={detail} />
+          <StatusHistory detail={detail} />
         </div>
 
         <div className={COLUMN}>
@@ -159,24 +412,24 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
             </Section>
           )}
 
-          <Section
-            title="Unlocked by"
-            description={`${detail.unlocks.total} compan${detail.unlocks.total === 1 ? "y" : "ies"} in all`}
-          >
+          <FreshnessCard detail={detail} />
+          <EngagementCard detail={detail} />
+
+          <Section title="Unlocked by" description={plural(detail.unlocks.total, "company", "companies") + " in all"}>
             {detail.unlocks.recent.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No company has unlocked this CV.</p>
+              <p className="text-muted-foreground text-[13px]">No company has unlocked this CV.</p>
             ) : (
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5 text-[13px]">
+              <ul className="grid">
                 {detail.unlocks.recent.map((unlock) => (
-                  <li key={`${unlock.company.id}-${unlock.unlocked_at}`} className="flex items-center gap-2.5">
-                    <InitialsAvatar name={unlock.company.name} size="xs" />
+                  <li key={`${unlock.company.id}-${unlock.unlocked_at}`}>
                     <Link
                       href={`/admin/companies/${unlock.company.id}`}
-                      className="min-w-0 flex-1 truncate font-semibold hover:underline"
+                      className="hover:bg-page -mx-2 flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[13px] transition-colors"
                     >
-                      {unlock.company.name}
+                      <InitialsAvatar name={unlock.company.name} size="xs" />
+                      <span className="min-w-0 flex-1 truncate font-semibold">{unlock.company.name}</span>
+                      <span className="text-muted-foreground shrink-0 text-xs">{formatDate(unlock.unlocked_at)}</span>
                     </Link>
-                    <span className="text-muted-foreground shrink-0 text-xs">{formatDate(unlock.unlocked_at)}</span>
                   </li>
                 ))}
               </ul>
@@ -184,17 +437,23 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
           </Section>
 
           {detail.reports.length > 0 && (
-            <Section title="Reports">
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
+            <Section
+              title={
+                <>
+                  <ShieldAlert className="text-rose" /> Reports
+                </>
+              }
+            >
+              <ul className="grid">
                 {detail.reports.map((report) => (
                   <li key={report.id}>
                     <Link
                       href={`/admin/reports/${report.id}`}
-                      className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[13px]"
+                      className="hover:bg-page -mx-2 flex items-center justify-between gap-3 rounded-[10px] px-2 py-1.5 text-[13px] transition-colors"
                     >
                       <span className="min-w-0 truncate">
                         {report.reason_label}
-                        {report.company ? ` · ${report.company.name}` : ""}
+                        {report.reporter?.company ? ` · ${report.reporter.company.name}` : ""}
                       </span>
                       <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
                     </Link>
@@ -205,7 +464,7 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
           )}
 
           {allowed && (
-            <Section title="Danger zone" className="border-destructive/25">
+            <Section title="Danger zone" description="Each one emails the candidate" className="border-destructive/25">
               <div className="grid gap-2">
                 {removable && (
                   <Button variant="destructive" onClick={() => setDialog("REMOVE")}>

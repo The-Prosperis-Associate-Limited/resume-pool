@@ -57,7 +57,8 @@ export const API_ENDPOINTS = {
     shortlistsFor: (ref: string) => `/client/shortlists?ref=${encodeURIComponent(ref)}`,
     shortlist: (id: string) => `/client/shortlists/${id}`,
     shortlistsOverview: "/client/shortlists/overview",
-    shortlistPage: (id: string, page: number, show = "ALL") => `/client/shortlists/${id}?page=${page}&limit=20&show=${show}`,
+    shortlistPage: (id: string, page: number, show = "ALL") =>
+      `/client/shortlists/${id}?page=${page}&limit=20&show=${show}`,
     shortlistActivity: (id: string) => `/client/shortlists/${id}/activity`,
     shortlistEntries: (id: string) => `/client/shortlists/${id}/entries`,
     shortlistEntry: (id: string, ref: string) => `/client/shortlists/${id}/entries/${encodeURIComponent(ref)}`,
@@ -171,6 +172,7 @@ export const API_ENDPOINTS = {
     suspendCompany: (id: string) => `/admin/companies/${id}/suspend`,
     reinstateCompany: (id: string) => `/admin/companies/${id}/reinstate`,
     candidates: "/admin/candidates",
+    candidatesSummary: "/admin/candidates/summary",
     candidate: (ref: string) => `/admin/candidates/${ref}`,
     moderateCandidate: (ref: string) => `/admin/candidates/${ref}/moderate`,
     clients: "/admin/clients",

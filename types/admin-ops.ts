@@ -166,10 +166,23 @@ export interface AdminCandidateItem {
   headline: string | null;
   location: string | null;
   unlocks: number;
+  views_30d: number;
+  open_reports: number;
+  still_looking_asked: boolean;
   submitted_at: string | null;
   live_since: string | null;
   last_active_at: string;
   joined_at: string;
+}
+
+export type AdminCandidateSort = "newest" | "active" | "unlocks";
+
+export interface AdminCandidateSummary {
+  counts: Record<CandidateProfileStatus, number>;
+  weekly: { week_start: string; joined: number; went_live: number }[];
+  live_by_state: { state: string | null; count: number }[];
+  freshness: { awaiting_answer: number; idle_due: number; idle_days: number; answer_days: number };
+  hired_through_cvplace: number;
 }
 
 export interface AdminCandidateDetail {
@@ -189,7 +202,16 @@ export interface AdminCandidateDetail {
     live_since: string | null;
     last_active_at: string;
     has_cv: boolean;
+    still_looking_asked_at: string | null;
+    pauses_at: string | null;
+    next_check_at: string | null;
+    hired_through_cvplace: boolean | null;
   };
+  activity: {
+    totals: { appearances: number; preview_views: number; unlocks: number };
+    weekly: { week_start: string; appearances: number; preview_views: number; unlocks: number }[];
+  };
+  engagement: { shortlist_entries: number; shortlisting_companies: number; threads: number; hidden_companies: number };
   events: { id: string; from: CandidateProfileStatus; to: CandidateProfileStatus; reason: string | null; at: string }[];
   reviews: {
     id: string;
@@ -197,6 +219,7 @@ export interface AdminCandidateDetail {
     decision: "APPROVED" | "REJECTED" | null;
     decided_at: string | null;
     reviewer: string | null;
+    reasons?: { field?: string; message: string }[] | null;
   }[];
   unlocks: { total: number; recent: { company: CompanyRef; unlocked_at: string }[] };
   reports: AdminReport[];
