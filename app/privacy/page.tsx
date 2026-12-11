@@ -110,10 +110,6 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul>
         <li>Your account and profile, until you delete them.</li>
-        <li>
-          Receipts, payment records and other records we keep after an account closes are retained for five years, then
-          deleted, in line with our obligations under the Nigeria Data Protection Act 2023.
-        </li>
         <li>Accounts that never verify their email are deleted after 30 days.</li>
         <li>
           A candidate inactive for 60 days is asked whether they are still looking; with no answer in 14 more days, the
@@ -121,7 +117,8 @@ const SECTIONS: LegalSection[] = [
         </li>
         <li>
           Payment records (subscriptions and receipts) are kept as financial records after a client account is deleted,
-          without the person&apos;s name.
+          without the person&apos;s name, for five years, then deleted, in line with the Nigeria Data Protection Act
+          2023.
         </li>
         <li>
           When an account is deleted we keep a short log entry (the candidate reference or company name, the date and

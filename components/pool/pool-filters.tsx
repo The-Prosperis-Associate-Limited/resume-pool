@@ -211,6 +211,14 @@ export const PoolFilters = function ({ query, facets, onChange, locationInputCla
             onToggle={() => onChange({ availability: toggle(query.availability, bucket.key) })}
           />
         ))}
+        <div className="mt-1 border-t pt-2.5">
+          <AppInput
+            type="checkbox"
+            checked={query.hideHired}
+            onChange={() => onChange({ hideHired: !query.hideHired })}
+            label="Hide candidates marked hired"
+          />
+        </div>
       </Group>
 
       <Group title="Certifications">

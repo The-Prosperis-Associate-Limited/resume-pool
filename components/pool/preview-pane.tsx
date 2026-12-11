@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { ShortlistPicker } from "@/components/workspace/shortlist-picker";
 import { useViewerRole } from "@/hooks/use-viewer-role";
@@ -83,6 +84,7 @@ const Body = function ({ candidate, href, onUnlocked }: Props) {
           <span className="bg-brand-50 text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold">
             <Lock className="size-3" /> Anonymised preview
           </span>
+          {candidate.hired && <StatusBadge status="HIRED" />}
           {candidate.availability && (
             <span className="text-ink-2 inline-flex h-5.5 items-center rounded-full border bg-white px-2 text-[11.5px] font-semibold">
               {AVAILABILITY_LABELS[candidate.availability]}
@@ -171,6 +173,7 @@ const Body = function ({ candidate, href, onUnlocked }: Props) {
           onUnlocked={onUnlocked}
           showLeft
           className="flex-1"
+          hired={candidate.hired}
         />
       </div>
     </>

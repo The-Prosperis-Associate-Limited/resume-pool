@@ -118,9 +118,10 @@ interface UnlockProps {
   publicRef: string;
   title: string;
   onUnlocked: (left: number) => void;
+  hired?: boolean;
 }
 
-export const UnlockWall = function ({ publicRef, title, onUnlocked }: UnlockProps) {
+export const UnlockWall = function ({ publicRef, title, onUnlocked, hired }: UnlockProps) {
   const gate = useUnlockGate();
   const role = useViewerRole();
 
@@ -147,7 +148,14 @@ export const UnlockWall = function ({ publicRef, title, onUnlocked }: UnlockProp
         Name, phone, email, employers and the original CV file. {line}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <UnlockButton publicRef={publicRef} title={title} unlocked={false} onUnlocked={onUnlocked} variant="white" />
+        <UnlockButton
+          publicRef={publicRef}
+          title={title}
+          unlocked={false}
+          onUnlocked={onUnlocked}
+          variant="white"
+          hired={hired}
+        />
         {role === "CLIENT" && <ShortlistPicker publicRef={publicRef} variant="glass" />}
         {role === null && (
           <Button asChild variant="glass">
@@ -167,7 +175,7 @@ const LOCKED = [
   { icon: Mail, label: "Email", width: "max-w-42" },
 ];
 
-export const LockedContactCard = function ({ publicRef, title, onUnlocked }: UnlockProps) {
+export const LockedContactCard = function ({ publicRef, title, onUnlocked, hired }: UnlockProps) {
   return (
     <Card className="gap-0 p-5">
       <div className="flex items-center justify-between gap-2">
@@ -197,6 +205,7 @@ export const LockedContactCard = function ({ publicRef, title, onUnlocked }: Unl
         onUnlocked={onUnlocked}
         showLeft
         className="mt-4 w-full"
+        hired={hired}
       />
     </Card>
   );

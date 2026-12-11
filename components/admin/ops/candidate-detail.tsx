@@ -39,6 +39,7 @@ import type { AdminCandidateDetail } from "@/types/admin-ops";
 import type { CandidateProfileStatus } from "@/types/auth";
 import type { APIResponse } from "@/types/response";
 import { BackLink, COLUMN, DETAIL_GRID, DetailHero, FactRows, Section } from "./list-controls";
+import { DriverNotice } from "../driver-notice";
 import { ReasonDialog } from "./reason-dialog";
 
 const STATUS_WORD: Record<CandidateProfileStatus, string> = {
@@ -370,6 +371,15 @@ export const CandidateDetail = function ({ publicRef }: { publicRef: string }) {
           </Link>{" "}
           before pausing or removing from here, so the reporters are told.
         </Notice>
+      )}
+
+      {candidate.status !== "REMOVED" && (
+        <DriverNotice
+          publicRef={candidate.public_ref}
+          driver={detail.driver}
+          allowed={allowed}
+          backTo="/admin/candidates"
+        />
       )}
 
       <div className={DETAIL_GRID}>

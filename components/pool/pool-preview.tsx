@@ -8,6 +8,7 @@ import { PoolSearchArt } from "@/components/illustrations/empty-art";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
@@ -121,6 +122,7 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
                     <span className="text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full bg-white px-2 text-[11.5px] font-bold shadow-xs">
                       <ShieldCheck className="size-3.5" /> Reviewed by Prosperis
                     </span>
+                    {preview.hired && <StatusBadge status="HIRED" />}
                   </div>
                   <h1 className="mt-2 text-xl font-extrabold tracking-[-0.035em] sm:text-[26px]">{title}</h1>
                   <p className="text-muted-foreground mt-1 text-sm">
@@ -241,13 +243,13 @@ export const PoolPreview = function ({ publicRef, basePath }: { publicRef: strin
               </CvSection>
             )}
 
-            <UnlockWall publicRef={publicRef} title={title} onUnlocked={onUnlocked} />
+            <UnlockWall publicRef={publicRef} title={title} onUnlocked={onUnlocked} hired={preview.hired} />
           </StaggerItem>
         </Stagger>
 
         <Stagger step={0.07} delay={0.1} className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <StaggerItem>
-            <LockedContactCard publicRef={publicRef} title={title} onUnlocked={onUnlocked} />
+            <LockedContactCard publicRef={publicRef} title={title} onUnlocked={onUnlocked} hired={preview.hired} />
           </StaggerItem>
           {role === "CLIENT" && (
             <>

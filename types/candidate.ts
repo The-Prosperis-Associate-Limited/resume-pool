@@ -73,6 +73,7 @@ export interface CandidatePreview {
   unlocked?: boolean;
   public_ref: string;
   is_live: boolean;
+  hired: boolean;
   listed_at: string | null;
   is_new: boolean;
   headline: string | null;

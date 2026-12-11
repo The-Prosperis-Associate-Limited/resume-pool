@@ -24,7 +24,17 @@ const loadPdf = async (data: Blob) => {
   return pdfjs.getDocument({ data: new Uint8Array(await data.arrayBuffer()) }).promise;
 };
 
-const Sheet = function ({ pdf, number, width, title }: { pdf: PDFDocumentProxy; number: number; width: number; title: string }) {
+const Sheet = function ({
+  pdf,
+  number,
+  width,
+  title,
+}: {
+  pdf: PDFDocumentProxy;
+  number: number;
+  width: number;
+  title: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ratio, setRatio] = useState(1.414);
 
@@ -56,7 +66,7 @@ const Sheet = function ({ pdf, number, width, title }: { pdf: PDFDocumentProxy; 
       ref={canvas}
       role="img"
       aria-label={`${title}, page ${number} of ${pdf.numPages}`}
-      className="mx-auto block shrink-0 rounded-[6px] bg-white shadow-card"
+      className="shadow-card mx-auto block shrink-0 rounded-[6px] bg-white"
       style={{ width, height: width * ratio }}
     />
   );

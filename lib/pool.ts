@@ -30,6 +30,7 @@ export interface PoolQuery {
   q: string;
   location: string;
   relocate: boolean;
+  hideHired: boolean;
   exp: string;
   salary: [number, number] | null;
   jobTypes: JobType[];
@@ -54,6 +55,7 @@ export const readPoolQuery = (params: URLSearchParams): PoolQuery => {
     q: params.get("q") ?? "",
     location: params.get("location") ?? "",
     relocate: params.get("relocate") === "1",
+    hideHired: params.get("hide_hired") === "1",
     exp: EXPERIENCE_BANDS.some((band) => band.key === params.get("exp")) ? (params.get("exp") as string) : "",
     salary: Number.isFinite(low) && Number.isFinite(high) && low <= high ? [low, high] : null,
     jobTypes: csv(params.get("job_types")) as JobType[],
@@ -74,6 +76,7 @@ export const writePoolQuery = (query: PoolQuery) => {
   set("q", query.q.trim());
   set("location", query.location.trim());
   if (query.relocate) params.set("relocate", "1");
+  if (query.hideHired) params.set("hide_hired", "1");
   set("exp", query.exp);
   if (query.salary) params.set("salary", query.salary.join(","));
   set("job_types", query.jobTypes.join(","));
@@ -98,6 +101,7 @@ export const poolApiParams = (query: PoolQuery): PoolApiQuery => {
   set("q", query.q.trim());
   set("location", query.location.trim());
   if (query.location.trim() && query.relocate) params.include_relocating = "true";
+  if (query.hideHired) params.hide_hired = "true";
   set("min_years", band?.min);
   set("max_years", band?.max);
   if (query.salary) {
@@ -137,6 +141,7 @@ export const fromSavedQuery = (saved: PoolApiQuery): PoolQuery => {
     q: saved.q ?? "",
     location: saved.location ?? "",
     relocate: saved.include_relocating === "true",
+    hideHired: saved.hide_hired === "true",
     exp: band?.key ?? "",
     salary:
       saved.salary_min !== undefined || saved.salary_max !== undefined
@@ -164,6 +169,7 @@ export const queryChips = (query: PoolQuery): { key: string; label: string; clea
         },
       ]
     : []),
+  ...(query.hideHired ? [{ key: "hired", label: "Hiding hired", clear: { hideHired: false } }] : []),
   ...(query.exp
     ? [
         {
@@ -208,6 +214,7 @@ export const EMPTY_QUERY: PoolQuery = {
   q: "",
   location: "",
   relocate: false,
+  hideHired: false,
   exp: "",
   salary: null,
   jobTypes: [],

@@ -11,6 +11,7 @@ export interface ReviewQueueItem {
   kind: ReviewKind;
   submitted_at: string;
   waiting_hours: number;
+  likely_driver: boolean;
 }
 
 export interface ReviewSummary {

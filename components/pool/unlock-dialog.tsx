@@ -3,6 +3,7 @@
 import { ArrowRight, Clock, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { Notice } from "@/components/shared/notice";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { resetLabel } from "@/lib/billing";
@@ -23,9 +24,10 @@ interface Props {
   title: string;
   quota: Quota;
   onUnlocked: (left: number) => void;
+  hired?: boolean;
 }
 
-export const UnlockDialog = function ({ isOpen, onOpenChange, publicRef, title, quota, onUnlocked }: Props) {
+export const UnlockDialog = function ({ isOpen, onOpenChange, publicRef, title, quota, onUnlocked, hired }: Props) {
   const { user } = useSession();
   const company = user?.client_account?.company?.name ?? "your company";
   const [now, setNow] = useState(() => Date.now());
@@ -63,6 +65,11 @@ export const UnlockDialog = function ({ isOpen, onOpenChange, publicRef, title, 
       isLoading={unlock.isPending}
       onConfirm={() => unlock.mutate({ public_ref: publicRef })}
     >
+      {hired && (
+        <Notice tone="warning" className="mb-3">
+          This candidate has marked themselves hired, so they may not be looking for a new role.
+        </Notice>
+      )}
       <dl className="bg-page grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 rounded-[16px] p-4 text-center">
         <div>
           <dt className="text-muted-foreground text-xs font-semibold">Left now</dt>

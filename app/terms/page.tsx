@@ -126,7 +126,7 @@ const SECTIONS: LegalSection[] = [
         <Link href="/privacy#keep" className="text-primary font-semibold hover:underline">
           Privacy Policy
         </Link>
-        .
+        : in short, receipts and payment records are kept for five years after an account closes, then deleted.
       </p>
     ),
   },

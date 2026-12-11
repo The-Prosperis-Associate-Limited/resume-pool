@@ -20,6 +20,7 @@ interface Props {
   variant?: Variant;
   showLeft?: boolean;
   className?: string;
+  hired?: boolean;
 }
 
 export const UnlockButton = function ({
@@ -31,6 +32,7 @@ export const UnlockButton = function ({
   variant = "default",
   showLeft,
   className,
+  hired,
 }: Props) {
   const gate = useUnlockGate();
   const [open, setOpen] = useState(false);
@@ -94,6 +96,7 @@ export const UnlockButton = function ({
         title={title}
         quota={gate.quota}
         onUnlocked={onUnlocked}
+        hired={hired}
       />
     </>
   );

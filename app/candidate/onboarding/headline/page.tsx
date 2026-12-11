@@ -12,7 +12,7 @@ import { useCandidateProfile } from "@/hooks/use-candidate-profile";
 import { useFormSeed } from "@/hooks/use-form-seed";
 import { useSaveOnboardingStep } from "@/hooks/use-save-onboarding-step";
 import { API_ENDPOINTS } from "@/lib/endpoints";
-import { nextPath, ONBOARDING_STEPS } from "@/lib/onboarding";
+import { nextPath, ONBOARDING_STEPS, ROLE_SUGGESTIONS } from "@/lib/onboarding";
 import { headlineSchema, type HeadlineValues } from "@/schemas/candidate";
 
 export default function HeadlineStepPage() {
@@ -65,6 +65,7 @@ export default function HeadlineStepPage() {
           label="Roles you want"
           placeholder="Finance Manager"
           max={5}
+          suggestions={ROLE_SUGGESTIONS}
         />
         <FormTextarea<HeadlineValues>
           control={control}

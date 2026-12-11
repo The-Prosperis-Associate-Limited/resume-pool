@@ -47,7 +47,6 @@ export const CvViewer = function ({ fileUrl, htmlUrl, cv, frameClassName = "h-[7
     queryFn: async () => (await api.get<APIResponse<{ html: string }>>(htmlUrl)).data.data.html,
   });
 
-
   const download = async () => {
     setDownloading(true);
     try {

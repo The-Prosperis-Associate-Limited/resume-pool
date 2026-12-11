@@ -19,7 +19,7 @@ export const PeriodPicker = function ({ plans, value, onChange }: Props) {
   if (offered.length < 2) return null;
 
   return (
-    <div className="max-w-full overflow-x-auto">
+    <div className="max-w-full scrollbar-none overflow-x-auto overflow-y-hidden">
       <AppTabs
         value={value}
         onValueChange={onChange}

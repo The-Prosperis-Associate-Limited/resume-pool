@@ -31,6 +31,7 @@ export interface StrengthItem {
 
 export interface CandidateDashboard {
   status: CandidateProfileStatus;
+  hired_visible: boolean;
   public_ref: string;
   live_since: string | null;
   updated_at: string;
@@ -92,13 +93,4 @@ export interface NotificationsPage {
 }
 
 export type NotificationType =
-  | "ACCOUNT"
-  | "ANNOUNCEMENT"
-  | "PROFILE"
-  | "BILLING"
-  | "UNLOCK"
-  | "MESSAGE"
-  | "HIRE"
-  | "TEAM"
-  | "REPORT"
-  | "ABUSE";
+  "ACCOUNT" | "ANNOUNCEMENT" | "PROFILE" | "BILLING" | "UNLOCK" | "MESSAGE" | "HIRE" | "TEAM" | "REPORT" | "ABUSE";

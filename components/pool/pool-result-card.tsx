@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Ring } from "@/components/charts/ring";
 import { AnonAvatar } from "@/components/illustrations/anon-avatar";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { ShortlistPicker } from "@/components/workspace/shortlist-picker";
 import { useViewerRole } from "@/hooks/use-viewer-role";
@@ -97,6 +98,8 @@ export const PoolResultCard = function ({ candidate, href, selected, onSelect, o
               <span className="bg-success-50 text-success inline-flex h-5.5 items-center gap-1 rounded-full px-2 text-[11.5px] font-bold">
                 <CheckCircle2 className="size-3.5" /> Unlocked
               </span>
+            ) : candidate.hired ? (
+              <StatusBadge status="HIRED" />
             ) : (
               candidate.is_new && (
                 <span className="bg-highlight-50 text-warn inline-flex h-5.5 items-center rounded-full px-2 text-[11.5px] font-bold">
@@ -168,6 +171,7 @@ export const PoolResultCard = function ({ candidate, href, selected, onSelect, o
                 unlocked={false}
                 onUnlocked={onUnlocked}
                 size="sm"
+                hired={candidate.hired}
               />
             </>
           )}

@@ -224,8 +224,9 @@ export const ReviewQueue = function () {
                         <span className="text-muted-foreground block truncate text-xs">
                           {item.headline ?? "No headline yet"}
                         </span>
-                        <span className={cn("mt-0.5 block text-[10.5px] font-bold", KIND_TONE[item.kind])}>
-                          {REVIEW_KIND_LABELS[item.kind]}
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[10.5px] font-bold">
+                          <span className={KIND_TONE[item.kind]}>{REVIEW_KIND_LABELS[item.kind]}</span>
+                          {item.likely_driver && <span className="text-warn">· Likely driver</span>}
                         </span>
                       </span>
                       <span

@@ -63,3 +63,18 @@ export const formatBytes = (bytes: number) =>
 export const REVIEW_TURNAROUND = "within 2 working days";
 
 export const reviewTurnaround = (hours: number | null) => (hours ? `within ${hours} hours` : REVIEW_TURNAROUND);
+
+export const ROLE_SUGGESTIONS = [
+  "HR",
+  "Admin",
+  "HR admin",
+  "Accountant",
+  "Software engineer",
+  "Sales",
+  "Customer support",
+  "Data analyst",
+  "Marketing",
+  "Nurse",
+  "Logistics coordinator",
+  "Teacher",
+];

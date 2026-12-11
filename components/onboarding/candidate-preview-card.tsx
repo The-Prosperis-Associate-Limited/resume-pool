@@ -86,9 +86,11 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
         </li>
         <li>
           <Clock />
-          {preview.availability
-            ? `Available ${AVAILABILITY_LABELS[preview.availability].toLowerCase()}`
-            : "Availability"}
+          {preview.hired
+            ? "Hired, not looking right now"
+            : preview.availability
+              ? `Available ${AVAILABILITY_LABELS[preview.availability].toLowerCase()}`
+              : "Availability"}
         </li>
         <li>
           <MapPin />
@@ -96,7 +98,8 @@ export const CandidatePreviewCard = function ({ preview, status, showHiddenList 
         </li>
       </ul>
 
-      <div className="mt-3.5 flex justify-end">
+      <div className="mt-3.5 flex justify-end gap-1.5">
+        {preview.hired && <StatusBadge status="HIRED" />}
         <span className="bg-brand-50 text-brand-700 inline-flex h-5.5 items-center gap-1 rounded-full px-2.25 text-[11.5px] font-semibold">
           <Lock className="size-3" /> Anonymised
         </span>

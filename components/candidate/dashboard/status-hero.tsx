@@ -1,13 +1,15 @@
 "use client";
 
-import { Pause, Play, RotateCcw, Trophy } from "lucide-react";
+import { Eye, EyeOff, Pause, Play, RotateCcw, Trophy } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import { CandidatePreviewCard } from "@/components/onboarding/candidate-preview-card";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { useSubmitData } from "@/hooks/use-submit-data";
 import { useVisibilityAction } from "@/hooks/use-visibility-action";
+import { API_ENDPOINTS } from "@/lib/endpoints";
 import { formatCount } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 import type { CandidatePreview } from "@/types/candidate";
@@ -40,11 +42,17 @@ interface Props {
 
 export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
   const { status, stats } = dashboard;
-  const [confirm, setConfirm] = useState<"pause" | "lookingAgain" | null>(null);
+  const [confirm, setConfirm] = useState<"pause" | "lookingAgain" | "hideHired" | null>(null);
   const [hiredOpen, setHiredOpen] = useState(false);
   const pause = useVisibilityAction("pause", () => setConfirm(null));
   const lookingAgain = useVisibilityAction("lookingAgain", () => setConfirm(null));
   const unpause = useVisibilityAction("unpause");
+  const hiredVisibility = useSubmitData<{ visible: boolean }>({
+    url: API_ENDPOINTS.candidate.hiredVisibility,
+    onSuccessMessage: ({ visible }) =>
+      visible ? "Your profile is back in the pool, marked hired." : "Your profile is hidden from companies.",
+    onSuccess: () => setConfirm(null),
+  });
   const requested = useSearchParams().get("do");
   const router = useRouter();
   const pathname = usePathname();
@@ -97,7 +105,9 @@ export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
     HIRED: {
       eyebrow: "Hired",
       title: "Congratulations on the new role.",
-      body: "Your profile has left the pool, so companies won't contact you. Come back whenever you're open to offers again.",
+      body: dashboard.hired_visible
+        ? "Your profile stays in the pool with a Hired badge, so companies know you're settled. Hide it or come back whenever you like."
+        : "Your profile is hidden from search, so companies won't contact you. Come back whenever you're open to offers again.",
     },
     REMOVED: {
       eyebrow: "Removed",
@@ -167,9 +177,25 @@ export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
             </>
           )}
           {status === "HIRED" && (
-            <Button variant="white" size="sm" onClick={() => setConfirm("lookingAgain")}>
-              <RotateCcw /> I&apos;m looking again
-            </Button>
+            <>
+              <Button variant="white" size="sm" onClick={() => setConfirm("lookingAgain")}>
+                <RotateCcw /> I&apos;m looking again
+              </Button>
+              {dashboard.hired_visible ? (
+                <Button variant="glass" size="sm" onClick={() => setConfirm("hideHired")}>
+                  <EyeOff /> Hide my profile
+                </Button>
+              ) : (
+                <Button
+                  variant="glass"
+                  size="sm"
+                  isLoading={hiredVisibility.isPending}
+                  onClick={() => hiredVisibility.mutate({ visible: true })}
+                >
+                  <Eye /> Show it, marked hired
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -200,6 +226,18 @@ export const StatusHero = function ({ dashboard, preview, firstName }: Props) {
         icon={RotateCcw}
         onConfirm={() => lookingAgain.mutate()}
         isLoading={lookingAgain.isPending}
+      />
+      <ConfirmDialog
+        isOpen={confirm === "hideHired"}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title="Hide your profile?"
+        description="It leaves search straight away. Companies that already unlocked your CV keep it. You can show it again from this page."
+        confirmLabel="Hide profile"
+        confirmVariant="dark"
+        icon={EyeOff}
+        tone="neutral"
+        onConfirm={() => hiredVisibility.mutate({ visible: false })}
+        isLoading={hiredVisibility.isPending}
       />
       <HiredDialog isOpen={hiredOpen} onOpenChange={setHiredOpen} name={firstName} />
     </section>

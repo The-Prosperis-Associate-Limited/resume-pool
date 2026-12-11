@@ -76,7 +76,13 @@ export const ReviewWorkspace = function ({ profileId }: { profileId: string }) {
         </div>
         <div className="px-2.5 pt-4 pb-8 sm:px-5 sm:pt-6 sm:pb-10">
           <div className="mx-auto max-w-190">
-            <DriverNotice detail={detail} allowed={canWrite(user, "candidates")} />
+            <DriverNotice
+              publicRef={detail.profile.public_ref}
+              driver={detail.driver}
+              allowed={canWrite(user, "candidates")}
+              backTo="/admin/reviews"
+              className="mb-4"
+            />
           </div>
           <Swap swapKey={view}>
             {view === "cv" ? (

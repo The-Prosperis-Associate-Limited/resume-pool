@@ -1,16 +1,17 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, Clock, LockOpen, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { PeriodPicker } from "@/components/billing/period-picker";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { formatNairaFull, PAYMENT_TURNAROUND, periodOf } from "@/lib/billing";
+import { useGetData } from "@/hooks/use-get-data";
+import { API_ENDPOINTS } from "@/lib/endpoints";
 import { cn } from "@/lib/utils";
-import { fetchPublicPlans } from "@/lib/public-plans";
 import type { BillingPeriod } from "@/types/billing";
 import type { PublicPlan } from "@/types/public";
+import type { APIResponse } from "@/types/response";
 import { PlanCta } from "./plan-cta";
 import { SectionHead } from "./section-head";
 
@@ -26,14 +27,16 @@ const INCLUDED = [
 export const Pricing = function ({ plans: rendered }: { plans: PublicPlan[] | null }) {
   const [period, setPeriod] = useState<BillingPeriod>("MONTHLY");
   // A sleeping API can miss the server render, so the browser keeps asking until the plans arrive.
-  const { data, isError } = useQuery({
-    queryKey: ["public-plans"],
-    queryFn: fetchPublicPlans,
-    enabled: !rendered?.length,
+  const { data, error } = useGetData<APIResponse<PublicPlan[]>>({
+    url: API_ENDPOINTS.public.plans,
+    skipAuth: true,
+    silentErrors: true,
+    shouldFetch: !rendered?.length,
+    staleTime: 10 * 60 * 1000,
     retry: 8,
-    retryDelay: (attempt) => Math.min(2000 * (attempt + 1), 10_000),
   });
-  const plans = rendered?.length ? rendered : (data ?? null);
+  const isError = !!error;
+  const plans = rendered?.length ? rendered : data?.data.length ? data.data : null;
   const top = plans?.reduce<PublicPlan | null>(
     (best, plan) => (plan.price !== null && (!best || (best.price ?? 0) < plan.price) ? plan : best),
     null,

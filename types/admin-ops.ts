@@ -212,6 +212,7 @@ export interface AdminCandidateDetail {
     weekly: { week_start: string; appearances: number; preview_views: number; unlocks: number }[];
   };
   engagement: { shortlist_entries: number; shortlisting_companies: number; threads: number; hidden_companies: number };
+  driver: { detected: boolean; matched: string[] };
   events: { id: string; from: CandidateProfileStatus; to: CandidateProfileStatus; reason: string | null; at: string }[];
   reviews: {
     id: string;

@@ -122,6 +122,7 @@ export const API_ENDPOINTS = {
     pause: "/candidate/profile/pause",
     unpause: "/candidate/profile/unpause",
     hired: "/candidate/profile/hired",
+    hiredVisibility: "/candidate/profile/hired/visibility",
     lookingAgain: "/candidate/profile/looking-again",
     stillLooking: "/candidate/profile/still-looking",
     account: "/candidate/account",
