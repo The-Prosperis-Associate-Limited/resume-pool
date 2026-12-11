@@ -186,6 +186,7 @@ export const API_ENDPOINTS = {
     plans: "/admin/plans",
     plan: (code: string) => `/admin/plans/${code}`,
     team: "/admin/team",
+    teamSummary: "/admin/team/summary",
     teamRole: (id: string) => `/admin/team/${id}/role`,
     teamSuspend: (id: string) => `/admin/team/${id}/suspend`,
     teamReactivate: (id: string) => `/admin/team/${id}/reactivate`,

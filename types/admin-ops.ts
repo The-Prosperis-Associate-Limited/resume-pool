@@ -1,4 +1,4 @@
-import type { AccountStatus, AdminRole, CandidateProfileStatus, CompanyRole } from "./auth";
+import type { AccountStatus, AdminArea, AdminRole, CandidateProfileStatus, CompanyRole } from "./auth";
 import type { PlanCode, SubscriptionStatus } from "./billing";
 
 export type ReportStatus = "OPEN" | "VALID" | "DISMISSED";
@@ -370,6 +370,54 @@ export interface AdminTeamMember {
   joined_at: string;
 }
 
+export interface AdminWorkload {
+  reviews: number;
+  payments: number;
+  reports: number;
+  flags: number;
+  adjustments: number;
+  erasures: number;
+}
+
+export type AdminTeamShow = "all" | "active" | "invited" | "suspended";
+
+export interface AdminTeamItem extends AdminTeamMember {
+  work_30d: AdminWorkload;
+}
+
+export interface AdminTeamWeek {
+  week_start: string;
+  reviews: number;
+  billing: number;
+  cases: number;
+}
+
+export interface AdminTeamSummary {
+  counts: {
+    total: number;
+    active: number;
+    invited: number;
+    suspended: number;
+    active_week: number;
+    roles: Record<AdminRole, number>;
+  };
+  access: Record<AdminRole, AdminArea[]>;
+  work_days: number;
+  work_30d: AdminWorkload;
+  weekly: AdminTeamWeek[];
+}
+
+export interface AdminTeamDetail {
+  member: AdminTeamMember;
+  write_areas: AdminArea[];
+  is_you: boolean;
+  work_days: number;
+  work_30d: AdminWorkload;
+  work_all: AdminWorkload;
+  weekly: AdminTeamWeek[];
+  activity: AdminActivityEntry[];
+}
+
 export interface AdminInsights {
   pool: {
     live: number;
@@ -473,14 +521,16 @@ export interface AdminOverview {
     cap_days: number;
   };
   top_searches: { term: string; searches: number; live: number }[];
-  activity: {
-    kind: AdminActivityKind;
-    actor: string | null;
-    is_you: boolean;
-    subject: string;
-    href: string;
-    at: string;
-  }[];
+  activity: AdminActivityEntry[];
+}
+
+export interface AdminActivityEntry {
+  kind: AdminActivityKind;
+  actor: string | null;
+  is_you: boolean;
+  subject: string;
+  href: string;
+  at: string;
 }
 
 export interface ReviewSession {

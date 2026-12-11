@@ -17,6 +17,18 @@ export const ADMIN_ROLE_LABEL = Object.fromEntries(ADMIN_ROLES.map((role) => [ro
   string
 >;
 
+export const AREA_LABEL: Record<AdminArea, string> = {
+  reviews: "CV review",
+  reports: "Reports",
+  billing: "Payments and subscriptions",
+  plans: "Plans and pricing",
+  companies: "Companies",
+  candidates: "Candidates",
+  abuse: "Abuse watch",
+};
+
+export const AREAS = Object.keys(AREA_LABEL) as AdminArea[];
+
 export const canWrite = (user: SessionUser | undefined, area: AdminArea) => !!user?.admin?.write_areas.includes(area);
 
 export const REPORT_STATUS: Record<ReportStatus, BadgeStyle> = {

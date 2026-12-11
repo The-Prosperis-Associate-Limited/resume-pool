@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  BadgeCheck,
   Banknote,
   Building2,
   FileSearch,
@@ -11,11 +10,11 @@ import {
   ShieldAlert,
   UserRoundCheck,
   UserRoundX,
-  type LucideIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { ActivityFeed } from "@/components/admin/activity-feed";
 import { AreaChart } from "@/components/charts/area-chart";
 import { Donut } from "@/components/charts/donut";
 import { Meter } from "@/components/charts/meter";
@@ -36,13 +35,13 @@ import { useAdminCounts } from "@/hooks/use-admin-counts";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSession } from "@/hooks/use-session";
 import { formatNairaFull } from "@/lib/billing";
-import { formatCount, relativeTime } from "@/lib/dashboard";
+import { formatCount } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { fadeUp } from "@/lib/motion";
 import { formatWait } from "@/lib/review";
 import { PLAN_COLOURS } from "@/lib/admin-ops";
 import { cn } from "@/lib/utils";
-import type { AbuseFlag, AdminActivityKind, AdminOverview as Overview, OverviewPeriod } from "@/types/admin-ops";
+import type { AbuseFlag, AdminOverview as Overview, OverviewPeriod } from "@/types/admin-ops";
 import type { AdminPaymentItem } from "@/types/billing";
 import type { APIResponse, PaginatedResponse } from "@/types/response";
 
@@ -53,21 +52,6 @@ const PERIODS: { value: OverviewPeriod; label: string }[] = [
 ];
 
 const PERIOD_WORDS: Record<OverviewPeriod, string> = { "7d": "7 days", "30d": "30 days", "90d": "90 days" };
-
-const ACTIVITY: Record<AdminActivityKind, { verb: string; icon: LucideIcon; tone: string }> = {
-  APPROVED: { verb: "approved", icon: UserRoundCheck, tone: "bg-success-50 text-success" },
-  REJECTED: { verb: "sent back", icon: UserRoundX, tone: "bg-danger-50 text-destructive" },
-  PAYMENT_CONFIRMED: { verb: "confirmed a transfer from", icon: Banknote, tone: "bg-brand-50 text-primary" },
-  PAYMENT_RETURNED: { verb: "returned a receipt from", icon: Banknote, tone: "bg-highlight-50 text-warn" },
-  REPORT_UPHELD: { verb: "upheld a report on", icon: Flag, tone: "bg-danger-50 text-destructive" },
-  REPORT_DISMISSED: { verb: "dismissed a report on", icon: Flag, tone: "bg-line-2 text-muted-foreground" },
-  FLAG_ACTIONED: { verb: "actioned a flag on", icon: ShieldAlert, tone: "bg-danger-50 text-destructive" },
-  FLAG_CLEARED: { verb: "cleared a flag on", icon: ShieldAlert, tone: "bg-line-2 text-muted-foreground" },
-  EXTEND: { verb: "extended", icon: BadgeCheck, tone: "bg-info-50 text-info" },
-  REFUND: { verb: "recorded a refund on", icon: Banknote, tone: "bg-violet-50 text-violet" },
-  SUSPEND: { verb: "suspended", icon: ShieldAlert, tone: "bg-danger-50 text-destructive" },
-  REINSTATE: { verb: "reinstated", icon: BadgeCheck, tone: "bg-success-50 text-success" },
-};
 
 const change = (value: number, previous: number, invert = false) => {
   if (previous === 0)
@@ -479,35 +463,7 @@ const Activity = function ({ overview }: { overview: Overview }) {
     <motion.div variants={fadeUp} initial="hidden" animate="show" className="lg:col-span-2 2xl:col-span-1">
       <Card className="h-full gap-4 p-4 sm:p-5">
         <CardHead title="Admin activity" sub="The latest decisions across the team" />
-        {overview.activity.length === 0 ? (
-          <p className="text-muted-foreground py-6 text-center text-sm">No decisions yet.</p>
-        ) : (
-          <Stagger step={0.04} className="relative grid gap-3.5">
-            <span className="bg-line-2 absolute top-3 bottom-3 left-3.75 w-px" aria-hidden />
-            {overview.activity.map((entry, index) => {
-              const kind = ACTIVITY[entry.kind];
-              return (
-                <StaggerItem key={`${entry.kind}-${entry.at}-${index}`} className="relative flex gap-3">
-                  <span
-                    className={cn(
-                      "grid size-7.5 shrink-0 place-items-center rounded-full ring-4 ring-white",
-                      kind.tone,
-                    )}
-                  >
-                    <kind.icon className="size-3.5" />
-                  </span>
-                  <p className="min-w-0 flex-1 text-[13px] leading-snug">
-                    <b>{entry.is_you ? "You" : (entry.actor ?? "An admin")}</b> {kind.verb}{" "}
-                    <Link href={entry.href} className="font-semibold break-words hover:underline">
-                      {entry.subject}
-                    </Link>
-                    <span className="text-muted-foreground block text-xs">{relativeTime(entry.at)}</span>
-                  </p>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
-        )}
+        <ActivityFeed entries={overview.activity} empty="No decisions yet." />
       </Card>
     </motion.div>
   );
