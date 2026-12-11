@@ -182,6 +182,7 @@ export const API_ENDPOINTS = {
     clientsSummary: "/admin/clients/summary",
     client: (id: string) => `/admin/clients/${id}`,
     erasures: "/admin/erasures",
+    erasuresSummary: "/admin/erasures/summary",
     plans: "/admin/plans",
     plan: (code: string) => `/admin/plans/${code}`,
     team: "/admin/team",

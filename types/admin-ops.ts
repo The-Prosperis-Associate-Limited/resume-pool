@@ -417,8 +417,27 @@ export interface AccountErasureItem {
   public_ref: string | null;
   company_name: string | null;
   reason: string | null;
+  driver: boolean;
   actor: { name: string | null; email: string } | null;
   erased_at: string;
+}
+
+export type ErasureShow = "all" | "self" | "admin" | "drivers";
+
+export interface ErasureSummary {
+  counts: {
+    total: number;
+    candidates: number;
+    clients: number;
+    self: number;
+    admin: number;
+    drivers: number;
+    recent: number;
+  };
+  recent_days: number;
+  actor_days: number;
+  weekly: { week_start: string; candidates: number; clients: number }[];
+  actors: { id: string; name: string | null; email: string; count: number }[];
 }
 
 export type OverviewPeriod = "7d" | "30d" | "90d";
