@@ -56,7 +56,7 @@ export const FilterChips = function <T extends string>({
 
   return (
     <LayoutGroup id={id}>
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group">
+      <div className="-mx-1 flex scrollbar-none gap-1.5 overflow-x-auto px-1 pb-1" role="group">
         {options.map((option) => {
           const on = value === option.value;
           return (

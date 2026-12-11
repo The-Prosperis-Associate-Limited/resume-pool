@@ -78,6 +78,25 @@ export interface AbuseFlag {
   reviewed_by: string | null;
   review_note: string | null;
   company: CompanyRef;
+  company_flags?: number;
+}
+
+export interface AbuseSummary {
+  counts: Record<AbuseFlagStatus, number>;
+  rules: {
+    rule: AbuseRule;
+    label: string;
+    description: string;
+    open: number;
+    by_status: Record<AbuseFlagStatus, number>;
+  }[];
+  weekly: ({ week_start: string } & Record<AbuseRule, number>)[];
+  recent: { days: number; companies_flagged: number; actioned: number; dismissed: number };
+  suspended_companies: number;
+  repeat: {
+    days: number;
+    companies: { id: string; name: string; suspended_at: string | null; flags: number; last_at: string }[];
+  };
 }
 
 export type CompanyFilter = "ACTIVE_PLAN" | "NO_PLAN" | "UNVERIFIED" | "SUSPENDED";
