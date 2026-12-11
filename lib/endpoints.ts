@@ -186,6 +186,7 @@ export const API_ENDPOINTS = {
     erasures: "/admin/erasures",
     erasuresSummary: "/admin/erasures/summary",
     plans: "/admin/plans",
+    plansSummary: "/admin/plans/summary",
     plan: (code: string) => `/admin/plans/${code}`,
     team: "/admin/team",
     teamSummary: "/admin/team/summary",

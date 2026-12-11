@@ -1,5 +1,5 @@
 import type { AccountStatus, AdminArea, AdminRole, CandidateProfileStatus, CompanyRole } from "./auth";
-import type { PlanCode, SubscriptionStatus } from "./billing";
+import type { BillingPeriod, PlanCode, SubscriptionStatus } from "./billing";
 
 export type ReportStatus = "OPEN" | "VALID" | "DISMISSED";
 export type ReportKind = "CV" | "THREAD";
@@ -355,6 +355,43 @@ export interface AdminPlan {
   is_active: boolean;
   active_subscriptions: number;
   updated_at: string;
+}
+
+export type PlanChangeField =
+  | "name"
+  | "price_minor"
+  | "daily_price_minor"
+  | "weekly_price_minor"
+  | "discount_bp"
+  | "seats"
+  | "daily_unlocks"
+  | "trial_days"
+  | "trial_unlocks"
+  | "is_active";
+
+export interface AdminPlansSummary {
+  recent_days: number;
+  counts: { plans: number; on_sale: number; live: number };
+  paid_30d: number;
+  plans: {
+    code: PlanCode;
+    name: string;
+    live: number;
+    live_by_term: { term: BillingPeriod; count: number }[];
+    paid_30d: { count: number; amount: number };
+    unlocks_30d: number;
+    allowance_used: number | null;
+    prices: { term: BillingPeriod; price: number | null }[];
+  }[];
+  weekly: { week_start: string; by_plan: Record<PlanCode, number> }[];
+  changes: {
+    id: string;
+    plan: string;
+    code: PlanCode;
+    changes: Partial<Record<PlanChangeField, [string | number | boolean | null, string | number | boolean | null]>>;
+    by: string | null;
+    at: string;
+  }[];
 }
 
 export interface AdminTeamMember {
