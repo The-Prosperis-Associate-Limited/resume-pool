@@ -62,9 +62,8 @@ const Suggestion = function ({ label, current, choice, maxLength, onChange }: Su
             value={choice.text}
             maxLength={maxLength}
             disabled={!choice.use}
-            rows={Math.min(8, Math.max(3, choice.text.split("\n").length + 1))}
             onChange={(event) => onChange({ ...choice, text: event.target.value })}
-            className={cn(FIELD_CLASS, "resize-y py-2 text-[13.5px] leading-relaxed")}
+            className={cn(FIELD_CLASS, "field-sizing-content min-h-20 resize-none py-2 text-[13.5px] leading-relaxed")}
           />
         </div>
       </div>
@@ -116,9 +115,15 @@ export const CvAssistPanel = function ({ status, onTemplate }: Props) {
   const empty = result && !result.summary && !result.experiences.length && !result.skills_to_add.length;
   const state = applied ? "applied" : result ? "result" : "idle";
 
+  const again = (
+    <Button type="button" variant="ghost" isLoading={suggest.isPending} onClick={() => suggest.mutate()}>
+      <Sparkles /> Try again
+    </Button>
+  );
+
   return (
     <div className="border-brand-600/15 bg-brand-50 rounded-[18px] border p-4 sm:p-5">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex items-start gap-3">
         <span className="text-primary grid size-10 shrink-0 place-items-center rounded-[12px] bg-white shadow-xs">
           <Sparkles className="size-5" />
         </span>
@@ -129,17 +134,6 @@ export const CvAssistPanel = function ({ status, onTemplate }: Props) {
             out. It only rewrites what you wrote, and you choose what to keep.
           </p>
         </div>
-        {state !== "idle" && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            isLoading={suggest.isPending}
-            onClick={() => suggest.mutate()}
-          >
-            <Sparkles /> Try again
-          </Button>
-        )}
       </div>
 
       <Swap swapKey={state} className="mt-4">
@@ -156,14 +150,20 @@ export const CvAssistPanel = function ({ status, onTemplate }: Props) {
         )}
 
         {state === "applied" && (
-          <Notice tone="success" title="Added to your profile">
-            Build your CV below to see the changes on the page.
-          </Notice>
+          <>
+            <Notice tone="success" title="Added to your profile">
+              Build your CV below to see the changes on the page.
+            </Notice>
+            <div className="mt-3">{again}</div>
+          </>
         )}
 
         {state === "result" &&
           (empty ? (
-            <Notice tone="brand">Your profile already reads well. There is nothing we would change.</Notice>
+            <>
+              <Notice tone="brand">Your profile already reads well. There is nothing we would change.</Notice>
+              <div className="mt-3">{again}</div>
+            </>
           ) : (
             <>
               <Stagger className="grid gap-3">
@@ -237,7 +237,8 @@ export const CvAssistPanel = function ({ status, onTemplate }: Props) {
                 >
                   <Check /> {count ? `Add ${count} change${count === 1 ? "" : "s"} to my profile` : "Nothing chosen"}
                 </Button>
-                <p className="text-muted-foreground text-xs">Check every line is true before you add it.</p>
+                {again}
+                <p className="text-muted-foreground w-full text-xs">Check every line is true before you add it.</p>
               </div>
             </>
           ))}
