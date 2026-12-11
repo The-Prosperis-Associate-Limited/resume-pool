@@ -12,7 +12,9 @@ import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { Notice } from "@/components/shared/notice";
 import { useCandidateProfile, useOnboardingOptions } from "@/hooks/use-candidate-profile";
 import { usePublicData } from "@/hooks/use-public-data";
+import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
+import { HayaSwitchDialog } from "@/components/onboarding/haya-switch-dialog";
 import { errorMessage } from "@/lib/handle-errors";
 import { showToast } from "@/lib/show-toast";
 import type { APIErrorBody } from "@/types/response";
@@ -26,7 +28,7 @@ import {
   reviewTurnaround,
   WORK_MODE_LABELS,
 } from "@/lib/onboarding";
-import type { OnboardingStep, OwnProfile } from "@/types/candidate";
+import type { OnboardingStep, OwnProfile, DriverCheck } from "@/types/candidate";
 
 const rowsFor = (profile: OwnProfile): Record<Exclude<OnboardingStep, "REVIEW">, React.ReactNode> => ({
   PERSONAL: [
@@ -73,6 +75,8 @@ export default function ReviewStepPage() {
   const { reviewHours } = usePublicData();
   const [consent, setConsent] = useState(false);
   const [failures, setFailures] = useState<NonNullable<APIErrorBody["errors"]>>([]);
+  const [offer, setOffer] = useState<Extract<DriverCheck, { suggest: true }> | null>(null);
+  const { user } = useSession();
 
   const { mutate, isPending } = useSubmitData<void>({
     url: API_ENDPOINTS.candidate.submit,
@@ -83,6 +87,24 @@ export default function ReviewStepPage() {
       const body = error.response?.data as APIErrorBody | undefined;
       if (body?.code === "SUBMIT_STANDARDS_FAILED" && body.errors?.length) return setFailures(body.errors);
       showToast("error", errorMessage(error));
+    },
+  });
+
+  const driverCheck = useSubmitData<void, { data: DriverCheck }>({
+    url: API_ENDPOINTS.candidate.driverCheck,
+    silent: true,
+    skipRefetch: true,
+    onSuccess: ({ data: result }) => (result.suggest ? setOffer(result) : mutate()),
+    onError: () => mutate(),
+  });
+
+  const stay = useSubmitData<void>({
+    url: API_ENDPOINTS.candidate.driverDecline,
+    silent: true,
+    skipRefetch: true,
+    onSuccess: () => {
+      setOffer(null);
+      mutate();
     },
   });
 
@@ -153,14 +175,26 @@ export default function ReviewStepPage() {
       <StepActions
         backHref={ONBOARDING_STEPS[7].path}
         label="Submit for review"
-        isLoading={isPending}
+        isLoading={isPending || driverCheck.isPending}
         disabled={!consent || issues.length > 0 || !options}
         note="Hidden until approved"
         onClick={() => {
           setFailures([]);
-          mutate();
+          driverCheck.mutate();
         }}
       />
+
+      {offer && (
+        <HayaSwitchDialog
+          isOpen={!!offer}
+          onOpenChange={(open) => !open && setOffer(null)}
+          reason={offer.reason}
+          termsUrl={offer.terms_url}
+          hasPassword={!!user?.has_password}
+          isStaying={stay.isPending || isPending}
+          onStay={() => stay.mutate()}
+        />
+      )}
     </>
   );
 }

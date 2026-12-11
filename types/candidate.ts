@@ -17,6 +17,8 @@ export interface CvAssistSuggestions {
   template: { recommended: CvTemplate; reason: string };
 }
 
+export type DriverCheck = { suggest: false } | { suggest: true; reason: string; terms_url: string | null };
+
 export interface CvAssistApply {
   summary?: string;
   achievements: { id: string; achievements: string }[];

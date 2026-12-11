@@ -11,7 +11,7 @@ import { API_ENDPOINTS } from "@/lib/endpoints";
 
 interface Props {
   publicRef: string;
-  driver: { detected: boolean; matched: string[] } | undefined;
+  driver: { detected: boolean; matched: string[]; offered_at: string | null; declined_at: string | null } | undefined;
   allowed: boolean;
   backTo: string;
   className?: string;
@@ -31,8 +31,15 @@ export const DriverNotice = function ({ publicRef, driver, allowed, backTo, clas
 
   return (
     <Notice tone="warning" title="This looks like a driver profile" className={className}>
-      It mentions {driver.matched.map((text) => `“${text}”`).join(", ")}. Driving jobs are listed on Hire Drivers, not
-      CVplace. Check the CV first: this is a wording match, not a verdict.
+      {driver.matched.length
+        ? `It mentions ${driver.matched.map((text) => `“${text}”`).join(", ")}. `
+        : "Our AI check read it as driving work when they submitted. "}
+      Driving jobs are listed on Hire Drivers, not CVplace. Check the CV first: this is a flag, not a verdict.
+      {driver.declined_at && (
+        <span className="mt-1 block font-semibold">
+          They were offered Haya Drivers when they submitted and chose to stay on CVplace.
+        </span>
+      )}
       {allowed ? (
         <Button variant="secondary" size="sm" className="mt-2.5 flex" onClick={() => setConfirming(true)}>
           <CarFront /> Move to Hire Drivers

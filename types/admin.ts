@@ -36,7 +36,7 @@ export interface ReviewDetail {
   account: { email: string; email_verified: boolean; joined_at: string };
   review: { id: string; kind: ReviewKind; submitted_at: string; waiting_hours: number; checks: StandardsResult } | null;
   current_checks: StandardsResult;
-  driver: { detected: boolean; matched: string[] };
+  driver: { detected: boolean; matched: string[]; offered_at: string | null; declined_at: string | null };
   checklist_items: { key: ChecklistKey; label: string }[];
   duplicates: {
     profile_id: string;

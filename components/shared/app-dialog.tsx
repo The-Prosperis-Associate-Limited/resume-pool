@@ -20,6 +20,12 @@ interface PrimaryAction {
   variant?: "default" | "destructive";
 }
 
+interface SecondaryAction {
+  label: string;
+  onClick: () => void;
+  isLoading?: boolean;
+}
+
 interface Props {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
@@ -27,6 +33,7 @@ interface Props {
   title: string;
   description?: React.ReactNode;
   primaryAction?: PrimaryAction;
+  secondaryAction?: SecondaryAction;
   cancelLabel?: string;
   isSubmitting?: boolean;
   size?: "default" | "document";
@@ -39,6 +46,7 @@ export const AppDialog = function ({
   title,
   description,
   primaryAction,
+  secondaryAction,
   cancelLabel = "Cancel",
   isSubmitting,
   size = "default",
@@ -67,8 +75,14 @@ export const AppDialog = function ({
 
         {primaryAction && (
           <DialogFooter className="border-line-2 bg-page/60 gap-2.5 border-t px-6 py-4">
-            <Button type="button" variant="outline" disabled={isSubmitting} onClick={() => onOpenChange(false)}>
-              {cancelLabel}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting && !secondaryAction?.isLoading}
+              isLoading={secondaryAction?.isLoading}
+              onClick={secondaryAction?.onClick ?? (() => onOpenChange(false))}
+            >
+              {secondaryAction?.label ?? cancelLabel}
             </Button>
             <Button
               type={primaryAction.form ? "submit" : "button"}
