@@ -99,7 +99,10 @@ export interface AbuseSummary {
   };
 }
 
-export type CompanyFilter = "ACTIVE_PLAN" | "NO_PLAN" | "UNVERIFIED" | "SUSPENDED";
+export type AdminCompanyShow =
+  "all" | "on_plan" | "ending" | "no_plan" | "lapsed" | "never_paid" | "unverified" | "suspended";
+export type AdminCompanySort = "newest" | "unlocks" | "name";
+export type CompanyRenewal = "QUEUED" | "AWAITING_PAYMENT" | "PAYMENT_REVIEW";
 
 export interface AdminCompany {
   id: string;
@@ -113,7 +116,39 @@ export interface AdminCompany {
   created_at: string;
   members: number;
   unlocks: number;
-  current_plan: { reference: string; plan_name: string; ends_at: string | null } | null;
+  open_flags: number;
+  current_plan: {
+    reference: string;
+    plan_name: string;
+    seats: number;
+    daily_unlocks: number;
+    starts_at: string | null;
+    ends_at: string | null;
+  } | null;
+}
+
+export interface AdminCompanyItem extends AdminCompany {
+  renewal: CompanyRenewal | null;
+  unlocks_30d: number;
+  seats_used: number;
+  last_active: string | null;
+}
+
+export interface AdminCompanySummary {
+  counts: Record<Exclude<AdminCompanyShow, "all">, number> & { total: number };
+  recent_days: number;
+  ending_days: number;
+  paid_30d: number;
+  plan_mix: { plan_name: string; daily_unlocks: number; companies: number }[];
+  ending_soon: {
+    reference: string;
+    plan_name: string;
+    ends_at: string;
+    company: { id: string; name: string };
+    renewal: CompanyRenewal | null;
+  }[];
+  top_unlockers: { id: string; name: string; verified: boolean; unlocks: number }[];
+  weekly: { week_start: string; joined: number; first_paid: number }[];
 }
 
 export interface AdminCompanyDetail {
@@ -135,7 +170,22 @@ export interface AdminCompanyDetail {
     account_status: AccountStatus;
     last_login: string;
     joined_at: string;
+    unlocks_12w: number;
   }[];
+  seats_used: number;
+  pending_invites: number;
+  queued: { reference: string; plan_name: string; starts_at: string; ends_at: string } | null;
+  totals: {
+    unlocks: number;
+    downloads: number;
+    shortlists: number;
+    saved_searches: number;
+    conversations: number;
+    hires: number;
+    notes: number;
+    paid: number;
+  };
+  weekly: { week_start: string; unlocks: number; downloads: number }[];
   usage: {
     unlocks_today: number;
     unlocks_week: number;

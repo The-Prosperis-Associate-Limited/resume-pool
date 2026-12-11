@@ -1,4 +1,4 @@
-import type { AbuseFlagStatus, CompanyFilter, ReportStatus } from "@/types/admin-ops";
+import type { AbuseFlagStatus, ReportStatus } from "@/types/admin-ops";
 import type { AdminArea, AdminRole, SessionUser } from "@/types/auth";
 import type { AdjustmentKind } from "@/types/billing";
 
@@ -37,13 +37,7 @@ export const ACCOUNT_STATUS: Record<"ACTIVE" | "SUSPENDED" | "DEACTIVATED", Badg
   DEACTIVATED: { label: "Deactivated", box: "bg-line-2 text-muted-foreground", dot: "bg-current" },
 };
 
-export const COMPANY_FILTERS: { value: CompanyFilter | "ALL"; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: "ACTIVE_PLAN", label: "On a plan" },
-  { value: "NO_PLAN", label: "No plan" },
-  { value: "UNVERIFIED", label: "Unverified" },
-  { value: "SUSPENDED", label: "Suspended" },
-];
+export const PLAN_COLOURS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-2)", "var(--chart-4)", "var(--chart-5)"];
 
 export const ADJUSTMENT_LABEL: Record<AdjustmentKind, string> = {
   EXTEND: "Extended",

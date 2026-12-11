@@ -40,6 +40,7 @@ import { formatCount, relativeTime } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import { fadeUp } from "@/lib/motion";
 import { formatWait } from "@/lib/review";
+import { PLAN_COLOURS } from "@/lib/admin-ops";
 import { cn } from "@/lib/utils";
 import type { AbuseFlag, AdminActivityKind, AdminOverview as Overview, OverviewPeriod } from "@/types/admin-ops";
 import type { AdminPaymentItem } from "@/types/billing";
@@ -52,8 +53,6 @@ const PERIODS: { value: OverviewPeriod; label: string }[] = [
 ];
 
 const PERIOD_WORDS: Record<OverviewPeriod, string> = { "7d": "7 days", "30d": "30 days", "90d": "90 days" };
-
-const PLAN_COLOURS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-2)", "var(--chart-4)", "var(--chart-5)"];
 
 const ACTIVITY: Record<AdminActivityKind, { verb: string; icon: LucideIcon; tone: string }> = {
   APPROVED: { verb: "approved", icon: UserRoundCheck, tone: "bg-success-50 text-success" },

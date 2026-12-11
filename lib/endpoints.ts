@@ -169,6 +169,7 @@ export const API_ENDPOINTS = {
     abuseSummary: "/admin/abuse/summary",
     reviewFlag: (id: string) => `/admin/abuse/${id}/review`,
     companies: "/admin/companies",
+    companiesSummary: "/admin/companies/summary",
     company: (id: string) => `/admin/companies/${id}`,
     suspendCompany: (id: string) => `/admin/companies/${id}/suspend`,
     reinstateCompany: (id: string) => `/admin/companies/${id}/reinstate`,
