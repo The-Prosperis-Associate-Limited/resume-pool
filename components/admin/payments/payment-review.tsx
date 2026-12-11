@@ -1,22 +1,28 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Undo2 } from "lucide-react";
+import { BadgeCheck, ReceiptText, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppDialog } from "@/components/shared/app-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { CompanyTile } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
+import { usePaymentSummary } from "@/hooks/use-payment-summary";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { canWrite } from "@/lib/admin-ops";
-import { PAYMENT_STATUS, formatNairaFull, periodOf } from "@/lib/billing";
+import { formatDateTime, formatNairaFull, periodOf } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminPaymentDetail } from "@/types/billing";
+import { formatWait, waitTone } from "@/lib/review";
+import { cn } from "@/lib/utils";
 import type { APIResponse } from "@/types/response";
+import { BackLink, COLUMN, DETAIL_GRID, DetailHero, TEXTAREA } from "../ops/list-controls";
 import { ReceiptViewer } from "./receipt-viewer";
 import { PaymentHistory, SubscriptionFacts } from "./subscription-panel";
 
@@ -41,6 +47,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
   const detail = data?.data;
 
   const { user } = useSession();
+  const target = usePaymentSummary()?.target_hours ?? 24;
   const confirm = useSubmitData({
     url: API_ENDPOINTS.admin.confirmPayment(paymentId),
     onSuccessMessage: "Payment confirmed. The plan is active.",
@@ -53,13 +60,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
     onSuccess: () => router.push("/admin/payments"),
   });
 
-  const back = (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit rounded-lg">
-      <Link href="/admin/payments">
-        <ArrowLeft /> Payments
-      </Link>
-    </Button>
-  );
+  const back = <BackLink href="/admin/payments" label="Payments" />;
 
   if (error) {
     return (
@@ -74,9 +75,10 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
     return (
       <div className="grid gap-4">
         {back}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Skeleton className="h-[520px] rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-40 rounded-[22px]" />
+        <div className={DETAIL_GRID}>
+          <Skeleton className="h-[520px] rounded-[18px]" />
+          <Skeleton className="h-80 rounded-[18px]" />
         </div>
       </div>
     );
@@ -85,17 +87,56 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
   const { payment, subscription } = detail;
   const pending = payment.status === "PENDING";
   const allowed = canWrite(user, "billing");
+  const plan = `${subscription.plan_name} ${subscription.is_upgrade ? "upgrade" : periodOf(subscription.billing_period).label.toLowerCase()}`;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <DetailHero
+        avatar={<CompanyTile name={detail.company.name} size="lg" />}
+        title={formatNairaFull(subscription.amount)}
+        badge={
+          payment.replaced ? (
+            <StatusBadge kind="custom" style={{ label: "Replaced", box: "bg-line-2 text-subtle", dot: "bg-current" }} />
+          ) : (
+            <StatusBadge kind="payment" status={payment.status} />
+          )
+        }
+        sub={
+          <>
+            <Link href={`/admin/companies/${detail.company.id}`} className="hover:text-primary font-semibold">
+              {detail.company.name}
+            </Link>{" "}
+            · {plan} · <span className="font-mono">{subscription.reference}</span>
+          </>
+        }
+        facts={[
+          ["Uploaded", formatDateTime(payment.submitted_at)],
+          [
+            pending ? "Waiting" : "Decided",
+            pending ? (
+              <span className={waitTone(payment.waiting_hours, target)}>{formatWait(payment.waiting_hours)}</span>
+            ) : (
+              formatDateTime(payment.reviewed_at)
+            ),
+          ],
+          [
+            payment.source === "ADMIN_ATTACHED" ? "Attached by" : "Uploaded by",
+            payment.submitted_by?.name ?? payment.submitted_by?.email ?? "An admin",
+          ],
+          [
+            pending ? "Receipts on order" : "Decided by",
+            pending ? detail.payments.length : (payment.reviewed_by ?? "The system"),
+          ],
+        ]}
+      />
+      <div className={DETAIL_GRID}>
         <section className="bg-card min-w-0 rounded-[18px] border p-4 shadow-xs sm:p-5">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h1 className="text-lg font-extrabold tracking-tight">
-              Receipt for {formatNairaFull(subscription.amount)}
-            </h1>
-            <span className="text-muted-foreground text-xs">{payment.file_name}</span>
+            <h2 className="flex items-center gap-2 text-[15px] font-bold">
+              <ReceiptText className="text-primary size-4" /> The receipt
+            </h2>
+            <span className="text-muted-foreground min-w-0 truncate text-xs">{payment.file_name}</span>
           </div>
           {payment.note && (
             <p className="bg-page text-ink-2 mb-3 rounded-xl border p-3 text-sm">
@@ -109,7 +150,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
           />
         </section>
 
-        <aside className="grid gap-4 lg:sticky lg:top-6">
+        <aside className={cn(COLUMN, "lg:sticky lg:top-20")}>
           <section className="bg-card rounded-[18px] border p-4 shadow-xs sm:p-5">
             {pending ? (
               <>
@@ -137,10 +178,25 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
                 )}
               </>
             ) : (
-              <p className="text-sm">
-                This receipt was <b>{PAYMENT_STATUS[payment.status].label.toLowerCase()}</b>
-                {payment.rejected_reason ? `: ${payment.rejected_reason}` : "."}
-              </p>
+              <>
+                <h2 className="text-[15px] font-bold">
+                  {payment.status === "CONFIRMED"
+                    ? "Confirmed"
+                    : payment.replaced
+                      ? "Replaced by a newer receipt"
+                      : "Returned to the client"}
+                </h2>
+                <p className="text-muted-foreground mt-1 text-[13px]">
+                  {payment.replaced
+                    ? "The client uploaded another receipt for this order, so this one closed by itself."
+                    : `${payment.reviewed_by ?? "An admin"} decided on ${formatDateTime(payment.reviewed_at)}.`}
+                </p>
+                {payment.rejected_reason && !payment.replaced && (
+                  <p className="bg-danger-50 text-destructive mt-3 rounded-xl p-3 text-[13px]">
+                    “{payment.rejected_reason}”
+                  </p>
+                )}
+              </>
             )}
           </section>
           <SubscriptionFacts detail={detail} />
@@ -198,7 +254,7 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
             rows={4}
             aria-label="Reason"
             placeholder="What should the client fix?"
-            className="bg-page focus:border-primary rounded-xl border p-3 text-sm outline-none"
+            className={TEXTAREA}
           />
         </div>
       </AppDialog>

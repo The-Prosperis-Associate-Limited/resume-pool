@@ -188,6 +188,12 @@ export interface AdminPaymentItem {
   submitted_at: string;
   waiting_hours: number;
   submitted_by: { name: string | null; email: string } | null;
+  status: PaymentStatus;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  replaced: boolean;
+  rejected_reason: string | null;
+  decision_hours: number | null;
   company: { id: string; name: string; verified_email: string | null };
   subscription: {
     reference: string;
@@ -204,6 +210,21 @@ export interface AdminPaymentSummary {
   pending: number;
   oldest_waiting_hours: number | null;
   target_hours: number;
+}
+
+export type AdminPaymentShow = "PENDING" | "CONFIRMED" | "RETURNED" | "ALL";
+
+export interface AdminPaymentOverview extends AdminPaymentSummary {
+  counts: { pending: number; confirmed: number; returned: number; all: number };
+  overdue: number;
+  waiting_amount: number;
+  recent_days: number;
+  confirmed_30d: { count: number; amount: number };
+  returned_30d: number;
+  median_hours: number | null;
+  within_target: number | null;
+  reasons: { reason: string; count: number }[];
+  weekly: { week_start: string; confirmed: number; returned: number }[];
 }
 
 export interface AdminSubscriptionDetail {
@@ -251,7 +272,7 @@ export interface AdminSubscriptionDetail {
 }
 
 export interface AdminPaymentDetail extends AdminSubscriptionDetail {
-  payment: AdminPaymentItem & { status: PaymentStatus; rejected_reason: string | null };
+  payment: AdminPaymentItem;
 }
 
 export interface AdminSubscriptionListItem {

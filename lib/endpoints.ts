@@ -147,6 +147,7 @@ export const API_ENDPOINTS = {
     reviewCvHtml: (profileId: string) => `/admin/reviews/${profileId}/cv/html`,
     payments: "/admin/payments",
     paymentSummary: "/admin/payments/summary",
+    paymentOverview: "/admin/payments/overview",
     payment: (id: string) => `/admin/payments/${id}`,
     paymentReceipt: (id: string) => `/admin/payments/${id}/receipt`,
     confirmPayment: (id: string) => `/admin/payments/${id}/confirm`,
