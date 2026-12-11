@@ -1,8 +1,13 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { Ban, CircleCheck, CircleX, ExternalLink, Flag, Gavel, Lock, MessagesSquare, Trash2 } from "lucide-react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { Collapse } from "@/components/motion/motion-primitives";
+import { AppTabs } from "@/components/shared/app-tabs";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Notice } from "@/components/shared/notice";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -13,141 +18,445 @@ import { useSubmitData } from "@/hooks/use-submit-data";
 import { canWrite, formatRelative, REPORT_STATUS } from "@/lib/admin-ops";
 import { formatDateTime } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
+import { SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import type { AdminReportDetail, ReportAction } from "@/types/admin-ops";
+import type { AdminReport, AdminReportDetail, ReportAction } from "@/types/admin-ops";
 import type { APIResponse } from "@/types/response";
-import { BackLink, FactRows, Section } from "./list-controls";
-import { ReportSubject } from "./reports-list";
+import { BackLink, COLUMN, DETAIL_GRID, DetailHero, FactRows, Section, TEXTAREA } from "./list-controls";
+import { formatAge, ReportKindIcon, ReportSubject } from "./reports-list";
 
-const CV_ACTIONS: { value: ReportAction; label: string; hint: string }[] = [
-  { value: "PAUSE", label: "Pause the profile", hint: "It leaves search until the candidate fixes it and unpauses." },
+interface ActionOption {
+  value: ReportAction;
+  label: string;
+  hint: string;
+  icon: typeof Ban;
+}
+
+const CV_ACTIONS: ActionOption[] = [
+  {
+    value: "PAUSE",
+    label: "Pause the profile",
+    hint: "It leaves search until the candidate fixes it and unpauses.",
+    icon: Ban,
+  },
   {
     value: "REMOVE",
     label: "Remove the profile",
     hint: "Final. Companies that unlocked it can no longer open the CV.",
+    icon: Trash2,
   },
-  { value: "NONE", label: "No action", hint: "The report was right, but nothing needs doing now." },
+  { value: "NONE", label: "No action", hint: "The report was right, but nothing needs doing now.", icon: CircleCheck },
 ];
 
-const THREAD_ACTIONS: { value: ReportAction; label: string; hint: string }[] = [
+const THREAD_ACTIONS: ActionOption[] = [
   {
     value: "LOCK_THREAD",
     label: "Lock the conversation",
     hint: "Neither side can send. The candidate can unblock it later.",
+    icon: Lock,
   },
-  { value: "NONE", label: "No action here", hint: "Suspend the company from its page if it's abuse." },
+  {
+    value: "NONE",
+    label: "No action here",
+    hint: "Suspend the company from its page if it's abuse.",
+    icon: CircleCheck,
+  },
 ];
+
+type Outcome = "VALID" | "DISMISSED";
+
+const PreviewCard = function ({ who, children }: { who: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-page rounded-[14px] border p-3.5">
+      <p className="text-muted-foreground mb-1 text-[11px] font-bold tracking-wide uppercase">{who}</p>
+      <div className="text-[13px] whitespace-pre-line">{children}</div>
+    </div>
+  );
+};
 
 const Decision = function ({ detail }: { detail: AdminReportDetail }) {
   const { report } = detail;
   const isThread = report.kind === "THREAD";
   const actions = isThread ? THREAD_ACTIONS : CV_ACTIONS;
-  const [outcome, setOutcome] = useState<"VALID" | "DISMISSED">("VALID");
+  const [outcome, setOutcome] = useState<Outcome>("VALID");
   const [action, setAction] = useState<ReportAction>(actions[0].value);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const needsReason = outcome === "VALID" && (action === "PAUSE" || action === "REMOVE");
   const reasonShort = needsReason && reason.trim().length < 10;
+  const chosen = actions.find((entry) => entry.value === action);
+  const openOnSubject = [report, ...detail.related.filter((entry) => entry.status === "OPEN")];
+  const closing = openOnSubject.length;
+  const reporters = new Set(openOnSubject.map((entry) => entry.reporter?.id).filter(Boolean)).size;
 
   const resolve = useSubmitData<Record<string, unknown>>({
     url: API_ENDPOINTS.admin.resolveReport(report.id),
     onSuccessMessage: outcome === "VALID" ? "Report upheld" : "Report dismissed",
+    onSuccess: () => setConfirming(false),
   });
+
+  const submit = () =>
+    resolve.mutate(
+      outcome === "VALID"
+        ? { outcome, action, ...(needsReason && { reason: reason.trim() }), ...(note.trim() && { note: note.trim() }) }
+        : { outcome, ...(note.trim() && { note: note.trim() }) },
+    );
+
+  const label = outcome === "DISMISSED" ? "Dismiss report" : (chosen?.label ?? "Uphold");
 
   return (
     <Section
-      title="Decide"
-      description="Every open report on this subject closes with this one, and the reporters are told."
+      title={
+        <>
+          <Gavel className="text-primary" /> Decide
+        </>
+      }
+      description={
+        closing > 1
+          ? `This closes all ${closing} open reports on this subject, and ${reporters > 1 ? "every reporter is" : "the reporter is"} told.`
+          : "The reporter is told the outcome."
+      }
     >
-      <div className="bg-page grid grid-cols-2 rounded-xl border p-0.5">
-        {(["VALID", "DISMISSED"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setOutcome(value)}
-            className={cn(
-              "rounded-lg py-2 text-sm font-semibold transition-colors",
-              outcome === value ? "bg-white shadow-sm" : "text-muted-foreground",
-            )}
-          >
-            {value === "VALID" ? "Uphold" : "Dismiss"}
-          </button>
-        ))}
-      </div>
+      <AppTabs<Outcome>
+        fill
+        tabs={[
+          { value: "VALID", label: "Uphold" },
+          { value: "DISMISSED", label: "Dismiss" },
+        ]}
+        value={outcome}
+        onValueChange={setOutcome}
+      />
 
-      {outcome === "VALID" && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-2" role="radiogroup" aria-label="Action">
-          {actions.map((entry) => (
-            <label
-              key={entry.value}
-              className={cn(
-                "flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors",
-                action === entry.value ? "border-primary bg-brand-50/60" : "hover:border-brand-600/40",
-              )}
-            >
-              <input
-                type="radio"
-                name="action"
-                checked={action === entry.value}
-                onChange={() => setAction(entry.value)}
-                className="accent-primary mt-1"
-              />
-              <span>
-                <span className="block text-sm font-semibold">{entry.label}</span>
-                <span className="text-muted-foreground block text-xs">{entry.hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      )}
+      <Collapse show={outcome === "VALID"}>
+        <LayoutGroup id="report-action">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2" role="radiogroup" aria-label="Action">
+            {actions.map((entry) => {
+              const on = action === entry.value;
+              const Icon = entry.icon;
+              return (
+                <button
+                  key={entry.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setAction(entry.value)}
+                  className={cn(
+                    "relative flex gap-3 rounded-[14px] border p-3 text-left transition-colors",
+                    on ? "border-transparent" : "hover:border-brand-600/40 bg-white",
+                  )}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="report-action-pill"
+                      transition={SPRING}
+                      className={cn(
+                        "absolute inset-0 rounded-[14px] border",
+                        entry.value === "REMOVE" ? "border-rose/50 bg-rose-50" : "border-primary bg-brand-50/70",
+                      )}
+                    />
+                  )}
+                  <span
+                    className={cn(
+                      "relative grid size-8 shrink-0 place-items-center rounded-[10px]",
+                      entry.value === "REMOVE" ? "text-rose bg-white" : "text-primary bg-white",
+                    )}
+                  >
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="relative">
+                    <span className="block text-sm font-semibold">{entry.label}</span>
+                    <span className="text-muted-foreground block text-xs">{entry.hint}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </LayoutGroup>
+      </Collapse>
 
-      {needsReason && (
+      <Collapse show={needsReason}>
         <label className="grid gap-1.5">
-          <span className="text-sm font-semibold">What the candidate will read</span>
+          <span className="text-[13px] font-semibold">What the candidate will read</span>
           <textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={3}
             maxLength={500}
             placeholder="e.g. Your CV lists an ACCA membership we couldn't confirm. Correct it before unpausing."
-            className="bg-page focus:border-primary rounded-xl border px-3 py-2 text-sm outline-none"
+            className={TEXTAREA}
           />
-          {reasonShort && reason && <span className="text-destructive text-xs">At least 10 characters</span>}
+          <span className={cn("text-xs", reasonShort && reason ? "text-destructive" : "text-subtle")}>
+            {reasonShort ? "At least 10 characters" : `${reason.trim().length} / 500`}
+          </span>
         </label>
-      )}
+      </Collapse>
 
       <label className="grid gap-1.5">
-        <span className="text-sm font-semibold">Internal note (optional)</span>
+        <span className="text-[13px] font-semibold">Internal note (optional)</span>
         <textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
           rows={2}
           maxLength={1000}
           placeholder="Only admins see this"
-          className="bg-page focus:border-primary rounded-xl border px-3 py-2 text-sm outline-none"
+          className={TEXTAREA}
         />
       </label>
 
       <Button
-        className="h-11 rounded-xl"
-        variant={outcome === "VALID" && action === "REMOVE" ? "destructive" : "default"}
+        size="lg"
+        variant={outcome === "VALID" && action === "REMOVE" ? "danger" : "default"}
         disabled={reasonShort}
-        isLoading={resolve.isPending}
-        onClick={() =>
-          resolve.mutate(
-            outcome === "VALID"
-              ? {
-                  outcome,
-                  action,
-                  ...(needsReason && { reason: reason.trim() }),
-                  ...(note.trim() && { note: note.trim() }),
-                }
-              : { outcome, ...(note.trim() && { note: note.trim() }) },
-          )
-        }
+        onClick={() => setConfirming(true)}
       >
-        {outcome === "DISMISSED" ? "Dismiss report" : actions.find((entry) => entry.value === action)?.label}
+        {label}
       </Button>
+
+      <ConfirmDialog
+        isOpen={confirming}
+        onOpenChange={setConfirming}
+        title={outcome === "DISMISSED" ? "Dismiss this report?" : `${label}?`}
+        description={
+          outcome === "DISMISSED"
+            ? "Nothing changes for the subject. The report closes as no problem found."
+            : (chosen?.hint ?? "The report closes as upheld.")
+        }
+        confirmLabel={label}
+        confirmVariant={outcome === "VALID" && action === "REMOVE" ? "destructive" : "default"}
+        tone={outcome === "VALID" && action === "REMOVE" ? "danger" : outcome === "VALID" ? "warning" : "neutral"}
+        icon={outcome === "DISMISSED" ? CircleX : (chosen?.icon ?? Gavel)}
+        onConfirm={submit}
+        isLoading={resolve.isPending}
+      >
+        <div className="grid gap-2.5">
+          {needsReason && (
+            <PreviewCard who={`${report.candidate?.public_ref ?? "The candidate"} will read`}>
+              {reason.trim()}
+            </PreviewCard>
+          )}
+          <PreviewCard who={reporters > 1 ? `${reporters} reporters are told` : "The reporter is told"}>
+            {outcome === "VALID"
+              ? "Our team agreed with the report and has acted on it."
+              : "Our team looked into it and didn't find a problem that needed action."}
+          </PreviewCard>
+        </div>
+      </ConfirmDialog>
+    </Section>
+  );
+};
+
+const Decided = function ({ report }: { report: AdminReport }) {
+  const upheld = report.status === "VALID";
+  return (
+    <Section
+      title={
+        <>
+          {upheld ? <CircleCheck className="text-destructive" /> : <CircleX className="text-muted-foreground" />}
+          {upheld ? "Upheld" : "Dismissed"}
+        </>
+      }
+      description={`${report.resolved_by ?? "An admin"} · ${report.resolved_at ? formatDateTime(report.resolved_at) : ""}`}
+    >
+      {report.resolution_note ? (
+        <p className="bg-page rounded-[14px] border p-3.5 text-[13px] whitespace-pre-line">{report.resolution_note}</p>
+      ) : (
+        <p className="text-muted-foreground text-[13px]">No note was left.</p>
+      )}
+    </Section>
+  );
+};
+
+const SubjectCard = function ({ detail }: { detail: AdminReportDetail }) {
+  const { report, context } = detail;
+
+  if (report.kind === "THREAD") {
+    const company = report.company;
+    const counts = context.company_reports;
+    return (
+      <Section title="Reported company">
+        {company ? (
+          <>
+            <div className="flex items-center gap-3">
+              <InitialsAvatar name={company.name} />
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/admin/companies/${company.id}`}
+                  className="hover:text-primary inline-flex items-center gap-1 truncate font-bold"
+                >
+                  {company.name} <ExternalLink className="size-3.5" />
+                </Link>
+                <p className="text-muted-foreground truncate text-xs">
+                  {company.verified_domain ?? "No verified domain"}
+                </p>
+              </div>
+              {company.suspended_at && (
+                <StatusBadge
+                  kind="custom"
+                  style={{ label: "Suspended", box: "bg-danger-50 text-destructive", dot: "bg-current" }}
+                />
+              )}
+            </div>
+            {counts && (
+              <FactRows
+                rows={[
+                  ["Reports on them", counts.OPEN + counts.VALID + counts.DISMISSED],
+                  ["Upheld", counts.VALID],
+                  ["Open now", counts.OPEN],
+                ]}
+              />
+            )}
+          </>
+        ) : (
+          <p className="text-muted-foreground text-[13px]">The company has been deleted.</p>
+        )}
+      </Section>
+    );
+  }
+
+  const candidate = report.candidate;
+  return (
+    <Section title="Reported candidate">
+      {candidate ? (
+        <>
+          <div className="flex items-center gap-3">
+            <InitialsAvatar name={candidate.name ?? candidate.public_ref} />
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/admin/candidates/${candidate.public_ref}`}
+                className="hover:text-primary inline-flex items-center gap-1 font-bold"
+              >
+                {candidate.name ?? candidate.public_ref} <ExternalLink className="size-3.5" />
+              </Link>
+              <p className="text-muted-foreground truncate text-xs">
+                {candidate.public_ref}
+                {candidate.headline ? ` · ${candidate.headline}` : ""}
+              </p>
+              <p className="text-muted-foreground truncate text-xs" title={candidate.email}>
+                {candidate.email}
+              </p>
+            </div>
+            <StatusBadge status={candidate.status} />
+          </div>
+          <FactRows
+            rows={[
+              [
+                "Unlocked by",
+                context.unlocks === null ? "–" : `${context.unlocks} compan${context.unlocks === 1 ? "y" : "ies"}`,
+              ],
+            ]}
+          />
+        </>
+      ) : (
+        <p className="text-muted-foreground text-[13px]">The candidate deleted their account.</p>
+      )}
+    </Section>
+  );
+};
+
+const History = function ({ detail }: { detail: AdminReportDetail }) {
+  const events = [detail.report, ...detail.related]
+    .flatMap((entry) => [
+      { key: `${entry.id}-filed`, at: entry.created_at, entry, kind: "filed" as const },
+      ...(entry.resolved_at
+        ? [{ key: `${entry.id}-done`, at: entry.resolved_at, entry, kind: "decided" as const }]
+        : []),
+    ])
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+
+  return (
+    <Section
+      title="History on this subject"
+      description={`${1 + detail.related.length} report${detail.related.length ? "s" : ""}, newest first`}
+    >
+      <ol className="before:bg-line-2 relative grid gap-3.5 before:absolute before:top-2 before:bottom-2 before:left-[15px] before:w-px">
+        {events.map((event, index) => {
+          const current = event.entry.id === detail.report.id;
+          const decided = event.kind === "decided";
+          const who = event.entry.reporter?.company?.name ?? event.entry.reporter?.name ?? "A deleted account";
+          return (
+            <motion.li
+              key={event.key}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ ...SPRING, delay: 0.05 + Math.min(index, 8) * 0.04 }}
+              className="relative flex gap-3"
+            >
+              <span
+                className={cn(
+                  "grid size-8 shrink-0 place-items-center rounded-[10px] ring-4 ring-white",
+                  decided
+                    ? event.entry.status === "VALID"
+                      ? "bg-danger-50 text-destructive"
+                      : "bg-line-2 text-ink-2"
+                    : "bg-warn-50 text-warn",
+                )}
+              >
+                {decided ? <Gavel className="size-3.5" /> : <Flag className="size-3.5" />}
+              </span>
+              <div className="min-w-0 pt-0.5">
+                <p className="text-[13px] leading-snug break-words">
+                  {decided ? (
+                    <>
+                      {event.entry.resolved_by ?? "An admin"} {event.entry.status === "VALID" ? "upheld" : "dismissed"}{" "}
+                      it
+                    </>
+                  ) : current ? (
+                    <>
+                      <b>{who}</b> filed this report: {event.entry.reason_label}
+                    </>
+                  ) : (
+                    <Link href={`/admin/reports/${event.entry.id}`} className="hover:text-primary">
+                      <b>{who}</b> reported: {event.entry.reason_label}
+                    </Link>
+                  )}
+                </p>
+                <p className="text-subtle mt-0.5 text-[11px]">{formatDateTime(event.at)}</p>
+              </div>
+            </motion.li>
+          );
+        })}
+      </ol>
+    </Section>
+  );
+};
+
+const Conversation = function ({ detail }: { detail: AdminReportDetail }) {
+  const { report } = detail;
+  return (
+    <Section
+      title={
+        <>
+          <MessagesSquare className="text-primary" /> The conversation
+        </>
+      }
+      description={report.thread?.blocked_at ? "Locked: neither side can send." : "Shown because it was reported."}
+    >
+      {detail.messages.length === 0 ? (
+        <p className="text-muted-foreground text-[13px]">No messages left in this conversation.</p>
+      ) : (
+        <ol className="bg-page grid max-h-[480px] grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto rounded-[14px] border p-3">
+          {detail.messages.map((message) => {
+            const company = message.side === "COMPANY";
+            return (
+              <li
+                key={message.id}
+                className={cn(
+                  "max-w-[85%] rounded-[16px] px-3.5 py-2 text-[13px]",
+                  company
+                    ? "justify-self-start rounded-bl-[6px] border bg-white"
+                    : "bg-primary justify-self-end rounded-br-[6px] text-white",
+                )}
+              >
+                <p className={cn("text-[11px] font-semibold", company ? "text-subtle" : "text-white/75")}>
+                  {company ? (message.sender ?? report.company?.name) : "Candidate"} · {formatDateTime(message.sent_at)}
+                </p>
+                <p className="whitespace-pre-line">{message.body}</p>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </Section>
   );
 };
@@ -176,28 +485,58 @@ export const ReportDetail = function ({ id }: { id: string }) {
     return (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {back}
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-44 rounded-[22px]" />
+        <div className={DETAIL_GRID}>
+          <Skeleton className="h-80 rounded-[18px]" />
+          <Skeleton className="h-96 rounded-[18px]" />
+        </div>
       </div>
     );
   }
 
-  const { report } = detail;
+  const { report, context } = detail;
+  const open = report.status === "OPEN";
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {back}
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="min-w-0 text-xl font-extrabold tracking-tight">
-          <ReportSubject report={report} />
-        </h1>
-        <StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />
-      </div>
+      <DetailHero
+        avatar={<ReportKindIcon kind={report.kind} className="size-14 rounded-[16px] [&_svg]:size-6" />}
+        title={<ReportSubject report={report} />}
+        badge={<StatusBadge kind="custom" style={REPORT_STATUS[report.status]} />}
+        sub={`${report.reason_label} · filed ${formatDateTime(report.created_at)}`}
+        facts={[
+          ["Kind", report.kind === "THREAD" ? "Conversation" : "CV"],
+          [
+            open ? "Waiting" : "Decided",
+            open ? formatAge(report.created_at) : formatRelative(report.resolved_at ?? report.created_at),
+          ],
+          ["On this subject", `${1 + detail.related.length} report${detail.related.length ? "s" : ""}`],
+          report.kind === "THREAD"
+            ? [
+                "Company reports",
+                context.company_reports
+                  ? String(
+                      context.company_reports.OPEN + context.company_reports.VALID + context.company_reports.DISMISSED,
+                    )
+                  : "–",
+              ]
+            : [
+                "Unlocked by",
+                context.unlocks === null ? "–" : `${context.unlocks} compan${context.unlocks === 1 ? "y" : "ies"}`,
+              ],
+        ]}
+      />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          <Section title={report.reason_label} description={`Filed ${formatDateTime(report.created_at)}`}>
-            {report.details && (
-              <p className="bg-page rounded-xl border p-3 text-sm whitespace-pre-line">{report.details}</p>
+      <div className={DETAIL_GRID}>
+        <div className={COLUMN}>
+          <Section title="What they said" description={report.reason_label}>
+            {report.details ? (
+              <blockquote className="border-primary bg-page rounded-r-[14px] border-l-[3px] p-3.5 text-[13.5px] whitespace-pre-line">
+                {report.details}
+              </blockquote>
+            ) : (
+              <p className="text-muted-foreground text-[13px]">No details were added.</p>
             )}
             <FactRows
               rows={[
@@ -208,112 +547,37 @@ export const ReportDetail = function ({ id }: { id: string }) {
                 ...(report.kind === "CV"
                   ? ([["Their company", report.reporter?.company?.name ?? "–"]] as [string, React.ReactNode][])
                   : []),
-                [
-                  "Candidate",
-                  report.candidate ? (
-                    <span key="c" className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`/admin/candidates/${report.candidate.public_ref}`}
-                        className="text-primary font-semibold"
-                      >
-                        {report.candidate.public_ref}
-                      </Link>
-                      {report.candidate.name} <StatusBadge status={report.candidate.status} />
-                    </span>
-                  ) : (
-                    "Deleted their account"
-                  ),
-                ],
-                ...(report.company
-                  ? ([
-                      [
-                        report.kind === "THREAD" ? "Reported company" : "Company",
-                        <Link
-                          key="co"
-                          href={`/admin/companies/${report.company.id}`}
-                          className="text-primary inline-flex items-center gap-1 font-semibold"
-                        >
-                          {report.company.name} <ExternalLink className="size-3.5" />
-                        </Link>,
-                      ],
-                    ] as [string, React.ReactNode][])
-                  : []),
+                ["Filed", formatDateTime(report.created_at)],
               ]}
             />
           </Section>
 
-          {report.kind === "THREAD" && (
-            <Section
-              title="The conversation"
-              description={
-                report.thread?.blocked_at ? "Locked: neither side can send." : "Shown because it was reported."
-              }
-            >
-              {detail.messages.length === 0 ? (
-                <p className="text-muted-foreground text-sm">No messages left in this conversation.</p>
-              ) : (
-                <ol className="grid max-h-[480px] grid-cols-[minmax(0,1fr)] gap-2 overflow-y-auto pr-1">
-                  {detail.messages.map((message) => (
-                    <li
-                      key={message.id}
-                      className={cn(
-                        "max-w-[85%] rounded-2xl px-3 py-2 text-sm",
-                        message.side === "COMPANY"
-                          ? "bg-page justify-self-start border"
-                          : "bg-brand-50 justify-self-end",
-                      )}
-                    >
-                      <p className="text-subtle text-[11px] font-semibold">
-                        {message.side === "COMPANY" ? (message.sender ?? report.company?.name) : "Candidate"} ·{" "}
-                        {formatDateTime(message.sent_at)}
-                      </p>
-                      <p className="whitespace-pre-line">{message.body}</p>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </Section>
-          )}
-
-          {detail.related.length > 0 && (
-            <Section title="Other reports on this subject">
-              <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
-                {detail.related.map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-3 text-sm">
-                    <Link href={`/admin/reports/${entry.id}`} className="min-w-0 truncate hover:underline">
-                      {entry.reason_label}
-                      {entry.reporter?.company ? ` · ${entry.reporter.company.name}` : ""}
-                    </Link>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span className="text-subtle text-xs">{formatRelative(entry.created_at)}</span>
-                      <StatusBadge kind="custom" style={REPORT_STATUS[entry.status]} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+          {report.kind === "THREAD" && <Conversation detail={detail} />}
+          <History detail={detail} />
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-          {report.status === "OPEN" ? (
-            canWrite(user, "reports") ? (
-              <Decision detail={detail} />
-            ) : (
-              <Notice tone="brand">Your admin role can read reports but not decide them.</Notice>
-            )
-          ) : (
-            <Section
-              title={report.status === "VALID" ? "Upheld" : "Dismissed"}
-              description={`${report.resolved_by ?? "An admin"} · ${formatDateTime(report.resolved_at)}`}
+        <div className={COLUMN}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={report.status}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={SPRING}
+              className={COLUMN}
             >
-              {report.resolution_note ? (
-                <p className="text-sm whitespace-pre-line">{report.resolution_note}</p>
+              {open ? (
+                canWrite(user, "reports") ? (
+                  <Decision detail={detail} />
+                ) : (
+                  <Notice tone="brand">Your admin role can read reports but not decide them.</Notice>
+                )
               ) : (
-                <p className="text-muted-foreground text-sm">No note was left.</p>
+                <Decided report={report} />
               )}
-            </Section>
-          )}
+            </motion.div>
+          </AnimatePresence>
+          <SubjectCard detail={detail} />
         </div>
       </div>
     </div>

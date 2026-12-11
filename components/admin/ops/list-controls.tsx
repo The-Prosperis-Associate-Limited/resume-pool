@@ -136,3 +136,6 @@ export const ListCard = function ({ children, className }: { children: React.Rea
 };
 
 export const LIST_ROW = "hover:bg-page flex items-center gap-3 px-4 py-3 transition-colors sm:px-5";
+
+export const TEXTAREA =
+  "placeholder:text-subtle focus:border-primary focus:ring-primary/15 w-full rounded-[11px] border bg-white px-3 py-2.5 text-sm shadow-xs transition-[border-color,box-shadow] outline-none focus:ring-3";

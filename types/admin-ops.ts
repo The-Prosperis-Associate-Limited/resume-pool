@@ -40,9 +40,21 @@ export interface AdminReport {
   } | null;
   company: CompanyRef | null;
   thread: { id: string; blocked_at: string | null } | null;
+  subject_reports?: number;
+}
+
+export type ReportCounts = Record<ReportStatus, number>;
+
+export interface AdminReportSummary {
+  counts: Record<ReportKind, ReportCounts>;
+  oldest_open_at: string | null;
+  open_by_reason: { reason: string; label: string; count: number }[];
+  weekly: { week_start: string; cv: number; thread: number }[];
+  decided: { days: number; upheld: number; dismissed: number; median_hours: number | null };
 }
 
 export interface AdminReportDetail {
+  context: { unlocks: number | null; company_reports: ReportCounts | null };
   report: AdminReport;
   related: AdminReport[];
   messages: { id: string; side: "COMPANY" | "CANDIDATE"; body: string; sent_at: string; sender: string | null }[];

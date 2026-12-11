@@ -160,6 +160,7 @@ export const API_ENDPOINTS = {
     reviewSession: "/admin/reviews/session",
     search: (q: string) => `/admin/search?q=${encodeURIComponent(q)}`,
     reports: "/admin/reports",
+    reportsSummary: "/admin/reports/summary",
     report: (id: string) => `/admin/reports/${id}`,
     resolveReport: (id: string) => `/admin/reports/${id}/resolve`,
     abuse: "/admin/abuse",

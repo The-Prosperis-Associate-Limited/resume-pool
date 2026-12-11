@@ -19,9 +19,10 @@ interface Props {
   height?: number;
   format?: (value: number) => string;
   ariaLabel: string;
+  tickEvery?: number;
 }
 
-export const StackedBars = function ({ series, labels, height = 190, format = compact, ariaLabel }: Props) {
+export const StackedBars = function ({ series, labels, height = 190, format = compact, ariaLabel, tickEvery }: Props) {
   const [hover, setHover] = useState<number | null>(null);
   const n = labels.length;
   const totals = labels.map((_, i) => series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0));
@@ -82,7 +83,16 @@ export const StackedBars = function ({ series, labels, height = 190, format = co
         style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
       >
         {labels.map((label, i) => (
-          <span key={`${label}-${i}`} className={n > 10 && i % 2 && i !== n - 1 ? "invisible sm:visible" : undefined}>
+          <span
+            key={`${label}-${i}`}
+            className={
+              tickEvery
+                ? cn("whitespace-nowrap", (n - 1 - i) % tickEvery && "invisible")
+                : n > 10 && i % 2 && i !== n - 1
+                  ? "invisible sm:visible"
+                  : undefined
+            }
+          >
             {label}
           </span>
         ))}
