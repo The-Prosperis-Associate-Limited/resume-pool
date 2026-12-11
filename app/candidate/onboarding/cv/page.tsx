@@ -1,10 +1,12 @@
 "use client";
 
-import { CheckCircle2, Eye, Info, Sparkles, Upload, Wand2 } from "lucide-react";
+import { CheckCircle2, Eye, Info, LayoutTemplate, Upload, Wand2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { CvAssistPanel } from "@/components/onboarding/cv-assist-panel";
+import { CvTemplatePicker } from "@/components/onboarding/cv-template-picker";
 import { StepActions, StepHeader } from "@/components/onboarding/step-parts";
 import { Swap } from "@/components/motion/motion-primitives";
 import { AppDropzone } from "@/components/shared/app-dropzone";
@@ -19,6 +21,7 @@ import { SPRING } from "@/lib/motion";
 import { returnPath } from "@/hooks/use-save-onboarding-step";
 import { formatBytes, nextPath, ONBOARDING_STEPS } from "@/lib/onboarding";
 import { showToast } from "@/lib/show-toast";
+import type { CvTemplate } from "@/types/candidate";
 
 type Mode = "upload" | "build";
 
@@ -39,9 +42,17 @@ export default function CvStepPage() {
   const [chosen, setChosen] = useState<Mode | null>(null);
   const [viewing, setViewing] = useState(false);
   const mode: Mode = chosen ?? (cv?.source === "BUILT" ? "build" : "upload");
+  const [aiPick, setAiPick] = useState<{ template: CvTemplate; reason: string } | null>(null);
+  const [picked, setPicked] = useState<CvTemplate | null>(null);
+  const recommended = aiPick ?? data?.profile.cv_recommendation ?? { template: "PROFESSIONAL" as const, reason: "" };
+  const template = picked ?? cv?.template ?? recommended.template;
 
   const upload = useSubmitData<FormData>({ url: API_ENDPOINTS.candidate.cv, onSuccessMessage: "CV uploaded" });
-  const build = useSubmitData<void>({ url: API_ENDPOINTS.candidate.buildCv, onSuccessMessage: "Your CV is ready" });
+  const build = useSubmitData<CvTemplate>({
+    url: API_ENDPOINTS.candidate.buildCv,
+    getBody: (chosenTemplate) => ({ template: chosenTemplate }),
+    onSuccessMessage: "Your CV is ready",
+  });
 
   const standards = options?.standards.cv;
   const next = () => router.push(returnPath(nextPath("CV")));
@@ -100,18 +111,32 @@ export default function CvStepPage() {
             }}
           />
         ) : (
-          <div className="bg-brand-50 border-brand-600/15 rounded-[18px] border p-5 sm:p-6">
-            <span className="text-primary grid size-11 place-items-center rounded-[13px] bg-white shadow-xs">
-              <Sparkles className="size-5" />
-            </span>
-            <p className="mt-3 font-bold">We&apos;ll lay out your CV from your profile</p>
-            <p className="text-ink-2 mt-1 text-sm">
-              Your name, contact details, experience, education, certifications, skills and languages, on a clean
-              one-page design. It&apos;s rebuilt when you submit, so later edits are always included.
-            </p>
-            <Button type="button" size="lg" className="mt-4" isLoading={build.isPending} onClick={() => build.mutate()}>
-              <Wand2 /> {cv?.source === "BUILT" ? "Rebuild my CV" : "Build my CV"}
-            </Button>
+          <div className="grid gap-4">
+            {data && <CvAssistPanel status={data.profile.status} onTemplate={setAiPick} />}
+            <div className="rounded-[18px] border bg-white p-4 shadow-xs sm:p-5">
+              <div className="mb-3.5 flex items-start gap-3">
+                <span className="bg-brand-50 text-primary grid size-10 shrink-0 place-items-center rounded-[12px]">
+                  <LayoutTemplate className="size-5" />
+                </span>
+                <div>
+                  <p className="font-bold">Choose a design</p>
+                  <p className="text-ink-2 mt-0.5 text-sm">
+                    We lay out your name, contact details, experience, education, certifications, skills and languages
+                    on the design you pick. It&apos;s rebuilt when you submit, so later edits are always included.
+                  </p>
+                </div>
+              </div>
+              <CvTemplatePicker value={template} recommended={recommended} onChange={setPicked} />
+              <Button
+                type="button"
+                size="lg"
+                className="mt-4"
+                isLoading={build.isPending}
+                onClick={() => build.mutate(template)}
+              >
+                <Wand2 /> {cv?.source === "BUILT" ? "Rebuild my CV" : "Build my CV"}
+              </Button>
+            </div>
           </div>
         )}
       </Swap>

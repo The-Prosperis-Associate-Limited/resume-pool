@@ -7,6 +7,21 @@ export type WorkMode = "ONSITE" | "HYBRID" | "REMOTE";
 export type Availability = "IMMEDIATELY" | "TWO_WEEKS" | "ONE_MONTH" | "TWO_MONTHS" | "THREE_MONTHS";
 export type LanguageLevel = "BASIC" | "CONVERSATIONAL" | "FLUENT" | "NATIVE";
 export type CvSource = "UPLOADED" | "BUILT";
+export type CvTemplate = "PROFESSIONAL" | "SKILLS_FIRST" | "GRADUATE";
+
+export interface CvAssistSuggestions {
+  model: string;
+  summary: { current: string | null; suggested: string } | null;
+  experiences: { id: string; title: string; current: string; suggested: string }[];
+  skills_to_add: string[];
+  template: { recommended: CvTemplate; reason: string };
+}
+
+export interface CvAssistApply {
+  summary?: string;
+  achievements: { id: string; achievements: string }[];
+  add_skills: string[];
+}
 
 export interface OwnExperience {
   id: string;
@@ -65,7 +80,8 @@ export interface OwnProfile {
     availability: Availability | null;
     open_to_relocate: boolean;
   };
-  cv: (CvFileMeta & { download_url: string }) | null;
+  cv: (CvFileMeta & { download_url: string; template: CvTemplate | null }) | null;
+  cv_recommendation: { template: CvTemplate; reason: string };
   privacy: { hidden_companies: { id: string; name: string }[] };
 }
 

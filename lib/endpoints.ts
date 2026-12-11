@@ -101,6 +101,7 @@ export const API_ENDPOINTS = {
     photo: "/candidate/onboarding/photo",
     cv: "/candidate/onboarding/cv",
     buildCv: "/candidate/onboarding/cv/build",
+    cvAssist: "/candidate/onboarding/cv/assist",
     cvFile: "/candidate/onboarding/cv/file",
     cvHtml: "/candidate/onboarding/cv/html",
     submit: "/candidate/onboarding/submit",
