@@ -1,29 +1,38 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Folder, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Folder, History, Lock, LockOpen, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormInput } from "@/components/form/form-input";
+import { AnonAvatar } from "@/components/illustrations/anon-avatar";
 import { ShortlistArt } from "@/components/illustrations/empty-art";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppDialog } from "@/components/shared/app-dialog";
+import { AppTabs } from "@/components/shared/app-tabs";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
+import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { PageHeader } from "@/components/shared/page-header";
+import { SearchBox } from "@/components/shared/search-box";
+import { StatCard } from "@/components/shared/stat-card";
 import { Meter } from "@/components/charts/meter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetData } from "@/hooks/use-get-data";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { formatDate } from "@/lib/billing";
-import { cn } from "@/lib/utils";
+import { relativeTime } from "@/lib/dashboard";
 import { API_ENDPOINTS } from "@/lib/endpoints";
+import { SPRING } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { listNameSchema, type ListNameValues } from "@/schemas/workspace";
 import type { APIResponse } from "@/types/response";
-import type { Shortlist } from "@/types/workspace";
+import type { Shortlist, ShortlistCard, ShortlistsOverview } from "@/types/workspace";
 import { FOLDER_TONES } from "./home/home-cards";
+import { shortlistActivityText } from "./shortlist-parts";
 
 interface NameDialogProps {
   isOpen: boolean;
@@ -70,7 +79,46 @@ export const ShortlistNameDialog = function ({ isOpen, onOpenChange, list }: Nam
   );
 };
 
-const ListCard = function ({ list, index }: { list: Shortlist; index: number }) {
+type Sort = "updated" | "size" | "name";
+
+const SORTS: Record<Sort, (a: ShortlistCard, b: ShortlistCard) => number> = {
+  updated: (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+  size: (a, b) => b.count - a.count,
+  name: (a, b) => a.name.localeCompare(b.name),
+};
+
+const Faces = function ({ list }: { list: ShortlistCard }) {
+  if (!list.faces.length) return <span className="text-muted-foreground text-xs">No candidates yet</span>;
+  const more = list.count - list.faces.length;
+
+  return (
+    <div className="flex items-center">
+      {list.faces.map((face, index) => (
+        <motion.span
+          key={face.public_ref}
+          initial={{ opacity: 0, x: -6 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ ...SPRING, delay: 0.08 + index * 0.04 }}
+          className={cn("rounded-[11px] ring-2 ring-white", index > 0 && "-ml-2")}
+          title={face.unlocked ? (face.name ?? face.public_ref) : `${face.public_ref}, anonymised`}
+        >
+          {face.unlocked ? (
+            <InitialsAvatar name={face.name ?? face.public_ref} src={face.photo_url} size="sm" />
+          ) : (
+            <AnonAvatar className="size-7.5" />
+          )}
+        </motion.span>
+      ))}
+      {more > 0 && (
+        <span className="bg-line-2 text-ink-2 -ml-2 grid h-7.5 min-w-7.5 place-items-center rounded-[9px] px-1.5 text-[11px] font-bold ring-2 ring-white">
+          +{more}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const ListCard = function ({ list, index }: { list: ShortlistCard; index: number }) {
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const remove = useSubmitData<void>({
@@ -111,14 +159,37 @@ const ListCard = function ({ list, index }: { list: Shortlist; index: number }) 
           </Button>
         </div>
       </div>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <Faces list={list} />
+      </div>
+      {!!list.roles.length && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {list.roles.map((role) => (
+            <span
+              key={role.title}
+              className="bg-line-2 text-ink-2 max-w-full truncate rounded-[7px] px-2.25 py-0.75 text-xs font-semibold"
+            >
+              {role.title}
+              {role.count > 1 && <span className="text-muted-foreground"> · {role.count}</span>}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="mt-auto pt-5">
-        <p className="text-muted-foreground mb-1.5 flex justify-between text-xs">
+        <p className="text-muted-foreground mb-1.5 flex justify-between gap-3 text-xs">
           <span>
             <b className="text-ink-2 tabular-nums">{unlocked}</b> of {list.count} unlocked
           </span>
-          <span>Updated {formatDate(list.updated_at)}</span>
+          <span className="truncate">Updated {formatDate(list.updated_at)}</span>
         </p>
         <Meter value={list.count ? (unlocked / list.count) * 100 : 0} label={`${unlocked} of ${list.count} unlocked`} />
+        {list.last_activity && (
+          <p className="text-muted-foreground border-line-2 mt-3.5 flex items-center gap-1.5 border-t pt-3 text-[12px]">
+            <History className="size-3.5 shrink-0" />
+            <span className="truncate">{shortlistActivityText(list.last_activity)}</span>
+            <span className="text-subtle ml-auto shrink-0">{relativeTime(list.last_activity.at)}</span>
+          </p>
+        )}
       </div>
 
       <ShortlistNameDialog isOpen={renaming} onOpenChange={setRenaming} list={list} />
@@ -140,8 +211,23 @@ const ListCard = function ({ list, index }: { list: Shortlist; index: number }) 
 
 export const ShortlistsPage = function () {
   const [creating, setCreating] = useState(false);
-  const { data } = useGetData<APIResponse<Shortlist[]>>({ url: API_ENDPOINTS.client.shortlists, staleTime: 0 });
-  const lists = data?.data;
+  const [typed, setTyped] = useState("");
+  const [sort, setSort] = useState<Sort>("updated");
+  const { data } = useGetData<APIResponse<ShortlistsOverview>>({
+    url: API_ENDPOINTS.client.shortlistsOverview,
+    staleTime: 0,
+  });
+  const overview = data?.data;
+  const lists = overview?.lists;
+  const needle = typed.trim().toLowerCase();
+  const shown = (lists ?? [])
+    .filter(
+      (list) =>
+        !needle ||
+        list.name.toLowerCase().includes(needle) ||
+        list.roles.some((role) => role.title.toLowerCase().includes(needle)),
+    )
+    .sort(SORTS[sort]);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
@@ -159,11 +245,18 @@ export const ShortlistsPage = function () {
         </Button>
       </PageHeader>
 
-      {!lists ? (
-        <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-40 rounded-[18px]" />
-          ))}
+      {!overview || !lists ? (
+        <div className="grid gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <Skeleton key={index} className="h-28 rounded-[18px]" />
+            ))}
+          </div>
+          <div className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+            {Array.from({ length: 3 }, (_, index) => (
+              <Skeleton key={index} className="h-60 rounded-[18px]" />
+            ))}
+          </div>
         </div>
       ) : lists.length === 0 ? (
         <EmptyState
@@ -177,16 +270,74 @@ export const ShortlistsPage = function () {
           }
         />
       ) : (
-        <Stagger
-          step={0.05}
-          className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4"
-        >
-          {lists.map((list, index) => (
-            <StaggerItem key={list.id}>
-              <ListCard list={list} index={index} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <>
+          <Stagger step={0.05} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard label="Shortlists" icon={Folder} value={overview.summary.lists} />
+            <StatCard
+              label="Candidates"
+              icon={Users}
+              tone="info"
+              value={overview.summary.candidates}
+              footer="Counted once across lists"
+            />
+            <StatCard
+              label="Unlocked"
+              icon={LockOpen}
+              tone="violet"
+              value={overview.summary.unlocked}
+              footer={
+                overview.summary.candidates
+                  ? `${Math.round((overview.summary.unlocked / overview.summary.candidates) * 100)}% of candidates`
+                  : undefined
+              }
+            />
+            <StatCard
+              label="Still locked"
+              icon={Lock}
+              tone="amber"
+              value={overview.summary.locked}
+              footer={
+                overview.summary.unavailable ? `${overview.summary.unavailable} no longer live` : "All still live"
+              }
+            />
+          </Stagger>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SearchBox value={typed} onChange={setTyped} placeholder="Search lists or roles" />
+            <AppTabs<Sort>
+              tabs={[
+                { value: "updated", label: "Recent" },
+                { value: "size", label: "Most candidates" },
+                { value: "name", label: "A-Z" },
+              ]}
+              value={sort}
+              onValueChange={setSort}
+            />
+          </div>
+          {shown.length ? (
+            <Stagger
+              key={sort}
+              step={0.04}
+              className="grid [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4"
+            >
+              {shown.map((list) => (
+                <StaggerItem key={list.id}>
+                  <ListCard list={list} index={lists.indexOf(list)} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          ) : (
+            <EmptyState
+              icon={Search}
+              title="No shortlist matches"
+              description={`Nothing called “${typed.trim()}” and no candidates in that role.`}
+              action={
+                <Button variant="secondary" onClick={() => setTyped("")}>
+                  Clear search
+                </Button>
+              }
+            />
+          )}
+        </>
       )}
 
       <ShortlistNameDialog isOpen={creating} onOpenChange={setCreating} />

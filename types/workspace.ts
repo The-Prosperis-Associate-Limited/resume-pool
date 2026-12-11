@@ -34,9 +34,43 @@ export interface ShortlistEntry {
   identity: UnlockIdentity | null;
 }
 
+export type ShortlistShow = "ALL" | "UNLOCKED" | "LOCKED";
+
+export type ShortlistActivityKind = "CREATED" | "RENAMED" | "ADDED" | "REMOVED";
+
+export interface ShortlistActivity {
+  kind: ShortlistActivityKind;
+  actor: string | null;
+  is_you: boolean;
+  public_ref: string | null;
+  name: string | null;
+  detail: string | null;
+  at: string;
+}
+
+export interface ShortlistFace {
+  public_ref: string;
+  unlocked: boolean;
+  name: string | null;
+  photo_url: string | null;
+}
+
+export interface ShortlistCard extends Shortlist {
+  unlocked: number;
+  roles: { title: string; count: number }[];
+  faces: ShortlistFace[];
+  last_activity: ShortlistActivity | null;
+}
+
+export interface ShortlistsOverview {
+  summary: { lists: number; candidates: number; unlocked: number; locked: number; unavailable: number };
+  lists: ShortlistCard[];
+}
+
 export interface ShortlistPage {
   message: string;
   shortlist: Shortlist;
+  counts: Record<ShortlistShow, number> & { unavailable: number };
   data: ShortlistEntry[];
   total: number;
   page: number;
@@ -49,8 +83,22 @@ export interface SavedSearch {
   query: PoolApiQuery;
   alerts_enabled: boolean;
   new_count: number;
+  match_count: number;
+  weekly: { week_start: string; matches: number }[];
+  newest: SavedSearchMatch[];
   last_seen_at: string;
+  last_checked_at: string | null;
   created_at: string;
+}
+
+export interface SavedSearchMatch {
+  public_ref: string;
+  title: string;
+  months_experience: number;
+  location: { state: string | null; city: string | null; open_to_relocate: boolean };
+  listed_at: string | null;
+  is_new: boolean;
+  unlocked: boolean;
 }
 
 export interface TeamMember {

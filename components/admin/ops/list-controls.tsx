@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { fadeUp, SPRING } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+export { COLUMN, DETAIL_GRID, DetailHero } from "@/components/shared/detail-hero";
 export { PageHeader } from "@/components/shared/page-header";
+export { SearchBox } from "@/components/shared/search-box";
 
 export const BackLink = function ({ href, label }: { href: string; label: string }) {
   return (
@@ -39,29 +41,6 @@ export const useDebouncedSearch = function (onSettle: () => void) {
   }, [typed]);
 
   return { typed, setTyped, search };
-};
-
-export const SearchBox = function ({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  return (
-    <label className="focus-within:border-primary focus-within:ring-primary/15 flex h-10.5 w-full items-center gap-2 rounded-[11px] border bg-white px-3 shadow-xs transition-[border-color,box-shadow] focus-within:ring-3 sm:w-72">
-      <Search className="text-subtle size-4" />
-      <input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-      />
-    </label>
-  );
 };
 
 export const FilterChips = function <T extends string>({
@@ -157,56 +136,3 @@ export const ListCard = function ({ children, className }: { children: React.Rea
 };
 
 export const LIST_ROW = "hover:bg-page flex items-center gap-3 px-4 py-3 transition-colors sm:px-5";
-
-export const DetailHero = function ({
-  avatar,
-  title,
-  badge,
-  sub,
-  facts,
-}: {
-  avatar: React.ReactNode;
-  title: React.ReactNode;
-  badge?: React.ReactNode;
-  sub?: React.ReactNode;
-  facts: [string, React.ReactNode][];
-}) {
-  return (
-    <motion.section
-      variants={fadeUp}
-      initial="hidden"
-      animate="show"
-      className="bg-card overflow-hidden rounded-[22px] border shadow-sm"
-    >
-      <div className="from-brand-50 flex items-center gap-3.5 bg-linear-to-br to-white p-4 sm:p-6">
-        {avatar}
-        <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xl font-extrabold tracking-[-0.03em] sm:text-2xl">
-            <span className="min-w-0 break-words">{title}</span>
-            {badge}
-          </h1>
-          {sub && <p className="text-muted-foreground mt-0.5 text-[13px] break-words">{sub}</p>}
-        </div>
-      </div>
-      <dl className="grid grid-cols-2 border-t sm:grid-cols-4">
-        {facts.map(([label, value], index) => (
-          <div
-            key={label}
-            className={cn(
-              "border-line-2 px-4 py-3 sm:px-6",
-              index % 2 === 1 && "border-l",
-              index >= 2 && "max-sm:border-t",
-              index > 0 && "sm:border-l",
-            )}
-          >
-            <dt className="text-muted-foreground text-[11.5px] font-semibold">{label}</dt>
-            <dd className="mt-0.5 truncate text-sm font-bold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </motion.section>
-  );
-};
-
-export const DETAIL_GRID = "grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]";
-export const COLUMN = "grid grid-cols-[minmax(0,1fr)] content-start gap-5";

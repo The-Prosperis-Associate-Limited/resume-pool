@@ -57,12 +57,15 @@ export const PoolSearch = function () {
   const [picked, setPicked] = useState<string | null>(null);
   const paneShown = useMediaQuery("(min-width: 1024px)");
   const inWorkspace = pathname.startsWith("/dashboard");
+  const savedId = inWorkspace ? params.get("saved") : null;
 
   const update = (next: Partial<PoolQuery>) => {
     const merged = { ...query, ...next };
     if (next.q !== undefined) setKeywords(next.q);
     if (next.location !== undefined) setPlace(next.location);
-    const search = writePoolQuery(merged);
+    const nextParams = new URLSearchParams(writePoolQuery(merged));
+    if (savedId) nextParams.set("saved", savedId);
+    const search = nextParams.toString();
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
 
@@ -197,7 +200,7 @@ export const PoolSearch = function () {
               )}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {inWorkspace && <SaveSearchButton query={query} />}
+              {inWorkspace && <SaveSearchButton query={query} savedId={savedId} />}
               <Button variant="outline" size="sm" className="xl:hidden" onClick={() => setFiltersOpen(true)}>
                 <SlidersHorizontal /> Filters{chips.length ? ` (${chips.length})` : ""}
               </Button>
