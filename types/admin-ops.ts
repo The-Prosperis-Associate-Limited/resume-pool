@@ -236,7 +236,58 @@ export interface AdminClientItem {
   last_login: string;
   joined_at: string;
   company_role: CompanyRole;
-  company: { id: string; name: string; verified_at: string | null; suspended_at: string | null } | null;
+  company: {
+    id: string;
+    name: string;
+    verified_at: string | null;
+    suspended_at: string | null;
+    plan: { name: string; code: PlanCode } | null;
+  } | null;
+  unlocks: number;
+  unlocks_30d: number;
+}
+
+export type AdminClientShow = "all" | "active" | "idle" | "unverified" | "no_company" | "suspended";
+export type AdminClientSort = "newest" | "last_in" | "unlocks";
+
+export interface AdminClientSummary {
+  counts: {
+    total: number;
+    owners: number;
+    members: number;
+    active: number;
+    active_week: number;
+    idle: number;
+    unverified: number;
+    no_company: number;
+    google: number;
+    suspended: number;
+  };
+  active_days: number;
+  weekly: { week_start: string; joined: number }[];
+  top_unlockers: {
+    id: string;
+    name: string | null;
+    email: string;
+    company: { id: string; name: string } | null;
+    unlocks: number;
+  }[];
+}
+
+export interface AdminClientDetail {
+  client: Omit<AdminClientItem, "company" | "unlocks" | "unlocks_30d">;
+  company: {
+    id: string;
+    name: string;
+    verified_at: string | null;
+    verified_domain: string | null;
+    suspended_at: string | null;
+    members: number;
+    plan: { subscription_id: string; name: string; code: PlanCode; ends_at: string | null } | null;
+  } | null;
+  totals: { unlocks: number; saved_searches: number; shortlisted: number; messages: number; notes: number };
+  weekly: { week_start: string; unlocks: number }[];
+  recent_unlocks: { id: string; at: string; candidate: { public_ref: string; headline: string | null } | null }[];
 }
 
 export interface AdminPlan {

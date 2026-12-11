@@ -176,6 +176,7 @@ export const API_ENDPOINTS = {
     candidate: (ref: string) => `/admin/candidates/${ref}`,
     moderateCandidate: (ref: string) => `/admin/candidates/${ref}/moderate`,
     clients: "/admin/clients",
+    clientsSummary: "/admin/clients/summary",
     client: (id: string) => `/admin/clients/${id}`,
     erasures: "/admin/erasures",
     plans: "/admin/plans",
