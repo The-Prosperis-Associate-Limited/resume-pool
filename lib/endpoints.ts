@@ -153,6 +153,7 @@ export const API_ENDPOINTS = {
     confirmPayment: (id: string) => `/admin/payments/${id}/confirm`,
     rejectPayment: (id: string) => `/admin/payments/${id}/reject`,
     subscriptions: "/admin/subscriptions",
+    subscriptionsSummary: "/admin/subscriptions/summary",
     subscription: (reference: string) => `/admin/subscriptions/${reference}`,
     attachReceipt: (reference: string) => `/admin/subscriptions/${reference}/receipts`,
     extendSubscription: (reference: string) => `/admin/subscriptions/${reference}/extend`,

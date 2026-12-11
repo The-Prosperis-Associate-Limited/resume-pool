@@ -247,6 +247,25 @@ export interface AdminSubscriptionDetail {
     refunded_at: string | null;
     suspended_reason: string | null;
   };
+  usage: {
+    unlocks: number;
+    candidates: number;
+    days_total: number | null;
+    days_used: number | null;
+    per_day: number | null;
+    weekly: { week_start: string; count: number }[];
+    members: { name: string; count: number }[];
+  };
+  other_orders: {
+    reference: string;
+    status: SubscriptionStatus;
+    plan_name: string;
+    billing_period: BillingPeriod;
+    amount: number;
+    starts_at: string | null;
+    ends_at: string | null;
+    created_at: string;
+  }[];
   adjustments: {
     id: string;
     kind: AdjustmentKind;
@@ -280,8 +299,58 @@ export interface AdminSubscriptionListItem {
   status: SubscriptionStatus;
   company: { id: string; name: string };
   plan_name: string;
+  billing_period: BillingPeriod;
+  is_upgrade: boolean;
+  daily_unlocks: number;
+  seats: number;
   amount: number;
   starts_at: string | null;
   ends_at: string | null;
   created_at: string;
+  unlocks: number;
+  receipts: number;
+  days_left: number | null;
+}
+
+export type AdminSubscriptionShow = "ending" | "upgrades";
+export type AdminSubscriptionSort = "newest" | "ending" | "amount";
+
+export interface AdminSubscriptionSummary {
+  counts: {
+    all: number;
+    awaiting_payment: number;
+    payment_review: number;
+    active: number;
+    expired: number;
+    cancelled: number;
+    suspended: number;
+    refunded: number;
+    live: number;
+    ending: number;
+    upgrades: number;
+  };
+  soon_days: number;
+  recent_days: number;
+  confirmed_30d: { count: number; amount: number };
+  refunded_30d: number;
+  plan_mix: { name: string; count: number }[];
+  period_mix: { name: BillingPeriod; count: number }[];
+  ending: {
+    reference: string;
+    plan_name: string;
+    company: string;
+    ends_at: string;
+    renewal: "booked" | "waiting" | null;
+  }[];
+  adjustments: {
+    id: string;
+    kind: AdjustmentKind;
+    days: number | null;
+    amount: number | null;
+    reference: string;
+    company: string;
+    by: string | null;
+    at: string;
+  }[];
+  weekly: { week_start: string; ordered: number; confirmed: number }[];
 }
