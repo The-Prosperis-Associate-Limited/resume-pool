@@ -129,7 +129,7 @@ export const HeroStage = function ({ pool }: { pool: PublicPool | null }) {
       >
         <p className="text-brand-200 flex justify-between text-[11px] font-bold">
           <span>Silver plan</span>
-          <span className="font-medium">Resets at midnight</span>
+          <span className="font-medium">Resets 12:00 AM Lagos time</span>
         </p>
         <p className="mt-2 flex items-baseline gap-1.5">
           <motion.b

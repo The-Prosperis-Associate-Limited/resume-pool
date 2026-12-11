@@ -15,6 +15,7 @@ import { API_ENDPOINTS } from "@/lib/endpoints";
 import { AVAILABILITY_LABELS, formatNaira, formatYears, JOB_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/onboarding";
 import type { ReviewDetail } from "@/types/admin";
 import type { APIResponse } from "@/types/response";
+import { DriverNotice } from "./driver-notice";
 import { ProfilePaper } from "./profile-paper";
 import { ReviewDecision } from "./review-decision";
 import { ReviewFacts } from "./review-facts";
@@ -74,6 +75,9 @@ export const ReviewWorkspace = function ({ profileId }: { profileId: string }) {
           </span>
         </div>
         <div className="px-2.5 pt-4 pb-8 sm:px-5 sm:pt-6 sm:pb-10">
+          <div className="mx-auto max-w-190">
+            <DriverNotice detail={detail} allowed={canWrite(user, "candidates")} />
+          </div>
           <Swap swapKey={view}>
             {view === "cv" ? (
               detail.profile.cv ? (

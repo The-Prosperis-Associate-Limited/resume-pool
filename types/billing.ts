@@ -5,6 +5,8 @@ import type { Availability, CvFileMeta, JobType, LanguageLevel, WorkMode } from 
 
 export type PlanCode = "BASIC" | "BRONZE" | "SILVER" | "GOLD";
 
+export type BillingPeriod = "DAILY" | "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
+
 export type SubscriptionStatus =
   "AWAITING_PAYMENT" | "PAYMENT_REVIEW" | "ACTIVE" | "EXPIRED" | "CANCELLED" | "SUSPENDED" | "REFUNDED";
 
@@ -24,6 +26,7 @@ export interface Plan {
   trial_days: number;
   trial_unlocks: number;
   available: boolean;
+  periods: { period: BillingPeriod; price: number }[];
 }
 
 export interface Payment {
@@ -47,6 +50,8 @@ export interface Subscription {
   amount: number;
   currency: string;
   period_months: number;
+  billing_period: BillingPeriod;
+  is_upgrade: boolean;
   starts_at: string | null;
   ends_at: string | null;
   created_at: string;
@@ -72,6 +77,7 @@ export interface PaymentAccount {
 }
 
 export interface BillingOverview {
+  upgrade: { until: string; quotes: { plan_code: PlanCode; period: BillingPeriod; amount: number }[] } | null;
   company: { name: string; verified: boolean; verified_email: string | null };
   current: Subscription | null;
   queued: Subscription | null;
@@ -183,7 +189,15 @@ export interface AdminPaymentItem {
   waiting_hours: number;
   submitted_by: { name: string | null; email: string } | null;
   company: { id: string; name: string; verified_email: string | null };
-  subscription: { reference: string; status: SubscriptionStatus; plan_name: string; amount: number; currency: string };
+  subscription: {
+    reference: string;
+    status: SubscriptionStatus;
+    plan_name: string;
+    billing_period: BillingPeriod;
+    is_upgrade: boolean;
+    amount: number;
+    currency: string;
+  };
 }
 
 export interface AdminPaymentSummary {
@@ -203,6 +217,8 @@ export interface AdminSubscriptionDetail {
     amount: number;
     currency: string;
     period_months: number;
+    billing_period: BillingPeriod;
+    is_upgrade: boolean;
     starts_at: string | null;
     ends_at: string | null;
     created_at: string;

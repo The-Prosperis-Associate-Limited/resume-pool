@@ -128,7 +128,7 @@ export const UnlockWall = function ({ publicRef, title, onUnlocked }: UnlockProp
     gate.state === "ready"
       ? `Uses 1 of your ${gate.quota.left} unlock${gate.quota.left === 1 ? "" : "s"} left today.`
       : gate.state === "exhausted"
-        ? "You've used today's unlocks. They reset at midnight."
+        ? "You've used today's unlocks. They reset at 12:00 AM Lagos time."
         : gate.state === "guest"
           ? "Create a free company account to subscribe and unlock CVs. Browsing stays free."
           : gate.state === "no-plan"

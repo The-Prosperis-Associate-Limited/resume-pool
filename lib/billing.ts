@@ -1,4 +1,14 @@
-import type { PaymentStatus, SubscriptionStatus } from "@/types/billing";
+import type { BillingPeriod, PaymentStatus, SubscriptionStatus } from "@/types/billing";
+
+export const PERIODS: { value: BillingPeriod; label: string; per: string; long: boolean }[] = [
+  { value: "DAILY", label: "Daily", per: "day", long: false },
+  { value: "WEEKLY", label: "Weekly", per: "week", long: false },
+  { value: "MONTHLY", label: "Monthly", per: "month", long: false },
+  { value: "QUARTERLY", label: "Quarterly", per: "quarter", long: true },
+  { value: "YEARLY", label: "Yearly", per: "year", long: true },
+];
+
+export const periodOf = (value: BillingPeriod) => PERIODS.find((period) => period.value === value) ?? PERIODS[2];
 
 export const RECEIPT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
@@ -48,14 +58,12 @@ export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; box: string;
 
 export const unlocksLeftLabel = (left: number) => `${left} unlock${left === 1 ? "" : "s"} left today`;
 
+// The exact time unused unlocks expire, always in Nigerian time.
 export const resetLabel = (iso: string) => {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
     minute: "2-digit",
-    hourCycle: "h23",
     timeZone: "Africa/Lagos",
-  }).formatToParts(new Date(iso));
-  const hour = parts.find((part) => part.type === "hour")?.value;
-  const minute = parts.find((part) => part.type === "minute")?.value;
-  return hour === "00" && minute === "00" ? "Midnight" : `${hour}:${minute}`;
+  }).format(new Date(iso));
+  return `${time} Lagos time`;
 };

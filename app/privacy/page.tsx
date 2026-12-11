@@ -110,6 +110,10 @@ const SECTIONS: LegalSection[] = [
     body: (
       <ul>
         <li>Your account and profile, until you delete them.</li>
+        <li>
+          Receipts, payment records and other records we keep after an account closes are retained for five years, then
+          deleted, in line with our obligations under the Nigeria Data Protection Act 2023.
+        </li>
         <li>Accounts that never verify their email are deleted after 30 days.</li>
         <li>
           A candidate inactive for 60 days is asked whether they are still looking; with no answer in 14 more days, the
@@ -117,7 +121,7 @@ const SECTIONS: LegalSection[] = [
         </li>
         <li>
           Payment records (subscriptions and receipts) are kept as financial records after a client account is deleted,
-          without the person&apos;s name. [Retention period to be confirmed.]
+          without the person&apos;s name.
         </li>
         <li>
           When an account is deleted we keep a short log entry (the candidate reference or company name, the date and
@@ -175,8 +179,11 @@ const SECTIONS: LegalSection[] = [
     title: "Cookies",
     body: (
       <p>
-        We use only the cookies that keep you signed in, plus a note in your browser of whether you chose &quot;Remember
-        me&quot;. There are no advertising or analytics cookies.
+        We use cookies that keep you signed in, plus a note in your browser of whether you chose &quot;Remember
+        me&quot;. We may also use analytics cookies to understand how CVplace is used, and advertising cookies to show
+        and measure ads, whether ours, sold directly to advertisers or served by third-party advertising networks. Those
+        networks may set their own cookies under their own policies. Where the law requires your consent for these
+        cookies, we will ask for it first, and you can refuse them or remove them in your browser settings.
       </p>
     ),
   },

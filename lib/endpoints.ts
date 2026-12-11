@@ -174,6 +174,7 @@ export const API_ENDPOINTS = {
     candidates: "/admin/candidates",
     candidatesSummary: "/admin/candidates/summary",
     candidate: (ref: string) => `/admin/candidates/${ref}`,
+    redirectDriver: (ref: string) => `/admin/candidates/${ref}/redirect-driver`,
     moderateCandidate: (ref: string) => `/admin/candidates/${ref}/moderate`,
     clients: "/admin/clients",
     clientsSummary: "/admin/clients/summary",

@@ -18,7 +18,7 @@ export const SubscriptionFacts = function ({ detail }: { detail: AdminSubscripti
     ],
     [
       "Plan",
-      `${subscription.plan_name} · ${subscription.daily_unlocks}/day · ${subscription.seats} seat${subscription.seats === 1 ? "" : "s"}`,
+      `${subscription.plan_name} ${subscription.is_upgrade ? "upgrade" : subscription.billing_period.toLowerCase()} · ${subscription.daily_unlocks}/day · ${subscription.seats} seat${subscription.seats === 1 ? "" : "s"}`,
     ],
     [
       "Amount due",

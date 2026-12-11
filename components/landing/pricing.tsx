@@ -1,8 +1,15 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, Clock, LockOpen, Users } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { PeriodPicker } from "@/components/billing/period-picker";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/motion-primitives";
-import { formatNairaFull, PAYMENT_TURNAROUND } from "@/lib/billing";
+import { formatNairaFull, PAYMENT_TURNAROUND, periodOf } from "@/lib/billing";
 import { cn } from "@/lib/utils";
+import { fetchPublicPlans } from "@/lib/public-plans";
+import type { BillingPeriod } from "@/types/billing";
 import type { PublicPlan } from "@/types/public";
 import { PlanCta } from "./plan-cta";
 import { SectionHead } from "./section-head";
@@ -16,7 +23,17 @@ const INCLUDED = [
   "Unlocked CVs stay readable after your plan ends",
 ];
 
-export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
+export const Pricing = function ({ plans: rendered }: { plans: PublicPlan[] | null }) {
+  const [period, setPeriod] = useState<BillingPeriod>("MONTHLY");
+  // A sleeping API can miss the server render, so the browser keeps asking until the plans arrive.
+  const { data, isError } = useQuery({
+    queryKey: ["public-plans"],
+    queryFn: fetchPublicPlans,
+    enabled: !rendered?.length,
+    retry: 8,
+    retryDelay: (attempt) => Math.min(2000 * (attempt + 1), 10_000),
+  });
+  const plans = rendered?.length ? rendered : (data ?? null);
   const top = plans?.reduce<PublicPlan | null>(
     (best, plan) => (plan.price !== null && (!best || (best.price ?? 0) < plan.price) ? plan : best),
     null,
@@ -28,13 +45,20 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
         <SectionHead
           kicker="Pricing"
           title="Pay for the CVs you open"
-          lead="Free for candidates. Companies subscribe monthly for a daily unlock allowance shared by the whole team."
+          lead="Free for candidates. Companies subscribe for a daily unlock allowance shared by the whole team."
         />
+
+        {plans && plans.length > 0 && (
+          <div className="mb-6 flex justify-center empty:hidden">
+            <PeriodPicker plans={plans} value={period} onChange={setPeriod} />
+          </div>
+        )}
 
         {plans && plans.length > 0 ? (
           <Stagger inView step={0.07} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => {
               const dark = plan.code === top?.code;
+              const price = plan.periods?.find((entry) => entry.period === period)?.price ?? null;
               return (
                 <StaggerItem
                   key={plan.code}
@@ -50,7 +74,7 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                     {plan.seats === 1 ? "For one recruiter" : `For a team of up to ${plan.seats}`}
                   </p>
                   <p className="mt-5">
-                    {plan.price === null ? (
+                    {price === null ? (
                       <span
                         className={cn("text-2xl font-extrabold", dark ? "text-brand-100" : "text-muted-foreground")}
                       >
@@ -59,7 +83,7 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                     ) : (
                       <>
                         <span className="text-[30px] font-extrabold tracking-[-0.04em] tabular-nums">
-                          {formatNairaFull(plan.price)}
+                          {formatNairaFull(price)}
                         </span>
                         <span
                           className={cn(
@@ -68,11 +92,16 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                           )}
                         >
                           {" "}
-                          / month
+                          / {periodOf(period).per}
                         </span>
                       </>
                     )}
                   </p>
+                  {periodOf(period).long && price !== null && plan.discount_percent > 0 && (
+                    <p className={cn("mt-1 text-xs font-bold", dark ? "text-brand-300" : "text-success")}>
+                      {plan.discount_percent}% less than paying monthly
+                    </p>
+                  )}
                   <ul
                     className={cn(
                       "mt-5 mb-6 grid gap-2.5 text-[13.5px] [&_li]:flex [&_li]:items-center [&_li]:gap-2.25 [&_svg]:size-4 [&_svg]:shrink-0",
@@ -89,7 +118,7 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
                       <Users /> {plan.seats} team seat{plan.seats === 1 ? "" : "s"}
                     </li>
                     <li>
-                      <Clock /> Unused unlocks reset at midnight
+                      <Clock /> Unused unlocks expire 12:00 AM Lagos time
                     </li>
                   </ul>
                   <PlanCta plan={plan} dark={dark} />
@@ -99,9 +128,13 @@ export const Pricing = function ({ plans }: { plans: PublicPlan[] | null }) {
           </Stagger>
         ) : (
           <div className="mx-auto max-w-xl rounded-[22px] border bg-white p-8 text-center">
-            <p className="font-bold">Plans are loading slowly right now.</p>
+            <p className="font-bold" role="status">
+              {isError ? "We couldn't load the plans." : "Loading plans…"}
+            </p>
             <p className="text-muted-foreground mt-1 text-sm">
-              Create a company account to see every plan and its price, or try again in a minute.
+              {isError
+                ? "Refresh the page in a minute, or create a company account to see every plan."
+                : "This can take a few seconds."}
             </p>
             <Link href="/auth/signup?role=client" className="text-primary mt-4 inline-block text-sm font-bold">
               Create a company account

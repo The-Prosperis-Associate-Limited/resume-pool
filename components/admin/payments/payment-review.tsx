@@ -13,7 +13,7 @@ import { useGetData } from "@/hooks/use-get-data";
 import { useSession } from "@/hooks/use-session";
 import { useSubmitData } from "@/hooks/use-submit-data";
 import { canWrite } from "@/lib/admin-ops";
-import { formatNairaFull, PAYMENT_STATUS } from "@/lib/billing";
+import { PAYMENT_STATUS, formatNairaFull, periodOf } from "@/lib/billing";
 import { API_ENDPOINTS } from "@/lib/endpoints";
 import type { AdminPaymentDetail } from "@/types/billing";
 import type { APIResponse } from "@/types/response";
@@ -153,9 +153,11 @@ export const PaymentReview = function ({ paymentId }: { paymentId: string }) {
         onOpenChange={setConfirming}
         title={`Confirm ${formatNairaFull(subscription.amount)} from ${detail.company.name}?`}
         description={
-          detail.company.current_plan && detail.company.current_plan.plan_name === subscription.plan_name
-            ? "This is a renewal, so it starts when the current period ends. The client is notified and emailed."
-            : "The plan starts now and runs for a month. Any other current plan ends. The client is notified and emailed."
+          subscription.is_upgrade
+            ? "This is an upgrade paid at the difference. It starts now and keeps the current plan's end date. The client is notified and emailed."
+            : detail.company.current_plan && detail.company.current_plan.plan_name === subscription.plan_name
+              ? "This is a renewal, so it starts when the current period ends. The client is notified and emailed."
+              : `The plan starts now and runs for a ${periodOf(subscription.billing_period).per}. Any other current plan ends. The client is notified and emailed.`
         }
         confirmLabel="Confirm payment"
         icon={BadgeCheck}

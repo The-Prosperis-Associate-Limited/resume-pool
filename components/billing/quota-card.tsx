@@ -39,7 +39,7 @@ export const QuotaCard = function ({ onNavigate }: { onNavigate?: () => void }) 
         <>
           <p className="text-brand-200 flex items-baseline justify-between gap-2 text-xs">
             <b>{summary.plan_name} plan</b>
-            <span>Resets {resetLabel(quota.resets_at).replace("Midnight", "at midnight")}</span>
+            <span>Resets at {resetLabel(quota.resets_at)}</span>
           </p>
           <p className="mt-3 flex items-baseline gap-1.5">
             <motion.b

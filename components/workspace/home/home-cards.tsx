@@ -30,7 +30,7 @@ import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatNairaFull } from "@/lib/billing";
+import { formatDate, formatNairaFull, periodOf } from "@/lib/billing";
 import { formatCount, relativeTime } from "@/lib/dashboard";
 import { SPRING } from "@/lib/motion";
 import { formatNaira, formatYears } from "@/lib/onboarding";
@@ -624,7 +624,7 @@ export const PlanCard = function ({
           <b className="block">{current.plan_name} plan</b>
           <span className="text-muted-foreground text-xs">
             {formatNairaFull(current.amount)}
-            {current.period_months === 1 ? " / month" : ` / ${current.period_months} months`}
+            {current.is_upgrade ? " upgrade" : ` / ${periodOf(current.billing_period).per}`}
             {current.ends_at ? ` · ends ${formatDate(current.ends_at, false)}` : ""}
           </span>
         </div>
