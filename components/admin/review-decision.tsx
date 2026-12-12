@@ -67,7 +67,7 @@ const typing = (target: EventTarget | null) =>
 
 export const ReviewDecision = function ({ profileId, detail, readOnly, facts }: Props) {
   const router = useRouter();
-  const { afterDecision } = useReviewQueue();
+  const { afterDecision, markDecided } = useReviewQueue();
   const first = detail.profile.personal.first_name ?? "the candidate";
   const hasPhoto = !!detail.profile.personal.photo_url;
   const [checks, setChecks] = useState<Record<ChecklistKey, Check>>(() => ({
@@ -111,6 +111,7 @@ export const ReviewDecision = function ({ profileId, detail, readOnly, facts }: 
         : `Sent back to ${first} with ${reasons.length} reason${reasons.length === 1 ? "" : "s"}.`,
     onSuccess: () => {
       setConfirming(false);
+      if (detail.review) markDecided(detail.review.id);
       router.push(next.current);
     },
   });

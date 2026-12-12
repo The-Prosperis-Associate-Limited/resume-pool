@@ -34,6 +34,8 @@ export const PdfThumb = function ({ data, title, className }: Props) {
 
     return () => {
       cancelled = true;
+      setPdf(null);
+      setDrawn(false);
       void doc?.loadingTask.destroy();
     };
   }, [data]);
@@ -51,15 +53,18 @@ export const PdfThumb = function ({ data, title, className }: Props) {
     let cancelled = false;
     let task: { cancel: () => void; promise: Promise<void> } | null = null;
 
-    void pdf.getPage(1).then((page) => {
-      if (cancelled || !canvas.current) return;
-      const base = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: (width / base.width) * (window.devicePixelRatio || 1) });
-      canvas.current.width = Math.floor(viewport.width);
-      canvas.current.height = Math.floor(viewport.height);
-      task = page.render({ canvas: canvas.current, viewport });
-      task.promise.then(() => !cancelled && setDrawn(true)).catch(() => undefined);
-    });
+    void Promise.resolve()
+      .then(() => pdf.getPage(1))
+      .then((page) => {
+        if (cancelled || !canvas.current) return;
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: (width / base.width) * (window.devicePixelRatio || 1) });
+        canvas.current.width = Math.floor(viewport.width);
+        canvas.current.height = Math.floor(viewport.height);
+        task = page.render({ canvas: canvas.current, viewport });
+        task.promise.then(() => !cancelled && setDrawn(true)).catch(() => undefined);
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;

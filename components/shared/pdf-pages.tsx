@@ -42,18 +42,22 @@ const Sheet = function ({
     let cancelled = false;
     let task: { cancel: () => void; promise: Promise<void> } | null = null;
 
-    void pdf.getPage(number).then((page) => {
-      if (cancelled || !canvas.current) return;
-      const base = page.getViewport({ scale: 1 });
-      const dpr = window.devicePixelRatio || 1;
-      const viewport = page.getViewport({ scale: (width / base.width) * dpr });
+    // getPage throws synchronously once the document is destroyed, which would reach the error boundary.
+    void Promise.resolve()
+      .then(() => pdf.getPage(number))
+      .then((page) => {
+        if (cancelled || !canvas.current) return;
+        const base = page.getViewport({ scale: 1 });
+        const dpr = window.devicePixelRatio || 1;
+        const viewport = page.getViewport({ scale: (width / base.width) * dpr });
 
-      setRatio(base.height / base.width);
-      canvas.current.width = Math.floor(viewport.width);
-      canvas.current.height = Math.floor(viewport.height);
-      task = page.render({ canvas: canvas.current, viewport });
-      task.promise.catch(() => undefined);
-    });
+        setRatio(base.height / base.width);
+        canvas.current.width = Math.floor(viewport.width);
+        canvas.current.height = Math.floor(viewport.height);
+        task = page.render({ canvas: canvas.current, viewport });
+        task.promise.catch(() => undefined);
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
@@ -93,6 +97,7 @@ export const PdfPages = function ({ data, title, className }: Props) {
 
     return () => {
       cancelled = true;
+      setPdf(null);
       void doc?.loadingTask.destroy();
     };
   }, [data]);

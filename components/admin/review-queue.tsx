@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppTabs } from "@/components/shared/app-tabs";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,6 +43,7 @@ interface QueueState {
   searching: boolean;
   neighbour: (profileId: string, step: 1 | -1) => ReviewQueueItem | undefined;
   afterDecision: (profileId: string) => string;
+  markDecided: (reviewId: string) => void;
 }
 
 const QueueContext = createContext<QueueState | null>(null);
@@ -57,6 +58,7 @@ export const ReviewQueueProvider = function ({ children }: { children: React.Rea
   const [kind, setKind] = useState<QueueFilter>("ALL");
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
+  const [decided, setDecided] = useState<string[]>([]);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(typed.trim()), 300);
@@ -68,7 +70,7 @@ export const ReviewQueueProvider = function ({ children }: { children: React.Rea
     staleTime: 15 * 1000,
     keepPrevious: true,
   });
-  const items = data?.data;
+  const items = useMemo(() => data?.data?.filter((item) => !decided.includes(item.review_id)), [data, decided]);
 
   const neighbour = (profileId: string, step: 1 | -1) => {
     if (!items) return undefined;
@@ -93,6 +95,7 @@ export const ReviewQueueProvider = function ({ children }: { children: React.Rea
         searching: !!search || kind !== "ALL",
         neighbour,
         afterDecision,
+        markDecided: (reviewId) => setDecided((current) => [...current, reviewId]),
       }}
     >
       {children}
