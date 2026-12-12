@@ -7,10 +7,10 @@ import { useState } from "react";
 
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppDialog } from "@/components/shared/app-dialog";
+import { CvSheetSkeleton } from "@/components/shared/cv-sheet-skeleton";
 import { PdfPages } from "@/components/shared/pdf-pages";
 import { PdfThumb } from "@/components/shared/pdf-thumb";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import api from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/endpoints";
@@ -170,7 +170,9 @@ const PreviewDialog = function ({
           className="h-[66dvh] rounded-xl"
         />
       ) : (
-        <Skeleton className="h-[66dvh] rounded-xl" />
+        <div className="bg-page grid h-[66dvh] place-items-center rounded-xl p-6">
+          <CvSheetSkeleton className="h-full w-auto rounded-lg shadow-sm" />
+        </div>
       )}
     </AppDialog>
   );

@@ -2,8 +2,8 @@
 
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
+import { CvSheetSkeleton } from "@/components/shared/cv-sheet-skeleton";
 import { loadPdf } from "@/components/shared/pdf-pages";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -78,7 +78,7 @@ export const PdfThumb = function ({ data, title, className }: Props) {
           drawn ? "opacity-100" : "opacity-0",
         )}
       />
-      {!drawn && <Skeleton className="absolute inset-0 rounded-none" />}
+      {!drawn && <CvSheetSkeleton className="absolute inset-0" />}
     </div>
   );
 };
