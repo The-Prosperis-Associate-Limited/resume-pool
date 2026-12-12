@@ -3,7 +3,7 @@
 import { CheckCircle2, Eye, Info, LayoutTemplate, Upload, Wand2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CvAssistPanel } from "@/components/onboarding/cv-assist-panel";
 import { CvTemplatePicker } from "@/components/onboarding/cv-template-picker";
@@ -32,6 +32,13 @@ const TIPS = [
   { ok: false, text: "Replacing your CV later sends your profile back for review" },
 ];
 
+// Previews are keyed on the profile's content, so they redraw after an edit and not after every refetch.
+const profileVersion = (value: unknown) => {
+  let hash = 5381;
+  for (const char of JSON.stringify(value)) hash = ((hash << 5) + hash + char.charCodeAt(0)) | 0;
+  return (hash >>> 0).toString(36);
+};
+
 const FILE_LABEL: Record<string, string> = { "application/pdf": "PDF", "application/msword": "DOC" };
 
 export default function CvStepPage() {
@@ -46,11 +53,13 @@ export default function CvStepPage() {
   const [picked, setPicked] = useState<CvTemplate | null>(null);
   const recommended = aiPick ?? data?.profile.cv_recommendation ?? { template: "PROFESSIONAL" as const, reason: "" };
   const template = picked ?? cv?.template ?? recommended.template;
+  const [photoChoice, setPhotoChoice] = useState<boolean | null>(null);
+  const photo = photoChoice ?? data?.profile.cv_photo ?? true;
+  const version = useMemo(() => (data ? profileVersion({ ...data.profile, cv: null }) : ""), [data]);
 
   const upload = useSubmitData<FormData>({ url: API_ENDPOINTS.candidate.cv, onSuccessMessage: "CV uploaded" });
-  const build = useSubmitData<CvTemplate>({
+  const build = useSubmitData<{ template: CvTemplate; photo: boolean }>({
     url: API_ENDPOINTS.candidate.buildCv,
-    getBody: (chosenTemplate) => ({ template: chosenTemplate }),
     onSuccessMessage: "Your CV is ready",
   });
 
@@ -126,13 +135,21 @@ export default function CvStepPage() {
                   </p>
                 </div>
               </div>
-              <CvTemplatePicker value={template} recommended={recommended} onChange={setPicked} />
+              <CvTemplatePicker
+                value={template}
+                recommended={recommended}
+                onChange={setPicked}
+                photo={photo}
+                hasPhoto={Boolean(data?.profile.personal.photo_url)}
+                onPhotoChange={setPhotoChoice}
+                version={version}
+              />
               <Button
                 type="button"
                 size="lg"
                 className="mt-4"
                 isLoading={build.isPending}
-                onClick={() => build.mutate(template)}
+                onClick={() => build.mutate({ template, photo })}
               >
                 <Wand2 /> {cv?.source === "BUILT" ? "Rebuild my CV" : "Build my CV"}
               </Button>

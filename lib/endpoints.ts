@@ -104,6 +104,8 @@ export const API_ENDPOINTS = {
     cvAssist: "/candidate/onboarding/cv/assist",
     cvFile: "/candidate/onboarding/cv/file",
     cvHtml: "/candidate/onboarding/cv/html",
+    cvPreview: (template: string, photo: boolean) =>
+      `/candidate/onboarding/cv/preview?template=${template}&photo=${photo ? 1 : 0}`,
     submit: "/candidate/onboarding/submit",
     driverCheck: "/candidate/onboarding/driver-check",
     driverDecline: "/candidate/onboarding/driver-check/decline",

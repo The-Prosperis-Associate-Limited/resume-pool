@@ -7,7 +7,7 @@ export type WorkMode = "ONSITE" | "HYBRID" | "REMOTE";
 export type Availability = "IMMEDIATELY" | "TWO_WEEKS" | "ONE_MONTH" | "TWO_MONTHS" | "THREE_MONTHS";
 export type LanguageLevel = "BASIC" | "CONVERSATIONAL" | "FLUENT" | "NATIVE";
 export type CvSource = "UPLOADED" | "BUILT";
-export type CvTemplate = "PROFESSIONAL" | "SKILLS_FIRST" | "GRADUATE";
+export type CvTemplate = "PROFESSIONAL" | "MODERN" | "SKILLS_FIRST" | "GRADUATE" | "EXECUTIVE" | "COMPACT";
 
 export interface CvAssistSuggestions {
   model: string;
@@ -84,6 +84,7 @@ export interface OwnProfile {
   };
   cv: (CvFileMeta & { download_url: string; template: CvTemplate | null }) | null;
   cv_recommendation: { template: CvTemplate; reason: string };
+  cv_photo: boolean;
   privacy: { hidden_companies: { id: string; name: string }[] };
 }
 
