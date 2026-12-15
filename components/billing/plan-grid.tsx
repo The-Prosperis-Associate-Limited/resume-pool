@@ -127,9 +127,9 @@ export const PlanGrid = function ({
                     </>
                   )}
                 </p>
-                {periodOf(period).long && price !== null && plan.discount_percent > 0 && (
+                {periodOf(period).cheaperThan && price !== null && plan.discount_percent > 0 && (
                   <p className={cn("mt-1 text-xs font-bold", current ? "text-brand-300" : "text-success")}>
-                    {plan.discount_percent}% less than paying monthly
+                    {plan.discount_percent}% less than paying {periodOf(period).cheaperThan}
                   </p>
                 )}
                 {quote && (

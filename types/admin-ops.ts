@@ -347,8 +347,6 @@ export interface AdminPlan {
   seats: number;
   daily_unlocks: number;
   price: number | null;
-  daily_price: number | null;
-  weekly_price: number | null;
   discount_percent: number;
   trial_days: number;
   trial_unlocks: number;

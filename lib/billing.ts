@@ -1,11 +1,11 @@
 import type { BillingPeriod, PaymentStatus, SubscriptionStatus } from "@/types/billing";
 
-export const PERIODS: { value: BillingPeriod; label: string; per: string; long: boolean }[] = [
-  { value: "DAILY", label: "Daily", per: "day", long: false },
-  { value: "WEEKLY", label: "Weekly", per: "week", long: false },
-  { value: "MONTHLY", label: "Monthly", per: "month", long: false },
-  { value: "QUARTERLY", label: "Quarterly", per: "quarter", long: true },
-  { value: "YEARLY", label: "Yearly", per: "year", long: true },
+export const PERIODS: { value: BillingPeriod; label: string; per: string; cheaperThan: string | null }[] = [
+  { value: "DAILY", label: "Daily", per: "day", cheaperThan: null },
+  { value: "WEEKLY", label: "Weekly", per: "week", cheaperThan: "daily" },
+  { value: "MONTHLY", label: "Monthly", per: "month", cheaperThan: "weekly" },
+  { value: "QUARTERLY", label: "Quarterly", per: "quarter", cheaperThan: "monthly" },
+  { value: "YEARLY", label: "Yearly", per: "year", cheaperThan: "quarterly" },
 ];
 
 export const periodOf = (value: BillingPeriod) => PERIODS.find((period) => period.value === value) ?? PERIODS[2];

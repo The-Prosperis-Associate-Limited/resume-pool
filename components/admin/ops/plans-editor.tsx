@@ -29,15 +29,7 @@ import { COLUMN, DETAIL_GRID, ListCard, PageHeader } from "./list-controls";
 type PlanStats = AdminPlansSummary["plans"][number];
 
 type Draft = Record<
-  | "name"
-  | "price"
-  | "daily_price"
-  | "weekly_price"
-  | "seats"
-  | "daily_unlocks"
-  | "discount_percent"
-  | "trial_days"
-  | "trial_unlocks",
+  "name" | "price" | "seats" | "daily_unlocks" | "discount_percent" | "trial_days" | "trial_unlocks",
   string
 > & { is_active: boolean };
 
@@ -50,7 +42,7 @@ const FIELD: Record<PlanChangeField, { label: string; money?: boolean; suffix?: 
   price_minor: { label: "Monthly price", money: true },
   daily_price_minor: { label: "Daily price", money: true },
   weekly_price_minor: { label: "Weekly price", money: true },
-  discount_bp: { label: "Discount", suffix: "%" },
+  discount_bp: { label: "Step discount", suffix: "%" },
   seats: { label: "Seats" },
   daily_unlocks: { label: "Unlocks a day" },
   trial_days: { label: "Trial days" },
@@ -64,8 +56,6 @@ const toDraft = (plan: AdminPlan): Draft => ({
   name: plan.name,
   is_active: plan.is_active,
   price: plan.price === null ? "" : String(plan.price),
-  daily_price: plan.daily_price === null ? "" : String(plan.daily_price),
-  weekly_price: plan.weekly_price === null ? "" : String(plan.weekly_price),
   seats: String(plan.seats),
   daily_unlocks: String(plan.daily_unlocks),
   discount_percent: String(plan.discount_percent),
@@ -113,8 +103,6 @@ const EditPlan = function ({ plan, onClose }: { plan: AdminPlan; onClose: () => 
             name: draft.name.trim(),
             is_active: draft.is_active,
             price: draft.price === "" ? null : Number(draft.price),
-            daily_price: draft.daily_price === "" ? null : Number(draft.daily_price),
-            weekly_price: draft.weekly_price === "" ? null : Number(draft.weekly_price),
             seats: Number(draft.seats),
             daily_unlocks: Number(draft.daily_unlocks),
             discount_percent: Number(draft.discount_percent || 0),
@@ -132,10 +120,8 @@ const EditPlan = function ({ plan, onClose }: { plan: AdminPlan; onClose: () => 
         <div>
           <p className="text-muted-foreground mb-2 text-[11px] font-bold tracking-wide uppercase">Prices</p>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-            <AppInput label="Per month (₦)" hint="Empty means not on sale yet" {...field("price")} />
-            <AppInput label="Discount (%)" hint="Off quarterly and yearly terms" {...field("discount_percent")} />
-            <AppInput label="Per day (₦)" hint="Empty means not offered" {...field("daily_price")} />
-            <AppInput label="Per week (₦)" hint="Empty means not offered" {...field("weekly_price")} />
+            <AppInput label="Per month (₦)" hint="Prices every term; empty means not on sale" {...field("price")} />
+            <AppInput label="Step discount (%)" hint="Off each longer term" {...field("discount_percent")} />
           </div>
         </div>
         <div>
@@ -204,7 +190,7 @@ const PlanCard = function ({
         </li>
         <li className="flex items-center gap-2">
           <BadgeCheck className="text-subtle size-3.5" /> <b className="tabular-nums">{plan.seats}</b> seat
-          {plan.seats === 1 ? "" : "s"} · {plan.discount_percent}% off longer terms
+          {plan.seats === 1 ? "" : "s"} · {plan.discount_percent}% off each longer term
         </li>
         <li className="flex items-center gap-2">
           <CalendarRange className="text-subtle size-3.5" />
@@ -316,8 +302,9 @@ const PriceGrid = function ({ summary }: { summary: AdminPlansSummary }) {
 
 const RulesCard = function () {
   const rules = [
-    "Quarterly and yearly are the monthly price over the term, less the plan's discount.",
-    "Daily and weekly go on sale only once they have a price.",
+    "Every term is priced from the monthly price, with a month counted as 4 weeks.",
+    "Each step up, daily to weekly to monthly to quarterly to yearly, is the step below over the same time less the step discount.",
+    "Daily and weekly prices are rounded to the nearest ₦50.",
     "A plan without a monthly price can't be bought.",
     "A change reaches new orders and renewals; plans already bought keep their terms.",
   ];
