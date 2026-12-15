@@ -304,7 +304,7 @@ const RulesCard = function () {
   const rules = [
     "Every term is priced from the monthly price, with a month counted as 4 weeks.",
     "Each step up, daily to weekly to monthly to quarterly to yearly, is the step below over the same time less the step discount.",
-    "Daily and weekly prices are rounded to the nearest ₦50.",
+    "Prices are rounded to the whole naira.",
     "A plan without a monthly price can't be bought.",
     "A change reaches new orders and renewals; plans already bought keep their terms.",
   ];
