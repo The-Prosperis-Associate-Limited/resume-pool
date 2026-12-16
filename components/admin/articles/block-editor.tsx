@@ -107,7 +107,10 @@ export const BlockEditor = function ({ blocks, onChange, disabled }: Props) {
   const wrap = (block: EditorBlock, kind: "bold" | "italic" | "link") => {
     const field = fields.current.get(block.id);
     if (!field) return;
-    const { selectionStart: start, selectionEnd: end, value } = field;
+    const { value } = field;
+    const picked = value.slice(field.selectionStart, field.selectionEnd);
+    const start = field.selectionStart + (picked.length - picked.trimStart().length);
+    const end = Math.max(start, field.selectionEnd - (picked.length - picked.trimEnd().length));
     const chosen = value.slice(start, end);
     const [before, after, fallback] =
       kind === "bold"

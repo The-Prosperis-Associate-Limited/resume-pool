@@ -76,7 +76,7 @@ export const textToBlocks = (text: string): ArticleBlock[] =>
     .filter(Boolean)
     .map((line) => {
       const takeaway = line.match(TAKEAWAY);
-      if (takeaway) return { type: "takeaway", text: takeaway[1].trim() };
+      if (takeaway) return { type: "takeaway", text: takeaway[1].trim().replace(/^./, (first) => first.toUpperCase()) };
       const numbered = line.match(NUMBERED);
       if (numbered && numbered[1].length <= 200) return { type: "h2", text: numbered[1].trim() };
       return { type: "p", text: line };

@@ -184,7 +184,11 @@ const Stats = function ({ summary }: { summary: ArticleSummary }) {
         label="Latest"
         icon={Clock}
         tone="violet"
-        display={<span className="text-[20px]">{latest ? formatRelative(latest.published_at) : "Nothing yet"}</span>}
+        display={
+          <span className="text-[20px] tracking-[-0.01em]">
+            {latest ? formatRelative(latest.published_at) : "Nothing yet"}
+          </span>
+        }
         footer={<span className="line-clamp-1">{latest?.title ?? "Publish the first article"}</span>}
       />
     </Stagger>
