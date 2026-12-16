@@ -16,6 +16,7 @@ const COLUMNS = [
     links: [
       { href: "/auth/signup?role=candidate", label: "List your CV" },
       { href: "/#how", label: "How review works" },
+      { href: "/articles", label: "Articles" },
       { href: "/auth/signin", label: "Sign in" },
     ],
   },

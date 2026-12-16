@@ -15,18 +15,21 @@ const LINKS = [
   { href: "/#why", label: "Why CVplace" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "Questions" },
+  { href: "/articles", label: "Articles" },
 ];
 
 interface Props {
   sections?: boolean;
   cta?: "browse" | "hire";
   wide?: boolean;
+  current?: string;
 }
 
-export const LandingHeader = function ({ sections = true, cta = "browse", wide }: Props) {
+export const LandingHeader = function ({ sections = true, cta = "browse", wide, current: currentHref }: Props) {
   const [stuck, setStuck] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const current = (href: string) => href === currentHref;
 
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > 8);
@@ -60,7 +63,11 @@ export const LandingHeader = function ({ sections = true, cta = "browse", wide }
                   key={link.href}
                   href={link.href}
                   onMouseEnter={() => setHovered(link.href)}
-                  className="text-ink-2 hover:text-foreground relative rounded-[9px] px-3 py-2 text-[13.5px] font-semibold transition-colors"
+                  aria-current={current(link.href) ? "page" : undefined}
+                  className={cn(
+                    "hover:text-foreground relative rounded-[9px] px-3 py-2 text-[13.5px] font-semibold transition-colors",
+                    current(link.href) ? "text-primary" : "text-ink-2",
+                  )}
                 >
                   {hovered === link.href && (
                     <motion.span
@@ -99,7 +106,11 @@ export const LandingHeader = function ({ sections = true, cta = "browse", wide }
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="border-line-2 flex items-center justify-between border-b px-1 py-3.5 font-semibold"
+                  aria-current={current(link.href) ? "page" : undefined}
+                  className={cn(
+                    "border-line-2 flex items-center justify-between border-b px-1 py-3.5 font-semibold",
+                    current(link.href) && "text-primary",
+                  )}
                 >
                   {link.label} <ChevronRight className="text-subtle size-4" />
                 </a>
