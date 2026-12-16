@@ -23,8 +23,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          CVplace is run by Prosperis Associates [RC number to be confirmed], Lagos, Nigeria. We are the data controller
-          for the personal data described here, under the Nigeria Data Protection Act 2023 (NDPA).
+          CVplace is run by Prosperis Associates, Lagos, Nigeria. We are the data controller for the personal data
+          described here, under the Nigeria Data Protection Act 2023 (NDPA).
         </p>
         <p>Questions, requests and complaints about your data go to {mail}.</p>
       </>
@@ -98,7 +98,7 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           <b>Service providers</b> process data for us: Cloudinary (stores CVs, photos and receipts), Resend (sends
-          email), Google (sign-in, if you choose it) and [hosting provider to be confirmed]. Some of them process data
+          email), Google (sign-in, if you choose it) and the provider that hosts our servers. Some of them process data
           outside Nigeria; we rely on the safeguards the NDPA allows for those transfers. We never sell your data.
         </p>
       </>

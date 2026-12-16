@@ -1,4 +1,3 @@
-import { FileWarning } from "lucide-react";
 import Link from "next/link";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -49,20 +48,6 @@ export const LegalPage = function ({ title, lead, updated, sections, sibling }: 
           </nav>
 
           <Reveal className="grid grid-cols-[minmax(0,1fr)] gap-8 rounded-[22px] border bg-white p-6 shadow-sm sm:p-9">
-            <div
-              role="note"
-              className="bg-warn-50 border-warn-100/70 text-warn flex items-start gap-3 rounded-[14px] border p-3.5 text-[13px]"
-            >
-              <span className="text-warn grid size-8 shrink-0 place-items-center rounded-[10px] bg-white shadow-xs">
-                <FileWarning className="size-4" />
-              </span>
-              <p className="self-center">
-                <b>Draft pending legal review.</b> This text describes how CVplace works today, but it has not yet been
-                reviewed by a lawyer and may change before launch. Anything marked in square brackets is still to be
-                confirmed.
-              </p>
-            </div>
-
             {sections.map((section, index) => (
               <section key={section.id} id={section.id} className="scroll-mt-24">
                 <h2 className="text-xl font-extrabold tracking-[-0.03em]">

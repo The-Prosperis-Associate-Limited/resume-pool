@@ -139,7 +139,7 @@ const SECTIONS: LegalSection[] = [
         We review profiles carefully, but candidates write their own CVs and we can&apos;t guarantee everything in them;
         companies should run their own checks before hiring. We provide CVplace as it is and aim to keep it available,
         but don&apos;t promise it will always be uninterrupted. As far as the law allows, our liability to a company is
-        limited to what it paid us in the three months before the claim. [Liability terms to be confirmed.]
+        limited to what it paid us in the three months before the claim.
       </p>
     ),
   },
