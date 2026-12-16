@@ -83,8 +83,9 @@ const SECTIONS: LegalSection[] = [
         <p>
           Plans are priced in naira and sold by the day, week, month, quarter or year, as shown when you choose. You pay
           by bank transfer to the account shown when you subscribe and upload the receipt in the app. Your plan starts
-          when our team confirms the payment, which we aim to do within 24 hours. A payment we can&apos;t match is
-          rejected with a reason so you can resend the right receipt.
+          when our team confirms the payment, which we aim to do within 24 hours. Payments are not confirmed on Sundays,
+          so a receipt sent on a Sunday is confirmed from Monday. A payment we can&apos;t match is rejected with a
+          reason so you can resend the right receipt.
         </p>
         <p>
           Refunds are granted only for duplicate transfers, where you have paid more than once for the same order. The

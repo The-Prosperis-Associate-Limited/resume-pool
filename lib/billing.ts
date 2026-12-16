@@ -13,8 +13,10 @@ export const periodOf = (value: BillingPeriod) => PERIODS.find((period) => perio
 export const RECEIPT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
 
-// The flow promises a confirmation within a day of the receipt.
-export const PAYMENT_TURNAROUND = "within 24 hours";
+// The flow promises a confirmation within a day of the receipt; the owner's team does not confirm on Sundays.
+export const PAYMENT_TURNAROUND = "within 24 hours (not on Sundays)";
+export const PAYMENT_SUNDAY_NOTE =
+  "Payments are not confirmed on Sundays. A receipt sent on a Sunday is confirmed from Monday morning.";
 
 export const formatNairaFull = (amount: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(amount);

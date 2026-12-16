@@ -13,6 +13,7 @@ import { useSubmitData } from "@/hooks/use-submit-data";
 import {
   formatDateTime,
   formatNairaFull,
+  PAYMENT_SUNDAY_NOTE,
   PAYMENT_TURNAROUND,
   periodOf,
   RECEIPT_MAX_BYTES,
@@ -155,6 +156,9 @@ export const PaymentOrder = function ({ order, account }: { order: Subscription;
               These bank details are placeholders until Prosperis confirms its account. Don&apos;t transfer to them yet.
             </Notice>
           )}
+          <Notice tone="info" className="mt-3">
+            {PAYMENT_SUNDAY_NOTE}
+          </Notice>
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
