@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
-import { ARTICLES } from "@/lib/articles";
 import { LEGAL_UPDATED_ISO } from "@/lib/legal";
+import { getPublicArticles } from "@/lib/public-data";
 import { SITE_URL } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const articles = (await getPublicArticles()) ?? [];
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/pool`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/articles`, changeFrequency: "weekly", priority: 0.6 },
-    ...ARTICLES.map((article) => ({
+    ...articles.map((article) => ({
       url: `${SITE_URL}/articles/${article.slug}`,
-      lastModified: article.published,
+      lastModified: article.updated_at,
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),

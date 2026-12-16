@@ -9,6 +9,7 @@ import {
   Flag,
   Gauge,
   LayoutDashboard,
+  Newspaper,
   Receipt,
   Settings,
   ShieldCheck,
@@ -70,6 +71,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { label: "Subscriptions", href: "/admin/subscriptions", icon: Receipt },
         { label: "Plans & pricing", href: "/admin/plans", icon: Tags },
       ],
+    },
+    {
+      label: "Website",
+      items: [{ label: "Articles", href: "/admin/articles", icon: Newspaper }],
     },
     {
       label: "Account",

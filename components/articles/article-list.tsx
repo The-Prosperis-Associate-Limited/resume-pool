@@ -1,31 +1,37 @@
 "use client";
 
+import { Newspaper } from "lucide-react";
 import { useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/motion-primitives";
 import { AppTabs } from "@/components/shared/app-tabs";
+import { EmptyState } from "@/components/shared/empty-state";
 import { AUDIENCE } from "@/lib/articles";
 import { cn } from "@/lib/utils";
-import type { Article, ArticleReader } from "@/types/article";
+import type { ArticleReader, PublicArticle } from "@/types/article";
 import { ArticleCard } from "./article-card";
 
 type Filter = "all" | ArticleReader;
 
-export interface ListedArticle {
-  article: Article;
-  minutes: number;
-  published: string;
-}
-
 interface Props {
-  items: ListedArticle[];
+  articles: PublicArticle[];
   filterable?: boolean;
 }
 
-export const ArticleList = function ({ items, filterable = true }: Props) {
+export const ArticleList = function ({ articles, filterable = true }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = items.filter((item) => filter === "all" || AUDIENCE[item.article.audience].reader === filter);
+  const shown = articles.filter((article) => filter === "all" || AUDIENCE[article.audience].reader === filter);
   const count = (reader: ArticleReader) =>
-    items.filter((item) => AUDIENCE[item.article.audience].reader === reader).length;
+    articles.filter((article) => AUDIENCE[article.audience].reader === reader).length;
+
+  if (!articles.length) {
+    return (
+      <EmptyState
+        icon={Newspaper}
+        title="No articles yet"
+        description="The first articles in the series are on their way. Check back soon."
+      />
+    );
+  }
 
   return (
     <div className="grid gap-6">
@@ -35,7 +41,7 @@ export const ArticleList = function ({ items, filterable = true }: Props) {
             value={filter}
             onValueChange={setFilter}
             tabs={[
-              { value: "all", label: "All articles", count: items.length },
+              { value: "all", label: "All articles", count: articles.length },
               { value: "candidates", label: "For candidates", count: count("candidates") },
               { value: "employers", label: "For employers", count: count("employers") },
             ]}
@@ -43,9 +49,9 @@ export const ArticleList = function ({ items, filterable = true }: Props) {
         </div>
       )}
       <Stagger key={filter} step={0.06} className={cn("grid gap-5 sm:grid-cols-2", !filterable && "lg:grid-cols-3")}>
-        {shown.map((item) => (
-          <StaggerItem key={item.article.slug} className="h-full">
-            <ArticleCard {...item} />
+        {shown.map((article) => (
+          <StaggerItem key={article.slug} className="h-full">
+            <ArticleCard article={article} />
           </StaggerItem>
         ))}
       </Stagger>

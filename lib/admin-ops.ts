@@ -8,7 +8,7 @@ export const ADMIN_ROLES: { value: AdminRole; label: string; description: string
   { value: "SUPER_ADMIN", label: "Super admin", description: "Everything, including the team and plans" },
   { value: "REVIEWER", label: "Reviewer", description: "CV review and reports" },
   { value: "FINANCE", label: "Finance", description: "Payments, subscriptions, refunds and plans" },
-  { value: "SUPPORT", label: "Support", description: "Reports, companies, candidates and abuse watch" },
+  { value: "SUPPORT", label: "Support", description: "Reports, companies, candidates, abuse watch and articles" },
   { value: "READ_ONLY", label: "Read-only", description: "Can look at everything, change nothing" },
 ];
 
@@ -25,6 +25,7 @@ export const AREA_LABEL: Record<AdminArea, string> = {
   companies: "Companies",
   candidates: "Candidates",
   abuse: "Abuse watch",
+  content: "Articles",
 };
 
 export const AREAS = Object.keys(AREA_LABEL) as AdminArea[];

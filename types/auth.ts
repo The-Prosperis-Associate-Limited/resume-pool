@@ -8,7 +8,7 @@ export type CompanyRole = "OWNER" | "MEMBER";
 
 export type AdminRole = "SUPER_ADMIN" | "REVIEWER" | "FINANCE" | "SUPPORT" | "READ_ONLY";
 
-export type AdminArea = "reviews" | "reports" | "billing" | "plans" | "companies" | "candidates" | "abuse";
+export type AdminArea = "reviews" | "reports" | "billing" | "plans" | "companies" | "candidates" | "abuse" | "content";
 
 export type CandidateProfileStatus = "UNSUBMITTED" | "PENDING" | "LIVE" | "REJECTED" | "PAUSED" | "HIRED" | "REMOVED";
 

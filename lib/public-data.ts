@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import type { PublicArticle } from "@/types/article";
 import type { PublicPlan, PublicStats } from "@/types/public";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8090/api";
@@ -24,4 +25,16 @@ export const getPublicStats = async () => {
   "use cache";
   cacheLife("minutes");
   return getPublic<PublicStats>("/public/stats");
+};
+
+export const getPublicArticles = async () => {
+  "use cache";
+  cacheLife("minutes");
+  return getPublic<PublicArticle[]>("/public/articles");
+};
+
+export const getPublicArticle = async (slug: string) => {
+  "use cache";
+  cacheLife("minutes");
+  return getPublic<PublicArticle>(`/public/articles/${encodeURIComponent(slug)}`);
 };
